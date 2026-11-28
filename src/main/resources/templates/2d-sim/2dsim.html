@@ -250,27 +250,27 @@
                                         <rect x="47" y="265" width="26" height="15" rx="15" fill="black">
                                         </rect>
                                     </svg>
-                                    <svg id="poi_moving" width="150" height="300" viewBox="0 0 150 300">
-                                        <circle id="poi-color_mov" r="30" cx="50" cy="250" fill="blue"></circle>
-                                        <line x1="50" x2="50" y1="220" y2="100" style="stroke:white;stroke-width:4"></line>
+                                    <svg id="poi_moving" width="150" height="350" viewBox="0 0 150 300">
+                                        <circle id="poi-color_mov" r="30" cx="65" cy="290" fill="blue"></circle>
+                                        <line x1="65" x2="65" y1="260" y2="140" style="stroke:white;stroke-width:4"></line>
                                     </svg>
-                                    <svg id="staff_moving_ball" width="150" height="300"viewBox="0 0 150 300">
-                                        <circle id="staff-top-moving_b" r="25" cx="50" cy="25" fill="red"></circle>
-                                        <rect id="staff-handle-moving_b" x="45" y="50" width="10" height="200" fill="grey"></rect>
-                                        <circle id="staff-bottom-moving_b" r="25" cx="50" cy="275" fill="red"></circle>
+                                    <svg id="staff_moving_ball" width="150" height="350"viewBox="0 0 150 300">
+                                        <circle id="staff-top-moving_b" r="25" cx="75" cy="35" fill="red"></circle>
+                                        <rect id="staff-handle-moving_b" x="70" y="60" width="10" height="205" fill="grey"></rect>
+                                        <circle id="staff-bottom-moving_b" r="25" cx="75" cy="255" fill="red"></circle>
                                     </svg>
                                     <svg id="staff_moving_cylinder" width="150" height="300"viewBox="0 0 150 300">
-                                        <rect id="staff-top-moving_c" x="37" y="5" width="25" height="50" fill="red"></rect>
-                                        <rect id="staff-handle-moving_c" x="45" y="55" width="10" height="200" fill="grey"></rect>
-                                        <rect id="staff-bottom-moving_c" x="37" y="250" width="25" height="50" fill="red"></rect>
+                                        <rect id="staff-top-moving_c" x="60" y="10" width="25" height="50" fill="red"></rect>
+                                        <rect id="staff-handle-moving_c" x="68" y="60" width="10" height="200" fill="grey"></rect>
+                                        <rect id="staff-bottom-moving_c" x="60" y="255" width="25" height="50" fill="red"></rect>
                                     </svg>
                                     <canvas id="canvas_moving" width="200" height="400">
                                     </canvas>
-                                    <canvas id="canvas_poi_moving" width="200" height="400">
+                                    <canvas id="canvas_poi_moving" width="150" height="350">
                                     </canvas>
-                                    <canvas id="canvas_staff_ball_moving" width="200" height="400">
+                                    <canvas id="canvas_staff_ball_moving" width="150" height="350">
                                     </canvas>
-                                    <canvas id="canvas_staff_cylinder_moving" width="200" height="400">
+                                    <canvas id="canvas_staff_cylinder_moving" width="150" height="350">
                                     </canvas>
                                 </div>
                             </div>
@@ -337,9 +337,6 @@
                                     </div>
                                     <input type="range" id="moving-speed" min="0" max="400" step="10" value="100">
                                 </div>
-                                <h4 id="mode_name" aria-live="polite">
-                                    Page 1 - #1 - Rainbow
-                                </h4>
                             </div>
                         </div>
                     </div>
@@ -363,21 +360,27 @@
                                     </svg>
                                     <svg id="ring_still" width="250" height="300" viewBox="0 0 250 300">
                                         <circle id="ring-color" r="100" cx="120" cy="140" fill="green"></circle>
-                                        <circle r="75" cx="120" cy="140" fill="grey"></circle>
+                                        <!-- <defs> -->
+                                            <!-- <clipPath id="hole_cutout"> -->
+                                        <circle r="75" cx="120" cy="140"></circle>
+                                            <!-- </clipPath>
+                                        </defs> -->
+                                        <!-- <path id="ring-color" d="M 120, 140 Q 220,240 320,340 Q 420,340 420,240 Q 420,240 220,240 Q 120,240 120,140" fill="green"></path> -->
+                                        
                                     </svg>
-                                    <svg id="poi_still" width="150" height="300" viewBox="0 0 150 300">
-                                        <circle id="poi-color" r="30" cx="50" cy="250" fill="blue"></circle>
-                                        <line x1="50" x2="50" y1="220" y2="100" style="stroke:white;stroke-width:4"></line>
+                                    <svg id="poi_still" width="150" height="350" viewBox="0 0 150 300">
+                                        <circle id="poi-color" r="30" cx="65" cy="290" fill="blue"></circle>
+                                        <line x1="65" x2="65" y1="260" y2="140" style="stroke:white;stroke-width:4"></line>
                                     </svg>
-                                    <svg id="staff_still_ball" width="150" height="300"viewBox="0 0 150 300">
-                                        <circle id="staff-top_b" r="25" cx="50" cy="25" fill="red"></circle>
-                                        <rect id="staff-handle_b" x="45" y="50" width="10" height="200" fill="grey"></rect>
-                                        <circle id="staff-bottom_b" r="25" cx="50" cy="275" fill="red"></circle>
+                                    <svg id="staff_still_ball" width="150" height="350"viewBox="0 0 150 300">
+                                        <circle id="staff-top_b" r="25" cx="73" cy="35" fill="red"></circle>
+                                        <rect id="staff-handle_b" x="68" y="60" width="10" height="200" fill="grey"></rect>
+                                        <circle id="staff-bottom_b" r="25" cx="73" cy="255" fill="red"></circle>
                                     </svg>
                                     <svg id="staff_still_cylinder" width="150" height="300"viewBox="0 0 150 300">
-                                        <rect id="staff-top_c" x="37" y="5" width="25" height="50" fill="red"></rect>
-                                        <rect id="staff-handle_c" x="45" y="55" width="10" height="200" fill="grey"></rect>
-                                        <rect id="staff-bottom_c" x="37" y="250" width="25" height="50" fill="red"></rect>
+                                        <rect id="staff-top_c" x="60" y="10" width="25" height="50" fill="red"></rect>
+                                        <rect id="staff-handle_c" x="68" y="60" width="10" height="200" fill="grey"></rect>
+                                        <rect id="staff-bottom_c" x="60" y="255" width="25" height="50" fill="red"></rect>
                                     </svg>
                                     <canvas id="canvas_still" width="200" height="400">
                                     </canvas>

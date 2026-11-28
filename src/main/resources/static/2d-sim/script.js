@@ -1,6 +1,6 @@
 // import { current, hidding } from './prop.js';
 import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffOption } from './moving.js';
-import { current, hidding, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg, staffEndColor } from './prop.js';
+import { current, hidding, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg, staffEndColor, currentMov } from './prop.js';
 // Use of AI (one of ChatGPT's solution when I was trying to understand testing) to change the variables that are needed on both moving.js and script.js to window.[name] - November 13th.
 // type="module"
 
@@ -19,11 +19,17 @@ const staffTopBall = document.getElementById("staff-top_b");
 const staffHandleBall = document.getElementById("staff-handle_b");
 const staffBottomBall = document.getElementById("staff-bottom_b");
 
+const staffTopBallMov = document.getElementById("staff-top-moving_b");
+const staffHandleBallMov = document.getElementById("staff-handle-moving_b");
+const staffBottomBallMov = document.getElementById("staff-bottom-moving_b");
+
 const staffTopCylinder = document.getElementById("staff-top_c");
 const staffHandleCylinder = document.getElementById("staff-handle_c");
 const staffBottomCylinder = document.getElementById("staff-bottom_c");
 
-// const ballColor = document.getElementById("ball-color");
+const staffTopCylinderMov = document.getElementById("staff-top-moving_c");
+const staffHandleCylinderMov = document.getElementById("staff-handle-moving_c");
+const staffBottomCylinderMov = document.getElementById("staff-bottom-moving_c");
 
 const svgStill = document.getElementById("svg_still");
 const svgMov = document.getElementById("svg_moving");
@@ -37,61 +43,34 @@ let bodyColour = 0;
 let bodyColour2 = 0;
 let handleColour = 0;
 
-
-function changeVisibilityColor() {
-    svgStill.style.display = "block";
-    canvasStill.style.display = "none";
-    svgMov.style.display = "block";
-    canvasMov.style.display = "none";
-    modeName.style.visibility = "hidden";
-}
-
-// function toggleColor(current) {
-//     let oppositeMode;
-//     if (current === canvasStill) {
-//             oppositeMode = svgStill;
-//     } else if (current === stillBallSvg) {
-//             oppositeMode = stillBallSvg;
-//     } else if (current === stillRingSvg) {
-//             oppositeMode = stillRingSvg;
-//     } else if (current === stillPoiSvg) {
-//             oppositeMode = stillPoiSvg;
-//     } else {
-//             oppositeMode = current;
-//     }
-//     console.log("this is opposite");
-//     console.log(oppositeMode);
-//     hidding(current, oppositeMode);
-// }
-
 function toggleColor(prop) {
     let oppositeMode;
+    const staffOption = document.getElementById("staff-option");
     if (prop === "club") {
         oppositeMode = svgStill;
+        hidding(currentMov, svgMov, true);
     } else if (prop === "ball") {
         oppositeMode = stillBallSvg;
     } else if (prop === "ring") {
         oppositeMode = stillRingSvg;
     } else if (prop === "poi") {
         oppositeMode = stillPoiSvg;
+        hidding(currentMov, svgMovPoi, true);
     } else if (prop === "staff" && staffOption.value === "ball") {
         oppositeMode = stillStaffBallSvg;
+        hidding(currentMov, svgMovStaffBall, true);
     } else if (prop === "staff" && staffOption.value === "cylinder") {
         oppositeMode = stillStaffCylinderSvg;
+        hidding(currentMov, svgMovStaffCylinder, true);
     } else {
         oppositeMode = current;
     }
-    // console.log("this is opposite");
-    // console.log(oppositeMode);
     hidding(current, oppositeMode);
 }
 
 bodyButton.addEventListener("click", function () {
     selectedPart = "body";
     slider.value = bodyColour;
-    // changeVisibilityColor();
-    // hidding(current)
-    // toggleColor(current);
 
     bodyButton.classList.add("active");
     bodyButton2.classList.remove("active");
@@ -101,9 +80,6 @@ bodyButton.addEventListener("click", function () {
 bodyButton2.addEventListener("click", function () {
     selectedPart = "body2";
     slider.value = bodyColour2;
-    // changeVisibilityColor();
-    // hidding(current)
-    // toggleColor(current);
 
     bodyButton2.classList.add("active");
     bodyButton.classList.remove("active");
@@ -113,8 +89,6 @@ bodyButton2.addEventListener("click", function () {
 handleButton.addEventListener("click", function () {
     selectedPart = "handle";
     slider.value = handleColour;
-    // changeVisibilityColor();
-    // hidding(currentt, )
 
     handleButton.classList.add("active");
     bodyButton2.classList.remove("active");
@@ -122,41 +96,42 @@ handleButton.addEventListener("click", function () {
 });
 
 slider.addEventListener("input", function () {
-    // changeVisibilityColor();
     const prop = document.getElementById("prop-options").value;
-    // hidding(current, newDisplay);
     toggleColor(prop);
     if (prop === "club") {
         changeColor(club, handle);
         changeColor(clubMov, handleMov);
-        changeVisibilityColor();
     } else if (prop === "staff") {
         changeColorStaff(staffTopBall, staffBottomBall, staffHandleBall, staffEndColor);
         changeColorStaff(staffTopCylinder, staffBottomCylinder, staffHandleCylinder, staffEndColor);
-        // console.log(current);
-        // toggleColor(current);
-        // current = newDisplay;
+        changeColorStaff(staffTopBallMov, staffBottomBallMov, staffHandleBallMov, staffEndColor);
+        changeColorStaff(staffTopCylinderMov, staffBottomCylinderMov, staffHandleCylinderMov, staffEndColor);
     } else {
         changeColorSingle(document.getElementById(`${prop}-color`));
-        // console.log(current);
-        // toggleColor(current);
-        // current = newDisplay;
+        if (prop === "poi") {
+            changeColorSingle(document.getElementById("poi-color_mov"));
+            
+        }
     }
 
 });
 
 function changeColor(body, handle) {
+    // console.log("I was called");
     let colour = "hsl(" + slider.value + ", 100%, 50%)";
     if (selectedPart === "body") {
-        if (body) body.setAttribute("fill", colour);
+        if (body) {
+            body.setAttribute("fill", colour);
+        }
         bodyColour = slider.value;
-        hasCustomBodyColor = true;
+        // hasCustomBodyColor = true;
     } else {
-        if (handle) handle.setAttribute("fill", colour);
+        if (handle) { 
+            handle.setAttribute("fill", colour);
+        }
         handleColour = slider.value;
-        hasCustomHandleColor = true;
+        // hasCustomHandleColor = true;
     }
-
 }
 
 function changeColorSingle(body) {
