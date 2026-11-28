@@ -9,6 +9,18 @@
 
   <meta charset="UTF-8">
   <style>
+
+
+@keyframes spinAndSlide {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  100% {
+    transform: translate(-200px, 0px) rotate(-180deg);
+  }
+}
+  
+
     @keyframes juggle-slide {
       100% { transform: translateX(200px); }
     }
@@ -31,9 +43,25 @@
       50% {transform: rotate(10deg);}
       100% {transform: rotate(20deg);}
     }
-    @keyframes spin{
-      0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    
+    .spin{
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spin 1s linear infinite
+
+    }
+    .svg{
+      z-index: 10; 
+      position: absolute;
+      margin: 0;
+      /* display: none; */
+    }
+    .canvas{
+      z-index: 10; 
+      position: absolute;
+      width: auto;
+      height: auto;
+      margin: 0;
     }
     .lefthand{
       transform-origin: 390px 375px;
@@ -53,11 +81,11 @@
       transform-origin: 700px 500px;
       animation: juggle-arc 1s linear infinite;
     }
-    svg {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
+        .spin-move {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinAndSlide 1s linear infinite;
+}
     html, body {
       width: 100%;
       height: 100%;
@@ -77,16 +105,19 @@
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer>
     </script>
 
-  <img id="img" th:src="@{/2d-sim/img/p1_1_rainbow.png}" src="/2d-sim/img/p1_1_rainbow.png" alt="" hidden>
 </head>
 <body>
-  <input type="hidden" id="bodycolor" th:value="${currentSave.BodyColor} ?: '#f03355'">
-  <input type="hidden" id="productcolor" th:value="${currentSave.ProductColor} ?: '#ff6d00'">
-  <input type="hidden" id="producttype" th:value="${currentSave.ProductType} ?: 'ball'">
-  <input type="hidden" id="effect" th:value="${currentSave.Effect} ?: 'ball'">
+  <input type="hidden" id="bodycolor" th:value="${currentSave?.BodyColor} ?: '#f03355'">
+  <input type="hidden" id="productcolor" th:value="${currentSave?.ProductColor} ?: '#ff6d00'">
+  <input type="hidden" id="producttype" th:value="${currentSave?.ProductType} ?: 'ball'">
+  <input type="hidden" id="effect" th:value="${currentSave?.Effect} ?: 'none'">
+  <h4 id="mode_name" aria-live="polite" hidden>
+                                    Page 1 - #1 - Rainbow </h4>
   <select id="options" hidden>
                                     <optgroup label="Page 1">
+                                        
                                         <option class="page-1" value="p1_1_rainbow">Rainbow</option>
+                                        <option value="none">None</option>
                                         <option value="p1_2_rainbow_drops">Rainbow Drops</option>
                                         <option value="p1_3_bold">Bold</option>
                                         <option value="p1_4_lantern">Lantern</option>
@@ -209,58 +240,123 @@
                 </a>
             </div>
         </header>
-        <main>
-            <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+        <main style="position: relative;">
+       
+                <svg viewBox="0 0 1000 1000" z-index: 1;  >
                 <circle cx="500" cy="250" r="100" fill="red"/>
                 <rect height="600" width="200" x="400" y="350" fill="blue"/>
                 <rect class="lefthand " height="320" width="10" x="390" y="375" fill="purple"/>
                 <rect class="righthand " height="320" width="10" x="600" y="375" fill="purple"/>
+               </svg>
 
-                
-                <circle class="ball-slide ball-color1" cx="300" cy="700" r="10" fill="#ff6d00"/>
-                <circle class="ball-slide ball-color2" cx="500" cy="700" r="10" fill="#f03355"/>
-                <circle class="ball-arc ball-color3" cx="500" cy="700" r="10" fill="#fa3355"/>
-            </svg>
-            <div id="static-transform">
-
-                                    <svg id="svg_still" width="120" height="300" viewBox="0 0 120 300">
-                                        <path id="clubBody" d="M60 20 C20 20 25 100 50 160 L70 160 C95 100 100 20 60 20"
-                                            fill="grey">
+                                    <svg id="svg_club" class="svg" viewBox="0 0 1000 1000">
+                                      <g class="ball-slide"> 
+                                      <g class="spin"> 
+                                        <path id="clubBody1"  d="M310 460 C270 460 275 540 300 600 L320 600 C345 540 350 460 310 460" fill="grey">
                                         </path>
-                                        <rect id="clubHandle" x="50" y="160" width="20" height="110" fill="white">
+                                        <rect id="clubHandle1"  x="300" y="600" width="20" height="110" fill="white">
                                         </rect>
-                                        <rect x="47" y="265" width="26" height="15" rx="15" fill="black">
+                                       <rect x="297" y="705"  width="26" height="15" rx="15" fill="black">
                                         </rect>
+                                        </g>
+                                        </g>
+
+                                        <g class="ball-slide"> 
+                                      <g class="spin"> 
+                                        <path id="clubBody2"  d="M510 460 C470 460 475 540 500 600 L520 600 C545 540 550 460 510 460" fill="grey">
+                                        </path>
+                                        <rect id="clubHandle2"  x="500" y="600" width="20" height="110" fill="white">
+                                        </rect>
+                                       <rect x="497" y="705"  width="26" height="15" rx="15" fill="black">
+                                        </rect>
+                                        </g>
+                                        </g>
+                                         <g class="ball-arc"> 
+                                          <g class="spin"> 
+                                        <path id="clubBody3"  d="M510 460 C470 460 475 540 500 600 L520 600 C545 540 550 460 510 460" fill="grey">
+                                        </path>
+                                        <rect id="clubHandle3"   x="500" y="600" width="20" height="110" fill="white">
+                                        </rect>
+                                       <rect x="497" y="705"  width="26" height="15" rx="15" fill="black">
+                                        </rect>
+                                        </g>
+                                        </g>
+
+
                                     </svg>
-                                    <svg id="ball_still" width="170" height="300" viewBox="0 0 170 300">
-                                        <circle id="ball-color" r="60" cx="83" cy="140" fill="red"></circle>
+                                    <svg id="ball" class="svg" viewBox="0 0 1000 1000">
+                                        <circle id="ball-color1" class="ball-slide" cx="300" cy="700" r="25" fill="red"></circle>
+                                        <circle id="ball-color2" class="ball-slide" cx="500" cy="700" r="25" fill="#f03355"></circle>
+                                        <circle id="ball-color3" class="ball-arc" cx="500" cy="700" r="25" fill="#fa3355"></circle>
+
                                     </svg>
-                                    <svg id="ring_still" width="250" height="300" viewBox="0 0 250 300">
-                                        <circle id="ring-color" r="100" cx="120" cy="140" fill="green"></circle>
-                                        <circle r="75" cx="120" cy="140" fill="grey"></circle>
+                                    <svg id="ring" class="svg" viewBox="0 0 1000 1000">
+                                        <circle id="ring-color1" class="ball-slide" r="25" cx="300" cy="700" fill="none" stroke="green" stroke-width="6"></circle>
+                                        <circle id="ring-color2" class="ball-slide" r="25" cx="500" cy="700" fill="none" stroke="green" stroke-width="6"></circle>
+                                        <circle id="ring-color3" class="ball-arc" r="25" cx="500" cy="700" fill="none" stroke="green" stroke-width="6"></circle>
+
                                     </svg>
-                                    <svg id="poi_still" width="150" height="300" viewBox="0 0 150 300">
-                                        <circle id="poi-color" r="30" cx="50" cy="250" fill="blue"></circle>
-                                        <line x1="50" x2="50" y1="220" y2="100" style="stroke:white;stroke-width:4"></line>
+                                    <svg id="poi" class="svg"  viewBox="0 0 1000 1000">
+                                      <g class="ball-slide">
+                                        <g class="spin">
+                                        <circle id="poi-color1" r="30" cx="300" cy="700" fill="blue"></circle>
+                                        <line x1="300" x2="300" y1="670" y2="550" style="stroke:white;stroke-width:4"></line>
+                                         </g>
+                                      </g>
+                                       <g class="ball-slide">
+                                        <g class="spin">
+                                        <circle id="poi-color2" r="30" cx="500" cy="700" fill="blue"></circle>
+                                        <line x1="500" x2="500" y1="670" y2="550" style="stroke:white;stroke-width:4"></line>
+                                         </g>
+                                      </g>
+                                      <g class="ball-arc">
+                                        <g class="spin">
+                                        <circle id="poi-color3" r="30" cx="500" cy="700" fill="blue"></circle>
+                                        <line x1="500" x2="500" y1="670" y2="550" style="stroke:white;stroke-width:4"></line>
+                                         </g>
+                                      </g>
                                     </svg>
-                                    <svg id="staff_still" width="150" height="300"viewBox="0 0 150 300">
-                                        <circle id="staff-top" r="25" cx="50" cy="25" fill="red"></circle>
-                                        <rect id="staff-handle" x="45" y="50" width="10" height="200" fill="grey"></rect>
-                                        <circle id="staff-bottom" r="25" cx="50" cy="275" fill="red"></circle>
+
+                                    <svg id="staff" class="svg"  viewBox="0 0 1000 1000">
+                                        <g class="ball-slide">
+                                          <g class=spin>
+                                            <circle id="staff-top1" r="25" cx="300" cy="575" fill="red"></circle>
+                                        <rect id="staff-handle1" x="295" y="600" width="10" height="200" fill="grey"></rect>
+                                        <circle id="staff-bottom1" r="25" cx="300" cy="825" fill="red"></circle>
+                                          </g>
+                                        </g>
+                                         <g class="ball-slide">
+                                          <g class=spin>
+                                            <circle id="staff-top2" r="25" cx="500" cy="575" fill="red"></circle>
+                                        <rect id="staff-handle2" x="495" y="600" width="10" height="200" fill="grey"></rect>
+                                        <circle id="staff-bottom2" r="25" cx="500" cy="825" fill="red"></circle>
+                                          </g>
+                                        </g>
+                                        <g class="ball-arc">
+                                          <g class=spin>
+                                            <circle id="staff-top3" r="25" cx="500" cy="575" fill="red"></circle>
+                                        <rect id="staff-handle3" x="495" y="600" width="10" height="200" fill="grey"></rect>
+                                        <circle id="staff-bottom3" r="25" cx="500" cy="825" fill="red"></circle>
+                                          </g>
+                                        </g>
+                                        
+
                                     </svg>
-                                    <canvas id="canvas_still" width="200" height="400">
+                                    <canvas id="canvas_still" class="canvas" width="1000" height="1000">
                                     </canvas>
-                                    <canvas id="canvas_ball" width="200" height="400">
+                                    <canvas id="canvas_ball" class="canvas" width="1000" height="1000">
                                     </canvas>
-                                    <canvas id="canvas_ring" width="200" height="400">
+                                    <canvas id="canvas_ring" class="canvas" width="1000" height="1000">
                                     </canvas>
-                                    <canvas id="canvas_poi" width="200" height="400">
+                                    <canvas id="canvas_poi" class="canvas" width="1000" height="1000">
                                     </canvas>
-                                    <canvas id="canvas_staff" width="200" height="400">
+                                    <canvas id="canvas_staff" class="canvas" width="1000" height="1000">
                                     </canvas>
-                                </div>
+            
 
            </main>
+             <img id="img" th:src="@{/2d-sim/img/p1_1_rainbow.png}" src="/2d-sim/img/p1_1_rainbow.png" alt="" hidden>
+
           </body>
            <script th:inline="javascript">
         (function () {

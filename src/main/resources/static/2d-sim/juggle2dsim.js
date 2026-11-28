@@ -7,6 +7,9 @@ const canvasStill = document.getElementById("canvas_still");
 const ctxStill = canvasStill.getContext('2d');
 const img = document.getElementById("img");
 
+const club = document.getElementById("clubBody1");
+const handle = document.getElementById("clubHandle1");
+
 const canvasBall = document.getElementById("canvas_ball");
 const ctxBall = canvasBall.getContext('2d');
 
@@ -19,11 +22,21 @@ const ctxPoi = canvasPoi.getContext('2d');
 const canvasStaff = document.getElementById("canvas_staff");
 const ctxStaff = canvasStaff.getContext('2d');
 
-const svgStill = document.getElementById("svg_still");
+const svgStill = document.getElementById("svg_club");
 
 let current = svgStill;
 
+const stillBallSvg = document.getElementById("ball");
+const stillRingSvg = document.getElementById("ring");
+const stillPoiSvg = document.getElementById("poi");
+const stillStaffSvg = document.getElementById("staff");
+
+let colour;
+window.modeName = document.getElementById("mode_name");
+
+
 function hidding(currentDisplay, newDisplay) {
+    console.log("currentDisplay =" + currentDisplay +" and newDisplay =" + newDisplay);
     currentDisplay.style.display = "none";
     newDisplay.style.display = "block";
     current = newDisplay;
@@ -61,83 +74,114 @@ function hexToHSL(hex) {
     }
     return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
 }
-function changeColor(body, handle) {
+function changeColor(body) {
     // toggleColor(current);
     
-    if (selectedPart === "body") {
         colour = hexToHSL(document.getElementById("bodycolor").value);
+        
+        body.setAttribute("fill", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+        document.getElementById("clubBody2").setAttribute("fill", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+        document.getElementById("clubBody3").setAttribute("fill", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
 
-        body.setAttribute("fill", colour);
-      
-    } else {
         colour = hexToHSL(document.getElementById("productcolor").value);
-        handle.setAttribute("fill", colour);
-      
-    }
+        handle.setAttribute("fill", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+        document.getElementById("clubHandle2").setAttribute("fill", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+        document.getElementById("clubHandle3").setAttribute("fill", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+
+    
 
 }
 
 function changeColorSingle(body) {
-    let colour = hexToHSL(document.getElementById("bodycolor").value);;
-    body.setAttribute("fill", colour);
-    bodyColour = slider.value;
+    colour = hexToHSL(document.getElementById("bodycolor").value);
+    console.log("colour is" + `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+    body.setAttribute("fill", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+    
 }
+function changeColorring(body) {
+    colour = hexToHSL(document.getElementById("bodycolor").value);
+    console.log("colour is" + `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+    body.setAttribute("stroke", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+    
+}
+
 
 function changeColorStaff(knob1, knob2, handle) {
     // toggleColor(current);
-        let colour;
-    if (selectedPart === "body") {
-        colour = hexToHSL(document.getElementById("bodycolor").value);
-        knob1.setAttribute("fill", colour);
-        knob2.setAttribute("fill", colour);
         
-    } else {
+   
+        colour = hexToHSL(document.getElementById("bodycolor").value);
+        knob1.setAttribute("fill", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+        knob2.setAttribute("fill", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+        
+    
         colour = hexToHSL(document.getElementById("productcolor").value);
-        handle.setAttribute("fill", colour);
-    }
+        handle.setAttribute("fill", `hsl(${colour.h}, ${colour.s}%, ${colour.l}%)`);
+    
 
 }
 
 function toggleColor(prop) {
     let oppositeMode;
     if (prop === "club") {
+        console.log("prop popped:"+ prop);
         oppositeMode = svgStill;
     } else if (prop === "ball") {
+        console.log("prop popped:"+ prop);
         oppositeMode = stillBallSvg;
     } else if (prop === "ring") {
+        console.log("prop popped:"+ prop);
         oppositeMode = stillRingSvg;
     } else if (prop === "poi") {
+        console.log("prop popped:"+ prop);
         oppositeMode = stillPoiSvg;
     } else if (prop === "staff") {
+        console.log("prop popped:"+ prop);
         oppositeMode = stillStaffSvg;
     } else {
+        
         oppositeMode = current;
     }
     // console.log("this is opposite");
-    // console.log(oppositeMode);
+     console.log("this is current:"+current +"this is opp="+ oppositeMode);
+    
     hidding(current, oppositeMode);
 }
 
 function setcolor(){
-    const prop = document.getElementById("prop-options").value;
+    const prop = document.getElementById("producttype").value;
     // hidding(current, newDisplay);
+    console.log("prop =" +prop);
     toggleColor(prop);
     if (prop === "club") {
-        changeColor(club, handle);
-        changeColor(clubMov, handleMov);
-        changeVisibilityColor();
+        console.log("club ="+club);
+        changeColor(club);
     } else if (prop === "staff") {
-        changeColorStaff(document.getElementById(`staff-top`), document.getElementById(`staff-bottom`), document.getElementById(`staff-handle`));
+        changeColorStaff(document.getElementById(`staff-top1`), document.getElementById(`staff-bottom1`), document.getElementById(`staff-handle1`));
+        changeColorStaff(document.getElementById(`staff-top2`), document.getElementById(`staff-bottom2`), document.getElementById(`staff-handle2`));
+        changeColorStaff(document.getElementById(`staff-top3`), document.getElementById(`staff-bottom3`), document.getElementById(`staff-handle3`));
+
         console.log(current);
         toggleColor(current);
         // current = newDisplay;
-    } else {
+    } else if(prop === "ring"){
+        console.log(current);
+        console.log("id is " + document.getElementById(`${prop}-color1`));
+        changeColorring(document.getElementById(`${prop}-color1`));
+        changeColorring(document.getElementById(`${prop}-color2`));
+        changeColorring(document.getElementById(`${prop}-color3`));
+        console.log(current);
+        toggleColor(current);
+        // current = newDisplay;
+    }else{
+        console.log(current);
+        console.log("id is " + document.getElementById(`${prop}-color1`));
         changeColorSingle(document.getElementById(`${prop}-color1`));
         changeColorSingle(document.getElementById(`${prop}-color2`));
         changeColorSingle(document.getElementById(`${prop}-color3`));
         console.log(current);
         toggleColor(current);
-        // current = newDisplay;
+        
     }
     if(document.getElementById("effect").value !== "none"){
 
@@ -149,7 +193,16 @@ function setcolor(){
 function applyeffect(){
     const mode = document.getElementById("options").value;
     const prop = document.getElementById("producttype").value;
-    mode.value = document.getElementById("effect").value;
+    console.log("mode is " + mode);
+    if(mode == "none"){
+         canvasBall.style.display = "none";
+    canvasPoi.style.display = "none";
+    canvasStaff.style.display = "none";
+    canvasStill.style.display = "none";
+    canvasRing.style.display = "none";
+        return;
+    }
+    console.log("mode passed");
     let i = 5;
     if (mode[1] == 1 && mode[2] != 3) {
         modeName.innerHTML = `Page 1 - #${mode[3]}`;
@@ -186,40 +239,33 @@ function applyeffect(){
     // angle = 0;
 
     if (prop === "club") {
+        console.log("prop popped:"+ prop);
         hidding(svgStill, canvasStill);
-        svgMov.style.display = "none";
-        canvasMov.style.display = "block";
         // window.svgStill.style.display = "none";
         canvasStill.style.display = "block";
-        canvasStaff.style.display = "none";
-        canvasPoi.style.display = "none";
+        
         // window.modeName.style.visibility = "visible";
     } else if (prop === "ball") {
+        console.log("prop popped:"+ prop);
         hidding(stillBallSvg, canvasBall);
-        canvasRing.style.display = "none";
-        // window.stillBallSvg.style.display = "none";
-        canvasPoi.style.display = "none";
-        canvasStaff.style.display = "none";
+        
         canvasBall.style.display = "block";
     } else if (prop === "ring") {
+        console.log("prop popped:"+ prop);
         hidding(stillRingSvg, canvasRing);
         // window.stillRingSvg.style.display = "none";
-        canvasBall.style.display = "none";
-        canvasPoi.style.display = "none";
-        canvasStaff.style.display = "none";
+        
         canvasRing.style.display = "block";
     } else if (prop === "poi") {
+        console.log("prop popped:"+ prop);
         hidding(stillPoiSvg, canvasPoi);
-        canvasRing.style.display = "none";
-        canvasBall.style.display = "none";
-        canvasStaff.style.display = "none";
+        
         // window.stillPoiSvg.style.display = "none";
         canvasPoi.style.display = "block";
     } else if (prop === "staff") {
+        console.log("prop popped:"+ prop);
         hidding(stillStaffSvg, canvasStaff);
-        canvasRing.style.display = "none";
-        canvasBall.style.display = "none";
-        canvasPoi.style.display = "none";
+
         // window.stillPoiSvg.style.display = "none";
         canvasStaff.style.display = "block";
     }
@@ -282,14 +328,17 @@ function drawClub(ctx, angle, type) {
 }
 
 function drawBall(ctx, angle) {
+    //144 * 288 =  1000/144 * 3.47222222222
     const img = document.getElementById("img");
     ctx.save();
     ctx.beginPath();
     // To draw a circle https://www.w3schools.com/graphics/canvas_circles.asp
     ctx.arc(85, 200, 60, 0, 2 * Math.PI);
+    // ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
     ctx.closePath();
     ctx.clip();
 
+    
     ctx.setTransform(1,0,0,1,0,0);
     ctx.translate(centerX, centerY);
     ctx.rotate(angle);
@@ -401,8 +450,21 @@ function drawStaff(ctx, angle) {
 }
 
 // Start animation
-drawClub(ctxStill, angleStill, "still");
-drawBall(ctxBall, angleStill);
-drawRing(ctxRing, angleStill);
-drawPoi(ctxPoi, angleStill);
-drawStaff(ctxStaff, angleStill);
+
+
+
+document.addEventListener("DOMContentLoaded", function(){
+    document.getElementById("options").value = document.getElementById("effect").value;
+    setcolor();
+  
+    applyeffect();
+    
+  
+
+// drawClub(ctxStill, angleStill, "still");
+// drawBall(ctxBall, angleStill);
+// drawRing(ctxRing, angleStill);
+// drawPoi(ctxPoi, angleStill);
+// drawStaff(ctxStaff, angleStill);
+
+});
