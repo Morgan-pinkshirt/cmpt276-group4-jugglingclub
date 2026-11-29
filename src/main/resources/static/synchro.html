@@ -21,6 +21,12 @@
         </div>
 
         <div class="topbar-right">
+            <!-- Edit = this page, Demo = perform.html (plays music + moments with the Perform path) -->
+            <div class="mode-switch">
+                <span class="mode-btn is-active">Edit</span>
+                <button id="btnModeDemo" class="mode-btn" type="button" disabled
+                    title="Add music first">Demo</button>
+            </div>
             <button id="btnExportMoments" class="t-btn" type="button">Export JSON</button>
             <button id="btnExportSynchroZip" class="t-btn" type="button">Export ZIP</button>
             <a href="/simulator" class="t-btn" style="text-decoration: none;">3D Editor</a>
