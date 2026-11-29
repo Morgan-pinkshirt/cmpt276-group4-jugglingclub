@@ -68,6 +68,7 @@
       z-index: 10; 
       position: absolute;
       margin: 0;
+      display: block;
     }
     .lefthand{
       transform-origin: 390px 375px;
@@ -341,7 +342,11 @@
                                     </svg>
                                     <canvas id="canvas_still" class="canvas" width="1000" height="1000">
                                     </canvas>
-                                    <canvas id="canvas_ball" class="canvas" width="1000" height="1000">
+                                    <canvas id="canvas_ball1" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_ball2" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_ball3" class="canvas" width="1000" height="1000">
                                     </canvas>
                                     <canvas id="canvas_ring" class="canvas" width="1000" height="1000">
                                     </canvas>
@@ -353,8 +358,7 @@
 
            </main>
              <img id="img" th:src="@{/2d-sim/img/p1_1_rainbow.png}" src="/2d-sim/img/p1_1_rainbow.png" alt="" hidden>
-
-          </body>
+                      </body>
            <script th:inline="javascript">
         (function () {
             const serverSave = /*[[${currentSave}]]*/ null;

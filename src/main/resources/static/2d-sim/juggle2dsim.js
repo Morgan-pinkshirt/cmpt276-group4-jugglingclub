@@ -10,8 +10,12 @@ const img = document.getElementById("img");
 const club = document.getElementById("clubBody1");
 const handle = document.getElementById("clubHandle1");
 
-const canvasBall = document.getElementById("canvas_ball");
-const ctxBall = canvasBall.getContext('2d');
+const canvasBall1 = document.getElementById("canvas_ball1");
+const ctxBall1 = canvasBall1.getContext('2d');
+const canvasBall2 = document.getElementById("canvas_ball2");
+const ctxBall2 = canvasBall2.getContext('2d');
+const canvasBall3 = document.getElementById("canvas_ball3");
+const ctxBall3 = canvasBall3.getContext('2d');
 
 const canvasRing = document.getElementById("canvas_ring");
 const ctxRing = canvasRing.getContext('2d');
@@ -195,7 +199,9 @@ function applyeffect(){
     const prop = document.getElementById("producttype").value;
     console.log("mode is " + mode);
     if(mode == "none"){
-         canvasBall.style.display = "none";
+         canvasBall1.style.display = "none";
+         canvasBall2.style.display = "none";
+         canvasBall3.style.display = "none";
     canvasPoi.style.display = "none";
     canvasStaff.style.display = "none";
     canvasStill.style.display = "none";
@@ -235,7 +241,7 @@ function applyeffect(){
         }
         i++;
     }
-	img.src=`img/${mode}.png`;
+	img.src=`2d-sim/img/${mode}.png`;
     // angle = 0;
 
     if (prop === "club") {
@@ -247,9 +253,11 @@ function applyeffect(){
         // window.modeName.style.visibility = "visible";
     } else if (prop === "ball") {
         console.log("prop popped:"+ prop);
-        hidding(stillBallSvg, canvasBall);
+        hidding(stillBallSvg, canvasBall1);
         
-        canvasBall.style.display = "block";
+        canvasBall1.style.display = "block";
+        canvasBall2.style.display = "block";
+        canvasBall3.style.display = "block";
     } else if (prop === "ring") {
         console.log("prop popped:"+ prop);
         hidding(stillRingSvg, canvasRing);
@@ -277,8 +285,8 @@ function applyeffect(){
 let angleMov = 0;
 let angleStill = 0;
 
-let centerX = 101.5;
-let centerY = 443;
+const centerX = 101.5;
+const centerY = 443;
 
 function drawClub(ctx, angle, type) {
     const img = document.getElementById("img");
@@ -314,7 +322,7 @@ function drawClub(ctx, angle, type) {
     if (type == "moving") {
         angle += 0.01 * (window.jestersSpeed ?? 1);
     } else if (type == "still") {
-        angle += 1;
+        angle += 0.0075;
     }
 
     if (angle > Math.PI * 2) {
@@ -326,33 +334,45 @@ function drawClub(ctx, angle, type) {
     // ChatGPT November 7th, 2026, "How can I pass the variable ctx = canvas.getContext('2d') as a parameter of my draw function". Solve the issue of not being able to pass the variable ctx as a paramter, or getting it flagged as an infinite loop. I used it for the requestAnimationFrame
     requestAnimationFrame(() => drawClub(ctx, angle, type));
 }
-
-function drawBall(ctx, angle) {
+//pic size acutal = 662 × 655
+function drawBall(ctx, angle, step) {//685, 1530
     //144 * 288 =  1000/144 * 3.47222222222
+     //300 = 60 frames  = +5step
+    if(step > 360){
+       step = 0;
+    }
+    let X;
+    let Y;
+    if(step <= 240){
+        X = 3*step;
+        Y = 0;
+    }else
+    if(step <= 360){
+        X = 360 + 360 * Math.cos(Math.PI*(step-240)/120);
+        Y = 0 - 360 * Math.sin(Math.PI*(step-240)/120);
+    }
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     const img = document.getElementById("img");
     ctx.save();
     ctx.beginPath();
     // To draw a circle https://www.w3schools.com/graphics/canvas_circles.asp
-    ctx.arc(300, 700, 25, 0, 2 * Math.PI);
-    centerX  = 
-    centerY
-    //ctx.arc(85, 200, 60, 0, 2 * Math.PI);
+    ctx.arc((720+X)/2.4, (1730+Y)/2.4, 60/2.4, 0, 2 * Math.PI);
+    // x = 85, y = 200.
     // ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
-    //let centerX = 101.5;
-    //let centerY = 443;
     ctx.closePath();
     ctx.clip();
-
-    
     ctx.setTransform(1,0,0,1,0,0);
-    ctx.translate(centerX, centerY);
+    ctx.translate((centerX+685+X)/2.4, (centerY+1530+Y)/2.4);
     ctx.rotate(angle);
-    ctx.translate(-centerX, -centerY);	
-
+    ctx.translate(-(centerX+685+X)/2.4, -(centerY+1530+Y)/2.4);	
+    
     if (img.complete) {
-        ctx.drawImage(img, -15, 620);
+        ctx.drawImage(img, (455+X)/2.4, (1650+Y)/2.4, 662/2.4,655/2.4);
     }
+    
     ctx.restore();
+    //X += 1;
+    step +=1;
     // Increase angle for next frame
     angle += 0.0075;
     if (angle > Math.PI * 2) {
@@ -360,7 +380,7 @@ function drawBall(ctx, angle) {
         // counter = 0;
     }
     // Request next animation frame
-    requestAnimationFrame(() => drawBall(ctx, angle));
+    requestAnimationFrame(() => drawBall(ctx, angle,step+1));
 }
 
 function drawRing(ctx, angle) {
@@ -467,7 +487,9 @@ document.addEventListener("DOMContentLoaded", function(){
   
 
     drawClub(ctxStill, angleStill, "still");
-    drawBall(ctxBall, angleStill);
+    drawBall(ctxBall1, angleStill,0);
+    drawBall(ctxBall2, angleStill,120);
+    drawBall(ctxBall3, angleStill,240);
     drawRing(ctxRing, angleStill);
     drawPoi(ctxPoi, angleStill);
     drawStaff(ctxStaff, angleStill);
