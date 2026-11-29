@@ -962,3 +962,34 @@ button:disabled {
     display: block;
     pointer-events: none;
 }
+
+/* ---- Edit / Demo switch (Demo opens perform.html) ---- */
+.mode-switch {
+    display: inline-flex;
+    border: 1px solid #3f4654;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.mode-btn {
+    height: 25px;
+    padding: 0 14px;
+    border: 0;
+    background: #232732;
+    color: #cbd5e1;
+    font-size: 0.76rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.mode-btn:hover:not(:disabled) {
+    background: #2b3040;
+}
+
+.mode-btn.is-active {
+    background: #7c3aed;
+    color: #fff;
+    cursor: default;
+}
