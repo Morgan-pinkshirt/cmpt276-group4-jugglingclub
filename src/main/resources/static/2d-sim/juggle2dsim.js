@@ -277,8 +277,8 @@ function applyeffect(){
 let angleMov = 0;
 let angleStill = 0;
 
-const centerX = 101.5;
-const centerY = 443;
+let centerX = 101.5;
+let centerY = 443;
 
 function drawClub(ctx, angle, type) {
     const img = document.getElementById("img");
@@ -314,7 +314,7 @@ function drawClub(ctx, angle, type) {
     if (type == "moving") {
         angle += 0.01 * (window.jestersSpeed ?? 1);
     } else if (type == "still") {
-        angle += 0.0075;
+        angle += 1;
     }
 
     if (angle > Math.PI * 2) {
@@ -333,8 +333,13 @@ function drawBall(ctx, angle) {
     ctx.save();
     ctx.beginPath();
     // To draw a circle https://www.w3schools.com/graphics/canvas_circles.asp
-    ctx.arc(85, 200, 60, 0, 2 * Math.PI);
+    ctx.arc(300, 700, 25, 0, 2 * Math.PI);
+    centerX  = 
+    centerY
+    //ctx.arc(85, 200, 60, 0, 2 * Math.PI);
     // ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+    //let centerX = 101.5;
+    //let centerY = 443;
     ctx.closePath();
     ctx.clip();
 
@@ -345,7 +350,7 @@ function drawBall(ctx, angle) {
     ctx.translate(-centerX, -centerY);	
 
     if (img.complete) {
-        ctx.drawImage(img, -230, 120);
+        ctx.drawImage(img, -15, 620);
     }
     ctx.restore();
     // Increase angle for next frame
@@ -461,10 +466,10 @@ document.addEventListener("DOMContentLoaded", function(){
     
   
 
-// drawClub(ctxStill, angleStill, "still");
-// drawBall(ctxBall, angleStill);
-// drawRing(ctxRing, angleStill);
-// drawPoi(ctxPoi, angleStill);
-// drawStaff(ctxStaff, angleStill);
+    drawClub(ctxStill, angleStill, "still");
+    drawBall(ctxBall, angleStill);
+    drawRing(ctxRing, angleStill);
+    drawPoi(ctxPoi, angleStill);
+    drawStaff(ctxStaff, angleStill);
 
 });

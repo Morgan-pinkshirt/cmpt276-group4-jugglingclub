@@ -19,6 +19,11 @@
     transform: translate(-200px, 0px) rotate(-180deg);
   }
 }
+  @keyframes spin {
+    0%{transform: rotate(0deg);}
+    100%{transform: rotate(360deg);}
+    
+  }
   
 
     @keyframes juggle-slide {
@@ -43,7 +48,6 @@
       50% {transform: rotate(10deg);}
       100% {transform: rotate(20deg);}
     }
-    
     .spin{
       transform-box: fill-box;
       transform-origin: center;
@@ -51,16 +55,18 @@
 
     }
     .svg{
+       width: 100vw;
+      height: 100vh;
       z-index: 10; 
       position: absolute;
       margin: 0;
-      /* display: none; */
+      display: none;
     }
     .canvas{
+      width: 100vw;
+      height: 100vh;
       z-index: 10; 
       position: absolute;
-      width: auto;
-      height: auto;
       margin: 0;
     }
     .lefthand{
@@ -73,9 +79,6 @@
     }
     .ball-slide {
       animation: juggle-slide 1s  linear infinite;
-    }
-    .ball-slide2 {
-      animation: juggle-slide2 1s  linear infinite;
     }
     .ball-arc {
       transform-origin: 700px 500px;
@@ -91,19 +94,13 @@
       height: 100%;
       margin: 0;
       padding: 0;
-      overflow: hidden; /* Prevents scrollbars if needed */
+      overflow: hidden;
     }
 
  </style>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>2D Simulation | TheJestersClub</title>
-    <base th:href="@{/2d-sim/}" href="/2d-sim/">
-    <link rel="stylesheet" th:href="@{/2d-sim/style.css}">
-    <link rel="stylesheet" th:href="@{/2d-sim/moving.css}">
-    <link rel="stylesheet" th:href="@{/2d-sim/sim.css}">
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer>
-    </script>
 
 </head>
 <body>
@@ -240,16 +237,16 @@
                 </a>
             </div>
         </header>
-        <main style="position: relative;">
-       
-                <svg viewBox="0 0 1000 1000" z-index: 1;  >
+        <main style="position: relative; max-height: 100vh;" preserveAspectRatio="xMidYMid meet">
+                <svg viewBox="0 0 1000 1000" style ="z-index: 1; position: absolute;  width: 100vw;
+  height: 100vh;" preserveAspectRatio="xMidYMid meet"  >
                 <circle cx="500" cy="250" r="100" fill="red"/>
-                <rect height="600" width="200" x="400" y="350" fill="blue"/>
+                <rect height="500" width="200" x="400" y="350" fill="blue"/>
                 <rect class="lefthand " height="320" width="10" x="390" y="375" fill="purple"/>
                 <rect class="righthand " height="320" width="10" x="600" y="375" fill="purple"/>
                </svg>
 
-                                    <svg id="svg_club" class="svg" viewBox="0 0 1000 1000">
+                                    <svg id="svg_club" class="svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
                                       <g class="ball-slide"> 
                                       <g class="spin"> 
                                         <path id="clubBody1"  d="M310 460 C270 460 275 540 300 600 L320 600 C345 540 350 460 310 460" fill="grey">
