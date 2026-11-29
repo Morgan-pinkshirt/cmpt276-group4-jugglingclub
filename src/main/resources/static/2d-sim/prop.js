@@ -51,7 +51,7 @@ propBtn.addEventListener('click', function () {
     const prop = document.getElementById("prop-options").value;
     if (prop === "club") {
         hideStaff();
-        bodyButton2.style.display = "none";
+        // bodyButton2.style.display = "none";
         movingSection.style.display = "block";
         changeColor.style.visibility = "visible";
         clubPart.innerHTML = "Club Parts";
@@ -72,10 +72,10 @@ propBtn.addEventListener('click', function () {
         changeColor.style.visibility = "visible";
         clubPart.innerHTML = "Staff Parts";
         bodyButton.innerHTML = "Top End";
-        const staffOption = document.getElementById("staff-option").value;
+        // const staffOption = document.getElementById("staff-option").value;
         hidding(currentMov, svgMovStaffBall, true);
         hidding(current, stillStaffBallSvg); 
-        toggleEndStaff();
+        // toggleEndStaff();
     } else if (prop === "ball") {
         hidding(current, stillBallSvg);
         hideMoving();

@@ -37,8 +37,6 @@ const clickedButton = document.getElementById("view-button");
 const staffButton = document.getElementById("staff-button");
 const staffOption = document.getElementById("staff-option").value;
 
-let shape;
-
 let angleMov = 0;
 let angleStill = 0;
 
@@ -100,7 +98,7 @@ function drawBall(ctx, angle) {
     ctx.closePath();
     ctx.clip();
 
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(1,0,0,1,0,-100);
     ctx.translate(centerX, centerY);
     ctx.rotate(angle);
     ctx.translate(-centerX, -centerY);	
@@ -123,12 +121,12 @@ function drawRing(ctx, angle) {
     ctx.save();
     ctx.beginPath();
     // To draw a ring. https://www.youtube.com/watch?v=gLtKs3sTHso
-    ctx.arc(85, 200, 85, 0, Math.PI * 2);
-    ctx.arc(85, 200, 65, 0, Math.PI * 2);
+    ctx.arc(110, 200, 110, 0, Math.PI * 2);
+    ctx.arc(110, 200, 80, 0, Math.PI * 2);
     ctx.closePath(); 
     ctx.clip("evenodd");
 
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(1,0,0,1,10,-240);
     ctx.translate(centerX, centerY);
     ctx.rotate(angle);
     ctx.translate(-centerX, -centerY);	
@@ -160,7 +158,7 @@ function drawPoi(ctx, angle) {
     ctx.closePath();
     ctx.clip();
 
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(1,0,0,1,0,15);
     ctx.translate(centerX, centerY);
     ctx.rotate(angle);
     ctx.translate(-centerX, -centerY);	
@@ -188,7 +186,7 @@ function drawStaffBall(ctx, angle) {
     ctx.closePath();
     ctx.clip();
 
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(3,0,0,3,0,-700);
     ctx.translate(centerX, centerY);
     ctx.rotate(angle);
     ctx.translate(-centerX, -centerY);	
@@ -208,6 +206,8 @@ function drawStaffBall(ctx, angle) {
 
 function drawStaffCylinder(ctx, angle) {
     const img = document.getElementById("img");
+    // img.style.width = '1000px';
+    // img.style.height = 'auto';
     ctx.save();
     ctx.beginPath();
     ctx.rect(62, 45, 25, 50);
@@ -216,7 +216,7 @@ function drawStaffCylinder(ctx, angle) {
     ctx.closePath();
     ctx.clip();
 
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(3,0,0,3,0,-700);
     ctx.translate(centerX, centerY);
     ctx.rotate(angle);
     ctx.translate(-centerX, -centerY);	
