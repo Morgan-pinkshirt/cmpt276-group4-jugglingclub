@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <link rel="stylesheet" th:href="@{/2d-sim/style.css}">
+    <link rel="stylesheet" th:href="@{/2d-sim/moving.css}">
+    <link rel="stylesheet" th:href="@{/2d-sim/sim.css}">
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer>
+    </script>
+
+  <meta charset="UTF-8">
+  <style>
+
+
+@keyframes spinAndSlide {
+  0% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  100% {
+    transform: translate(-200px, 0px) rotate(-180deg);
+  }
+}
+  @keyframes spin {
+    0%{transform: rotate(0deg);}
+    100%{transform: rotate(360deg);}
+    
+  }
+  
+
+    @keyframes juggle-slide {
+      100% { transform: translateX(200px); }
+    }
+    @keyframes juggle-arc {
+      0% { transform: rotate(0deg) translateX(200px) rotate(0deg); }
+      100% { transform: rotate(-180deg) translateX(200px) rotate(180deg); }
+    }
+    @keyframes juggle-arc2{
+      0% { transform: rotate(0deg) translateX(0px); }
+      100% { transform: rotate(-180deg) translateX(400px); }
+
+    }
+    @keyframes hand-up{
+      0% {transform: rotate(-20deg);}
+      50% {transform: rotate(-10deg);}
+      100% {transform: rotate(-20deg);}
+    }
+    @keyframes hand-left{
+      0% {transform: rotate(20deg);}
+      50% {transform: rotate(10deg);}
+      100% {transform: rotate(20deg);}
+    }
+    .spin{
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spin 1s linear infinite
+
+    }
+    .svg{
+       width: 100vw;
+      height: 100vh;
+      z-index: 10; 
+      position: absolute;
+      margin: 0;
+      display: none;
+    }
+    .canvas{
+      width: 100vw;
+      height: 100vh;
+      z-index: 10; 
+      position: absolute;
+      margin: 0;
+      display: none;
+      
+      
+    }
+    .lefthand{
+      transform-origin: 390px 375px;
+      animation: hand-left 1s linear infinite;
+    }
+    .righthand{
+      transform-origin: 600px 375px;
+      animation: hand-up 1s linear infinite;
+    }
+    .ball-slide {
+      animation: juggle-slide 1s  linear infinite;
+    }
+    .ball-arc {
+      transform-origin: 700px 500px;
+      animation: juggle-arc 1s linear infinite;
+    }
+        .spin-move {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinAndSlide 1s linear infinite;
+}
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+ </style>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Simulation | TheJestersClub</title>
+
+</head>
+<body>
+  <input type="hidden" id="bodycolor" th:value="${currentSave?.BodyColor} ?: '#f03355'">
+  <input type="hidden" id="productcolor" th:value="${currentSave?.ProductColor} ?: '#ff6d00'">
+  <input type="hidden" id="producttype" th:value="${currentSave?.ProductType} ?: 'ball'">
+  <input type="hidden" id="effect" th:value="${currentSave?.Effect} ?: 'none'">
+  <h4 id="mode_name" aria-live="polite" hidden>
+                                    Page 1 - #1 - Rainbow </h4>
+  <select id="options" hidden>
+                                    <optgroup label="Page 1">
+                                        
+                                        <option class="page-1" value="p1_1_rainbow">Rainbow</option>
+                                        <option value="none">None</option>
+                                        <option value="p1_2_rainbow_drops">Rainbow Drops</option>
+                                        <option value="p1_3_bold">Bold</option>
+                                        <option value="p1_4_lantern">Lantern</option>
+                                        <option value="p1_5_fire">Fire</option>
+                                        <option value="p1_6_water">Water</option>
+                                        <option value="p1_7_earth">Earth</option>
+                                        <option value="p1_8_air">Air</option>
+                                        <option value="p1_9_spirit">Spirit</option>
+                                        <option value="p1_10_pulse">Pulse</option>
+                                    </optgroup>
+                                    <optgroup label="Page 2">
+                                        <option value="p2_1_candy">Candy</option>
+                                        <option value="p2_2_petals">Petals</option>
+                                        <option value="p2_3_love">Love</option>
+                                        <option value="p2_4_watermelon">Watermelon</option>
+                                        <option value="p2_5_freedom">Freedom</option>
+                                        <option value="p2_6_microdots">Microdots</option>
+                                        <option value="p2_7_unicorn">Unicorn</option>
+                                        <option value="p2_8_blue_blazer">Blue Blazer</option>
+                                        <option value="p2_9_solar_flare">Solar Flare</option>
+                                        <option value="p2_10_strobe">Strobe</option>
+                                    </optgroup>
+                                    <optgroup label="Page 3">
+                                        <option value="p3_1_flamebow">Flamebow</option>
+                                        <option value="p3_2_alicorn">Alicorn</option>
+                                        <option value="p3_3_liquid_sugar">Liquid Sugar</option>
+                                        <option value="p3_4_rainbow_dash">Rainbow Dash</option>
+                                        <option value="p3_5_fireball">Fireball</option>
+                                        <option value="p3_6_froth">Froth</option>
+                                        <option value="p3_7_jammin">Jammin</option>
+                                        <option value="p3_8_bolder">Bolder</option>
+                                        <option value="p3_9_sunset">Sunset</option>
+                                        <option value="p3_10_daybreak">Daybreak</option>
+                                    </optgroup>
+                                    <optgroup label="Page 13">
+                                        <option value="p13_1_flames">Flames</option>
+                                        <option value="p13_2_skittles">Skittles</option>
+                                        <option value="p13_3_rainbow_brite">Rainbow Brite</option>
+                                        <option value="p13_4_party_fish">Party Fish</option>
+                                        <option value="p13_5_candle">Candle</option>
+                                        <option value="p13_6_rainbow_fade">Rainbow Fade</option>
+                                        <option value="p13_7_OG_candy">OG Candy</option>
+                                        <option value="p13_8_bouncer">Bouncer</option>
+                                        <option value="p13_9_kinetic_colors">Kinetic Colors</option>
+                                        <option value="p13_10_rave9000">Rave9000</option>
+                                        <option value="p13_11_balance_point">Balance Point</option>
+                                        <option value="p13_12_expandoblob">Expandoblob</option>
+                                        <option value="p13_13_baby_spice">Baby Spice</option>
+                                        <option value="p13_14_responsive_rainbow_fade">Responsive Rainbow Fade</option>
+                                        <option value="p13_15_poke_bowl">Poke Bowl</option>
+                                        <option value="p13_16_mr._bones">Mr. Bones</option>
+                                        <option value="p13_17_bonus_bonanza">Bonus Bonanza</option>
+                                        <option value="p13_18_OG_strobe">OG Strobe</option>
+                                        <option value="p13_19_lightning_bug">Lightning Bug</option>
+                                        <option value="p13_20_day_club">Day Club</option>
+                                        <option value="p13_21_rainbizzle">Rainbizzle</option>
+                                        <option value="p13_22_fruit_basket">Fruit Basket</option>
+                                        <option value="p13_23_marvin's_mode">Marvin's Mode</option>
+                                        <option value="p13_24_hidden_rainbow">Hidden Rainbow</option>
+                                        <option value="p13_25_rainbow_bridge">Rainbow Bridge</option>
+                                        <option value="p13_26_OG_sparkles">OG Sparkles</option>
+                                        <option value="p13_27_day_club_II">Day Club II</option>
+                                        <option value="p13_28_ghost">Ghost</option>
+                                        <option value="p13_29_sega_genesis">Sega Genesis</option>
+                                        <option value="p13_30_sean's_bane">Sean's Bane</option>
+                                        <option value="p13_31_gulp_chug">Gulp Chug</option>
+                                        <option value="p13_32_OG_watermelon">OG Watermelon</option>
+                                        <option value="p13_33_rainbow_dashish">Rainbow Dashish</option>
+                                        <option value="p13_34_OG_rainbow_dash">OG Rainbow Dash</option>
+                                        <option value="p13_35_thumb_light">Thumb Light</option>
+                                        <option value="p13_36_euro_2">Euro 2</option>
+                                        <option value="p13_37_OG_rainbow_drops">OG Rainbow Drops</option>
+                                        <option value="p13_38_alt_pulse">Alt Pulse</option>
+                                        <option value="p13_39_lightning_storm">Lightning Storm</option>
+                                        <option value="p13_40_sparkle_pony">Sparkle Pony</option>
+                                        <option value="p13_41_thing2_-_nebula">Thing2 - Nebula</option>
+                                        <option value="p13_42_OG_lantern">OG Lantern</option>
+                                        <option value="p13_43_sorcerer">Sorcerer</option>
+                                        <option value="p13_44_ice_cream_soda">Ice Cream Soda</option>
+                                        <option value="p13_45_adventure_time">Adventure Time</option>
+                                        <option value="p13_46_flintstones_-_candy_corn">Flintstones - Candy Corn
+                                        </option>
+                                        <option value="p13_47_indiana_jones">Indiana Jones</option>
+                                        <option value="p13_48_zen">Zen</option>
+                                        <option value="p13_49_candy_crush">Candy Crush</option>
+                                        <option value="p13_50_5-O">5-O</option>
+                                    </optgroup>
+                                </select>
+  
+
+<!-- <option value="club">Club</option>
+<option value="ball">Ball</option>
+<option value="ring">Ring</option>
+<option value="poi">Poi</option>
+<option value="staff">Staff</option> -->
+
+
+
+
+ <div class="studio-shell">
+        <header class="studio-header">
+            <div class="brand">
+                <i data-lucide="drama"></i>
+                <span>The Jesters Club</span>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <!-- onclick added so the current state is saved before navigating to the 3D simulator -->
+
+                <a th:href="@{/viewsavedprojects}" href="/viewsavedprojects" class="back-button"
+                    style="background: #2563eb; color: white; border-color: #2563eb;">
+                    <i data-lucide="box"></i>
+                    <span>My Products</span>
+                </a>
+
+                <a th:href="@{/home}" class="back-button">
+                    <i data-lucide="arrow-left"></i>
+                    <span>Back to Home</span>
+                </a>
+            </div>
+        </header>
+        <main style="position: relative; max-height: 100vh;" preserveAspectRatio="xMidYMid meet">
+                <svg viewBox="0 0 1000 1000" style ="z-index: 1; position: absolute;  width: 100vw;
+  height: 100vh;" preserveAspectRatio="xMidYMid meet"  >
+                <circle cx="500" cy="250" r="100" fill="red"/>
+                <rect height="500" width="200" x="400" y="350" fill="blue"/>
+                <rect class="lefthand " height="320" width="10" x="390" y="375" fill="purple"/>
+                <rect class="righthand " height="320" width="10" x="600" y="375" fill="purple"/>
+               </svg>
+
+                                    <svg id="svg_club" class="svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
+                                      <g class="ball-slide"> 
+                                      <g class="spin"> 
+                                        <path id="clubBody1"  d="M310 460 C270 460 275 540 300 600 L320 600 C345 540 350 460 310 460" fill="grey">
+                                        </path>
+                                        <rect id="clubHandle1"  x="300" y="600" width="20" height="110" fill="white">
+                                        </rect>
+                                       <rect x="297" y="705"  width="26" height="15" rx="15" fill="black">
+                                        </rect>
+                                        </g>
+                                        </g>
+
+                                        <g class="ball-slide"> 
+                                      <g class="spin"> 
+                                        <path id="clubBody2"  d="M510 460 C470 460 475 540 500 600 L520 600 C545 540 550 460 510 460" fill="grey">
+                                        </path>
+                                        <rect id="clubHandle2"  x="500" y="600" width="20" height="110" fill="white">
+                                        </rect>
+                                       <rect x="497" y="705"  width="26" height="15" rx="15" fill="black">
+                                        </rect>
+                                        </g>
+                                        </g>
+                                         <g class="ball-arc"> 
+                                          <g class="spin"> 
+                                        <path id="clubBody3"  d="M510 460 C470 460 475 540 500 600 L520 600 C545 540 550 460 510 460" fill="grey">
+                                        </path>
+                                        <rect id="clubHandle3"   x="500" y="600" width="20" height="110" fill="white">
+                                        </rect>
+                                       <rect x="497" y="705"  width="26" height="15" rx="15" fill="black">
+                                        </rect>
+                                        </g>
+                                        </g>
+
+
+                                    </svg>
+                                    <svg id="ball" class="svg" viewBox="0 0 1000 1000">
+                                        <circle id="ball-color1" class="ball-slide" cx="300" cy="700" r="25" fill="red"></circle>
+                                        <circle id="ball-color2" class="ball-slide" cx="500" cy="700" r="25" fill="#f03355"></circle>
+                                        <circle id="ball-color3" class="ball-arc" cx="500" cy="700" r="25" fill="#fa3355"></circle>
+
+                                    </svg>
+                                    <svg id="ring" class="svg" viewBox="0 0 1000 1000">
+                                        <circle id="ring-color1" class="ball-slide" r="25" cx="300" cy="700" fill="none" stroke="green" stroke-width="6"></circle>
+                                        <circle id="ring-color2" class="ball-slide" r="25" cx="500" cy="700" fill="none" stroke="green" stroke-width="6"></circle>
+                                        <circle id="ring-color3" class="ball-arc" r="25" cx="500" cy="700" fill="none" stroke="green" stroke-width="6"></circle>
+
+                                    </svg>
+                                    <svg id="poi" class="svg"  viewBox="0 0 1000 1000">
+                                      <g class="ball-slide">
+                                        <g class="spin">
+                                        <circle id="poi-color1" r="30" cx="300" cy="700" fill="blue"></circle>
+                                        <line x1="300" x2="300" y1="670" y2="550" style="stroke:white;stroke-width:4"></line>
+                                         </g>
+                                      </g>
+                                       <g class="ball-slide">
+                                        <g class="spin">
+                                        <circle id="poi-color2" r="30" cx="500" cy="700" fill="blue"></circle>
+                                        <line x1="500" x2="500" y1="670" y2="550" style="stroke:white;stroke-width:4"></line>
+                                         </g>
+                                      </g>
+                                      <g class="ball-arc">
+                                        <g class="spin">
+                                        <circle id="poi-color3" r="30" cx="500" cy="700" fill="blue"></circle>
+                                        <line x1="500" x2="500" y1="670" y2="550" style="stroke:white;stroke-width:4"></line>
+                                         </g>
+                                      </g>
+                                    </svg>
+
+                                    <svg id="staff" class="svg"  viewBox="0 0 1000 1000">
+                                        <g class="ball-slide">
+                                          <g class=spin>
+                                            <circle id="staff-top1" r="25" cx="300" cy="575" fill="red"></circle>
+                                        <rect id="staff-handle1" x="295" y="600" width="10" height="200" fill="grey"></rect>
+                                        <circle id="staff-bottom1" r="25" cx="300" cy="825" fill="red"></circle>
+                                          </g>
+                                        </g>
+                                         <g class="ball-slide">
+                                          <g class=spin>
+                                            <circle id="staff-top2" r="25" cx="500" cy="575" fill="red"></circle>
+                                        <rect id="staff-handle2" x="495" y="600" width="10" height="200" fill="grey"></rect>
+                                        <circle id="staff-bottom2" r="25" cx="500" cy="825" fill="red"></circle>
+                                          </g>
+                                        </g>
+                                        <g class="ball-arc">
+                                          <g class=spin>
+                                            <circle id="staff-top3" r="25" cx="500" cy="575" fill="red"></circle>
+                                        <rect id="staff-handle3" x="495" y="600" width="10" height="200" fill="grey"></rect>
+                                        <circle id="staff-bottom3" r="25" cx="500" cy="825" fill="red"></circle>
+                                          </g>
+                                        </g>
+                                        
+
+                                    </svg>
+                                    <canvas id="canvas_still1" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_still2" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_still3" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_ball1" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_ball2" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_ball3" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_ring1" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_ring2" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_ring3" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_poi1" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_poi2" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_poi3" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_staff1" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_staff2" class="canvas" width="1000" height="1000">
+                                    </canvas>
+                                    <canvas id="canvas_staff3" class="canvas" width="1000" height="1000">
+                                    </canvas>
+            
+
+           </main>
+             <img id="img" th:src="@{/2d-sim/img/p1_1_rainbow.png}" src="/2d-sim/img/p1_1_rainbow.png" alt="" hidden>
+                      </body>
+           <script th:inline="javascript">
+        (function () {
+            const serverSave = /*[[${currentSave}]]*/ null;
+
+            if (serverSave) {
+                console.log("Loaded saved project from DB into 2D:", serverSave);
+
+                // 1. Get raw values from DB (defaults to 1 if null)
+                let rawBrightness = serverSave.brightness ? Number(serverSave.brightness) : 1;
+                let rawSaturation = serverSave.saturation ? Number(serverSave.saturation) : 1;
+
+                // If stored in 3D scale (<= 2), calculate UI percentage (0-100) and rendering scale (0-2)
+                let uiBrightness = rawBrightness <= 2 ? rawBrightness * 100 : rawBrightness;
+                let uiSaturation = rawSaturation <= 2 ? rawSaturation * 100 : rawSaturation;
+
+                // Package into 2D expected structure
+                const tempSelectionData = {
+                    UID: serverSave.uid || serverSave.UID,
+                    projectname: serverSave.projectname,
+                    productType: serverSave.productType,
+                    productColor: serverSave.productColor,
+                    bodyColor: serverSave.bodyColor,
+                    handleColor: serverSave.productColor,
+                    ballColor: serverSave.ballColor || '',
+                    
+                    brightness: serverSave.brightness ? Number(serverSave.brightness) : 1,
+                    saturation: serverSave.saturation ? Number(serverSave.saturation) : 1,
+                    effect: serverSave.effect || 'none'
+                };
+                // Save to sessionStorage
+                sessionStorage.setItem('tempSelection', JSON.stringify(tempSelectionData));
+            }
+        })();
+    </script>
+
+    <!-- 2D Simulation Scripts (Load AFTER the bridge sets sessionStorage) -->
+    
+    <script type="module" th:src="@{/2d-sim/juggle2dsim.js}"></script>
+    <!-- Lucide icons initialization -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        });
+    </script>
+    
+</html>
