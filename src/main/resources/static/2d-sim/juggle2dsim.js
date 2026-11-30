@@ -544,7 +544,7 @@ function drawPoi(ctx, angle, rotation, step) {
     requestAnimationFrame(() => drawPoi(ctx, angle, rotation +3,step+1));
 }
 
-function drawStaff(ctx, angle,rotation ,step) {
+function drawStaff(ctx, angle, rotation ,step) {
      if(step > 360){
        step = 0;
     }
@@ -556,7 +556,7 @@ function drawStaff(ctx, angle,rotation ,step) {
     }else
     if(step <= 360){
         X = 252 + 252 * Math.cos(Math.PI*(step-240)/120);
-        Y = 0 - 600 * Math.sin(Math.PI*(step-240)/120);
+        Y = 0 - 1200 * Math.sin(Math.PI*(step-240)/120);
     }
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 
@@ -567,9 +567,9 @@ function drawStaff(ctx, angle,rotation ,step) {
     ctx.rotate(Math.PI*(180+rotation)/180);
 
     ctx.beginPath();
-    ctx.arc(75/2.4, 70/2.4, 25/2.4, 0, 2 * Math.PI);
-    ctx.rect(70/2.4, 95/2.4, 10/2.4, 200);
-    ctx.arc(75/2.4, 320/2.4, 25/2.4, 0, 2 * Math.PI);
+    ctx.arc(0, -112.5/2.4, 25/2.4, 0, 2 * Math.PI);
+    ctx.rect(0, -100/2.4, 10/2.4, 200/2.4);
+    ctx.arc(0, 112.5/2.4, 25/2.4, 0, 2 * Math.PI);
     ctx.closePath();
     ctx.clip();
 
