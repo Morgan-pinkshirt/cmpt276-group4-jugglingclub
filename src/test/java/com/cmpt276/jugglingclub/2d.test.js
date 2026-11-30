@@ -8,6 +8,11 @@
 // required to install for DOM manipulation (https://jestjs.io/docs/tutorial-jquery): install jsdom 
 // required to install for usages of Canvas (https://www.npmjs.com/package/canvas): install npm install canvas for testing
 
+// install Babel: npm install --save-dev babel-jest @babel/core @babel/preset-env
+import { current, currentMov, hidding, initializeProp, propBtn, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg } from '../../../../../main/resources/static/2d-sim/prop.js';
+import { svgStill, svgMov, handleButton, bodyButton, bodyButton2, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, initialize2 } from '../../../../../main/resources/static/2d-sim/script.js';
+import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, clickedButton, initialize, initializeMain, staffButton, staffOption } from '../../../../../main/resources/static/2d-sim/moving.js';
+
 const fs = require('fs');
 const path = require('path');
 
@@ -16,16 +21,44 @@ beforeEach(() => {
     const html = fs.readFileSync(path.resolve(__dirname, '../../../../../main/resources/templates/2d-sim/2dsim.html'), 'utf8');
 
     document.documentElement.innerHTML = html;
+
+    const cssStyle = fs.readFileSync(
+        path.resolve(__dirname, '../../../../../main/resources/static/2d-sim/style.css'),
+        'utf8'
+    );
+    const style1 = document.createElement("style");
+    style1.textContent = cssStyle;
+    document.head.appendChild(style1);
+
+    const cssMoving = fs.readFileSync(
+        path.resolve(__dirname, '../../../../../main/resources/static/2d-sim/moving.css'),
+        'utf8'
+    );
+    const style2 = document.createElement("style");
+    style2.textContent = cssMoving;
+    document.head.appendChild(style2);
+    
+
     jest.resetModules();
 
-    require('../../../../../main/resources/static/2d-sim/moving.js');
-    require('../../../../../main/resources/static/2d-sim/script.js');
+    // require('../../../../../main/resources/static/2d-sim/moving.js');
+    // require('../../../../../main/resources/static/2d-sim/script.js');
     require('../../../../../main/resources/static/2d-sim/speed.js');
     require('../../../../../main/resources/static/2d-sim/sim.js');
     require('../../../../../main/resources/static/2d-sim/controls.js');
+
+    // initialize();
+    // initialize2();
+    // initializeProp();
+//     const { initializeMain } = require(
+//     '../../../../../main/resources/static/2d-sim/moving.js'
+// );
+initializeMain();
 })
 
 test('Display mode after user selection', () => {
+    const propButton = document.getElementById("prop-button");
+    const prop = document.getElementById("prop-options");
     const button = document.getElementById("view-button");
     const svgStill = document.getElementById("svg_still");
     const svgMov = document.getElementById("svg_moving");
@@ -39,11 +72,16 @@ test('Display mode after user selection', () => {
     expect(canvasMov).not.toBeNull();
     expect(svgStill).not.toBeNull();
     expect(canvasStill).not.toBeNull();
+    expect(propButton).not.toBeNull();
+
+    prop.value = "club";
+    propButton.click();
 
     // Test function draw() from the clickedButton, 3 tests
     // Select 1 mode
     option.value = 'p1_8_air';
-    button.click();    
+    button.click();
+    // clickedButton.click();
 
     expect(img.src).toContain('img/p1_8_air.png');
     // Ensure the Canvas club is displayed and the SVG club is hidden
@@ -53,7 +91,7 @@ test('Display mode after user selection', () => {
     expect(svgMov.style.display).toBe('none');
 
     // Select a 2nd mode from a different page
-    option.value = 'p13_23_marvin_mode';
+    option.value = `p13_23_marvin's_mode`;
     button.click();    
 
     expect(img.src).toContain(`p13_23_marvin's_mode`);
@@ -65,6 +103,7 @@ test('Display mode after user selection', () => {
 })
 
 test('Change the color for the handle and body', () => {
+    const prop = document.getElementById("prop-options");
     const slider = document.getElementById("colourSlider");
     const bodyButton = document.getElementById("bodyButton");
     const handleButton = document.getElementById("handleButton");
@@ -86,6 +125,8 @@ test('Change the color for the handle and body', () => {
     expect(canvasMov).not.toBeNull();
     expect(svgStill).not.toBeNull();
     expect(canvasStill).not.toBeNull();
+
+    prop.value = "club";
 
     // Change the color for the handle - test function for handleButton
     handleButton.click();
@@ -127,8 +168,8 @@ test('Change the color for the handle and body', () => {
     
     // Ensure the SVG club is displayed and the Canvas club is hidden
     // Test function changeVisibilityColor()
-    expect(canvasStill.style.display).toBe('none');
-    expect(canvasMov.style.display).toBe('none');
+    expect(getComputedStyle(canvasStill).display).toBe('none');
+    expect(getComputedStyle(canvasMov).display).toBe('none');
     expect(svgStill.style.display).toBe('block');
     expect(svgMov.style.display).toBe('block');
 })
@@ -382,7 +423,7 @@ test('Testing the Zoom on the moving club', () => {
 
 })
 
-test('Testint the Zoom on the static club', () => {
+test('Testing the Zoom on the static club', () => {
     const staticZoomOut = document.getElementById("static-zoom-out");
     const staticZoomIn = document.getElementById("static-zoom-in");
     const staticZoomValue = document.getElementById("static-zoom-value");
@@ -466,6 +507,7 @@ test('Test the orientation of the static club', () => {
 
 // test resetSlider
 test('Reset to default view', () => {
+    const prop = document.getElementById("prop-options");
     const colourSlider = document.getElementById("colourSlider"); // potentially fix in js
     const clubBody = document.getElementById("clubBody");
     const clubHandle = document.getElementById("clubHandle");
@@ -542,6 +584,8 @@ test('Reset to default view', () => {
     expect(satOutputMov).not.toBeNull();
     expect(saturationStatic).not.toBeNull();
     expect(satOutputStatic).not.toBeNull();
+
+    prop.value = "club";
 
     // change the handle color
     handleButton.click();

@@ -1,19 +1,28 @@
 // import { current, hidding } from './prop.js';
-import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffOption } from './moving.js';
-import { current, hidding, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg, staffEndColor, currentMov } from './prop.js';
+import { current, currentMov, hidding, canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffOption, svgStill, svgMov } from './moving.js';
+import { stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg, staffEndColor } from './prop.js';
 // Use of AI (one of ChatGPT's solution when I was trying to understand testing) to change the variables that are needed on both moving.js and script.js to window.[name] - November 13th.
 // type="module"
 
 
-const club = document.getElementById("clubBody");
-const handle = document.getElementById("clubHandle");
-const clubMov = document.getElementById("BodyMov");
-const handleMov = document.getElementById("HandleMov");
+// const club = document.getElementById("clubBody");
+// const handle = document.getElementById("clubHandle");
+// const clubMov = document.getElementById("BodyMov");
+// const handleMov = document.getElementById("HandleMov");
 
-const slider = document.getElementById("colourSlider");
-const bodyButton = document.getElementById("bodyButton");
-const bodyButton2 = document.getElementById("bodyButton2");
-const handleButton = document.getElementById("handleButton");
+let club;
+let handle;
+let clubMov;
+let handleMov;
+
+// const slider = document.getElementById("colourSlider");
+// const bodyButton = document.getElementById("bodyButton");
+// const bodyButton2 = document.getElementById("bodyButton2");
+// const handleButton = document.getElementById("handleButton");
+let slider;
+let bodyButton;
+let bodyButton2;
+let handleButton;
 
 const staffTopBall = document.getElementById("staff-top_b");
 const staffHandleBall = document.getElementById("staff-handle_b");
@@ -31,8 +40,9 @@ const staffTopCylinderMov = document.getElementById("staff-top-moving_c");
 const staffHandleCylinderMov = document.getElementById("staff-handle-moving_c");
 const staffBottomCylinderMov = document.getElementById("staff-bottom-moving_c");
 
-const svgStill = document.getElementById("svg_still");
-const svgMov = document.getElementById("svg_moving");
+
+// let svgStill;
+// let svgMov;
 
 const svgMovPoi = document.getElementById("poi_moving");
 const svgMovStaffBall = document.getElementById("staff_moving_ball");
@@ -47,6 +57,8 @@ function toggleColor(prop) {
     let oppositeMode;
     const staffOption = document.getElementById("staff-option");
     if (prop === "club") {
+        // console.log("currentMov:", currentMov);
+        // console.log("svgMov:", svgMov);
         oppositeMode = svgStill;
         hidding(currentMov, svgMov, true);
     } else if (prop === "ball") {
@@ -68,6 +80,18 @@ function toggleColor(prop) {
     hidding(current, oppositeMode);
 }
 
+function initialize2() {
+    // svgStill = document.getElementById("svg_still");
+    // svgMov = document.getElementById("svg_moving");
+    club = document.getElementById("clubBody");
+    handle = document.getElementById("clubHandle");
+    clubMov = document.getElementById("BodyMov");
+    handleMov = document.getElementById("HandleMov");
+
+    slider = document.getElementById("colourSlider");
+    bodyButton = document.getElementById("bodyButton");
+    bodyButton2 = document.getElementById("bodyButton2");
+    handleButton = document.getElementById("handleButton");
 bodyButton.addEventListener("click", function () {
     selectedPart = "body";
     slider.value = bodyColour;
@@ -115,6 +139,7 @@ slider.addEventListener("input", function () {
     }
 
 });
+}
 
 function changeColor(body, handle) {
     // console.log("I was called");
@@ -232,6 +257,9 @@ function saveStateAndRedirect(event, targetUrl) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+
+    // initialize2();
+
     const savedTempData = sessionStorage.getItem('tempSelection');
     if (savedTempData) {
         const data = JSON.parse(savedTempData);
@@ -292,4 +320,4 @@ if (typeof bodyButton !== 'undefined' && bodyButton) {
     bodyButton.classList.add("active");
 }
 
-export { svgStill, svgMov, handleButton, bodyButton, bodyButton2, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder };
+export { handleButton, bodyButton, bodyButton2, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, initialize2 };

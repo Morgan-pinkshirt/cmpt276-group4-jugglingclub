@@ -1,50 +1,139 @@
 // https://zetcode.com/canvas-api/rotate/. 31/10/26
 // Use of AI (one of ChatGPT's solution when I was trying to understand testing) to change the variables that are needed on both moving.js and script.js to window.[name] - November 13th.
-import { current, currentMov, hidding, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg } from './prop.js';
-import { svgStill, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder } from './script.js';
+import { initializeProp, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg } from './prop.js';
+import { svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, initialize2 } from './script.js';
 
-const canvasMov = document.getElementById('canvas_moving');
-const ctxMov = canvasMov.getContext('2d');
+let canvasMov;
+let ctxMov;
 
-const canvasStill = document.getElementById("canvas_still");
-const ctxStill = canvasStill.getContext('2d');
+let canvasStill;
+let ctxStill;
 
-const canvasBall = document.getElementById("canvas_ball");
-const ctxBall = canvasBall.getContext('2d');
+let canvasBall;
+let ctxBall;
 
-const canvasRing = document.getElementById("canvas_ring");
-const ctxRing = canvasRing.getContext('2d');
+let canvasRing;
+let ctxRing;
 
-const canvasPoi = document.getElementById("canvas_poi");
-const ctxPoi = canvasPoi.getContext('2d');
+let canvasPoi;
+let ctxPoi;
 
-const canvasPoiMov = document.getElementById("canvas_poi_moving");
-const ctxPoiMov = canvasPoiMov.getContext('2d');
+let canvasPoiMov;
+let ctxPoiMov;
 
-const canvasStaffBall = document.getElementById("canvas_staff_ball");
-const ctxStaffBall = canvasStaffBall.getContext('2d');
+let canvasStaffBall;
+let ctxStaffBall;
 
-const canvasStaffCylinder = document.getElementById("canvas_staff_cylinder");
-const ctxStaffCylinder = canvasStaffCylinder.getContext('2d');
+let canvasStaffCylinder;
+let ctxStaffCylinder;
 
-const canvasStaffBallMov = document.getElementById("canvas_staff_ball_moving");
-const ctxStaffBallMov = canvasStaffBallMov.getContext('2d');
+let canvasStaffBallMov;
+let ctxStaffBallMov;
 
-const canvasStaffCylinderMov = document.getElementById("canvas_staff_cylinder_moving");
-const ctxStaffCylinderMov = canvasStaffCylinderMov.getContext('2d');
+let canvasStaffCylinderMov;
+let ctxStaffCylinderMov;
 
-const clickedButton = document.getElementById("view-button");
-const staffButton = document.getElementById("staff-button");
-const staffOption = document.getElementById("staff-option").value;
-
+let clickedButton;
+let staffButton;
+let staffOption;
+    
 let angleMov = 0;
 let angleStill = 0;
 
 const centerX = 101.5;
 const centerY = 443;
 
+let current;
+let currentMov;
+let svgStill;
+let svgMov;
+
+// let img;
+
+function hidding(currentDisplay, newDisplay, moving = false) {
+    // console.log("Current:", currentDisplay);
+    // console.log("New:", newDisplay);
+    currentDisplay.style.display = "none";
+    newDisplay.style.display = "block";
+    if (moving) {
+        currentMov = newDisplay;
+        return;
+    }
+    current = newDisplay;
+//     console.log(canvasStill.id);
+// console.log(getComputedStyle(canvasStill).display);
+// console.log(canvasStill.getAttribute("style"));
+}
+
+function initialize() {
+    // console.log("Initialize started");
+
+    clickedButton = document.getElementById("view-button");
+    staffButton = document.getElementById("staff-button");
+
+    canvasMov = document.getElementById('canvas_moving');
+    ctxMov = canvasMov.getContext('2d');
+    // console.log("Canvas:", canvasMov);
+    // console.log("Context:", ctxMov)
+    canvasStill = document.getElementById("canvas_still");
+    ctxStill = canvasStill.getContext('2d');
+
+    canvasBall = document.getElementById("canvas_ball");
+    ctxBall = canvasBall.getContext('2d');
+
+    canvasRing = document.getElementById("canvas_ring");
+    ctxRing = canvasRing.getContext('2d');
+
+    canvasPoi = document.getElementById("canvas_poi");
+    ctxPoi = canvasPoi.getContext('2d');
+
+    canvasPoiMov = document.getElementById("canvas_poi_moving");
+    ctxPoiMov = canvasPoiMov.getContext('2d');
+
+    canvasStaffBall = document.getElementById("canvas_staff_ball");
+    ctxStaffBall = canvasStaffBall.getContext('2d');
+
+    canvasStaffCylinder = document.getElementById("canvas_staff_cylinder");
+    ctxStaffCylinder = canvasStaffCylinder.getContext('2d');
+
+    canvasStaffBallMov = document.getElementById("canvas_staff_ball_moving");
+    ctxStaffBallMov = canvasStaffBallMov.getContext('2d');
+
+    canvasStaffCylinderMov = document.getElementById("canvas_staff_cylinder_moving");
+    ctxStaffCylinderMov = canvasStaffCylinderMov.getContext('2d');
+
+    // img = document.getElementById("img");
+    staffOption = document.getElementById("staff-option").value;
+
+    
+    svgStill = document.getElementById("svg_still");
+    svgMov = document.getElementById("svg_moving");
+
+    current = svgStill;
+    currentMov = svgMov;
+    
+    // Start animation
+    drawClub(ctxMov, angleMov, "moving");
+    drawClub(ctxStill, angleStill, "still");
+    drawBall(ctxBall, angleStill);
+    drawRing(ctxRing, angleStill);
+    drawPoi(ctxPoi, angleStill);
+    drawPoi(ctxPoiMov, angleMov);
+    drawStaffBall(ctxStaffBall, angleStill);
+    drawStaffBall(ctxStaffBallMov, angleMov);
+    drawStaffCylinder(ctxStaffCylinder, angleStill);
+    drawStaffCylinder(ctxStaffCylinderMov, angleMov);
+// }
+
+    
+
+
+
 function drawClub(ctx, angle, type) {
     const img = document.getElementById("img");
+    // console.log("Draw function for clubs");
+//     console.log("Context:", ctx);
+// console.log("Save:", ctx?.save);
     ctx.save();
 
     ctx.beginPath();
@@ -206,8 +295,6 @@ function drawStaffBall(ctx, angle) {
 
 function drawStaffCylinder(ctx, angle) {
     const img = document.getElementById("img");
-    // img.style.width = '1000px';
-    // img.style.height = 'auto';
     ctx.save();
     ctx.beginPath();
     ctx.rect(62, 45, 25, 50);
@@ -234,17 +321,6 @@ function drawStaffCylinder(ctx, angle) {
     requestAnimationFrame(() => drawStaffCylinder(ctx, angle));
 }
 
-// Start animation
-drawClub(ctxMov, angleMov, "moving");
-drawClub(ctxStill, angleStill, "still");
-drawBall(ctxBall, angleStill);
-drawRing(ctxRing, angleStill);
-drawPoi(ctxPoi, angleStill);
-drawPoi(ctxPoiMov, angleMov);
-drawStaffBall(ctxStaffBall, angleStill);
-drawStaffBall(ctxStaffBallMov, angleMov);
-drawStaffCylinder(ctxStaffCylinder, angleStill);
-drawStaffCylinder(ctxStaffCylinderMov, angleMov);
 
 function changeStaff(current, shape) {
     if (shape === "ball") {
@@ -256,13 +332,16 @@ function changeStaff(current, shape) {
     }
 }
 
+// function buttonClicked() {
 clickedButton.addEventListener('click', function () {
+    // console.log("I was called");
 	const mode = document.getElementById("options").value;
     const prop = document.getElementById("prop-options").value;
     const staffOption2 = document.getElementById("staff-option").value;
     let i = 5;
-    if(mode == "none"){
+    if(mode === "none"){
         if (prop === "club") {
+            // console.log("club works");
             svgStill.style.display = "block";
             svgMov.style.display = "block";
         } else if (prop === "poi") {
@@ -287,12 +366,12 @@ clickedButton.addEventListener('click', function () {
         canvasStaffBallMov.style.display = "none";
         canvasStaffCylinder.style.display = "none";
         canvasStaffCylinderMov.style.display = "none";
-        modeName.style.visibility = "hidden";
         return;
     }
 	img.src=`img/${mode}.png`;
 
     if (prop === "club") {
+        // console.log("2nd club works");
         hidding(svgStill, canvasStill);
         hidding(svgMov, canvasMov, true);
         svgMov.style.display = "none";
@@ -345,8 +424,19 @@ clickedButton.addEventListener('click', function () {
     }
 });
 
-staffButton.addEventListener('click', function () {
+staffButton.addEventListener('click', function() {
     changeStaff(current, document.getElementById("staff-option").value);
-})
+});
+}
 
-export { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffButton, staffOption }
+function initializeMain() {
+    initialize();
+    initialize2();
+    initializeProp();
+}
+
+// Automatically initialize when HTML is ready
+document.addEventListener("DOMContentLoaded", initializeMain);
+
+
+export { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffButton, staffOption, initializeMain, clickedButton, current, currentMov, hidding, svgStill, svgMov }

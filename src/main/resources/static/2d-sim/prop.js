@@ -1,12 +1,12 @@
 // To share use a function and variable defined in the script in another script: https://www.w3schools.com/js/js_modules_export.asp
 
-import { svgStill, svgMov, handleButton, bodyButton, bodyButton2, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder } from './script.js';
-import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, staffButton, staffOption } from './moving.js';
+import { handleButton, bodyButton, bodyButton2, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder } from './script.js';
+import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, staffButton, staffOption, current, currentMov, hidding, svgStill, svgMov } from './moving.js';
 
-const changeColor = document.getElementById("change-color");
-const clubPart = document.getElementById("club-part");
-const movingSection = document.getElementById("moving");
-const propBtn = document.getElementById("prop-button");
+let changeColor;
+let clubPart;
+let movingSection;
+let propBtn;
 
 const staticDiv = document.getElementById("static-transform");
 const stillBallSvg = document.getElementById("ball_still");
@@ -15,22 +15,13 @@ const stillPoiSvg = document.getElementById("poi_still");
 const stillStaffBallSvg = document.getElementById("staff_still_ball");
 const stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
 
-const staffExtraOption = document.getElementById("checkboxDiv");
-const staffEndColor = document.getElementById("dependently");
-const staffShape = document.getElementById("staff-shape");
+let staffExtraOption;
+let staffEndColor; 
+let staffShape;
 
-let current = svgStill;
-let currentMov = svgStill;
+// let current = svgStill;
+// let currentMov = svgMov;
 
-function hidding(currentDisplay, newDisplay, moving = false) {
-    currentDisplay.style.display = "none";
-    newDisplay.style.display = "block";
-    if (moving) {
-        currentMov = newDisplay;
-        return;
-    }
-    current = newDisplay;
-}
 
 function hideClub() {
     canvasMov.style.display = "none";
@@ -47,6 +38,20 @@ function hideStaff() {
     staffShape.style.display = "none";
 }
 
+function initializeProp() {
+
+
+    propBtn = document.getElementById("prop-button");
+    staffEndColor = document.getElementById("dependently");
+    changeColor = document.getElementById("change-color");
+    movingSection = document.getElementById("moving");
+    clubPart = document.getElementById("club-part");
+    staffExtraOption = document.getElementById("checkboxDiv");
+    staffShape = document.getElementById("staff-shape");
+
+//     console.log("svgMov:", svgMov);
+// console.log("currentMov:", currentMov);
+// }
 propBtn.addEventListener('click', function () {
     const prop = document.getElementById("prop-options").value;
     if (prop === "club") {
@@ -100,6 +105,9 @@ staffEndColor.addEventListener('click', function toggleEndStaff() {
     } else {
         bodyButton2.style.display = "block";
     }
-})
+});
+}
 
-export { current, currentMov, hidding, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, staffEndColor };
+// document.addEventListener("DOMContentLoaded", initializeProp);
+
+export { initializeProp, propBtn, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, staffEndColor };
