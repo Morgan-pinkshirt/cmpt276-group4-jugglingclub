@@ -161,6 +161,35 @@
         return svg;
     }
 
+        function createStaff(staffColor, knobColor) {
+            const svg = createSvgElement("svg", {
+                viewBox: "0 0 120 300",
+                width: "80",
+                height: "105",
+                "aria-hidden": "true"
+            });
+
+            svg.appendChild(createSvgElement("rect", {
+                x: 54,
+                y: 35,
+                width: 12,
+                height: 230,
+                rx: 6,
+                fill: staffColor
+            }));
+
+            for (const cy of [35, 265]) {
+                svg.appendChild(createSvgElement("circle", {
+                    cx: 60,
+                    cy: cy,
+                    r: 22,
+                    fill: knobColor
+                }));
+            }
+
+            return svg;
+        }
+
     function renderPreview(container) {
         const data = container.dataset;
 
@@ -198,6 +227,10 @@
 
             case "poi":
                 svg = createPoi(productColor);
+                break;
+
+            case "staff":
+                svg = createStaff(bodyColor, productColor);
                 break;
 
             default:
