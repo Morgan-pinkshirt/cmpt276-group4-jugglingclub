@@ -22,12 +22,17 @@
             </div>
 
             <!-- Navigation Buttons -->
-            <div style="display: flex; gap: 10px; align-items: center;">
+            <div class="studio-nav">
                 <!-- onclick added so the current state is saved before navigating to the 3D simulator -->
                 <a th:href="@{/simulator}" onclick="saveStateAndRedirect(event, '/simulator')" class="back-button"
                     style="background: #2563eb; color: white; border-color: #2563eb;">
                     <i data-lucide="box"></i>
                     <span>3D Simulator</span>
+                </a>
+
+                <a th:href="@{/jugglinganimation}" href="/jugglinganimation" id="animationGuideButton" class="back-button animation-guide-button">
+                    <i data-lucide="play-circle"></i>
+                    <span>Animation Guide</span>
                 </a>
 
                 <a th:href="@{/viewsavedprojects}" href="/viewsavedprojects" class="back-button"
@@ -510,6 +515,7 @@
     <script th:src="@{/2d-sim/speed.js}"></script>
     <script type="module" th:src="@{/2d-sim/controls.js}"></script>
     <script type="module" th:src="@{/2d-sim/prop.js}"></script>
+    <script defer th:src="@{/2d-sim/animation-guide.js}"></script>
     <!-- Lucide icons initialization -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {

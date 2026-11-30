@@ -7,9 +7,13 @@ let bodyColour = 0;
 let bodyColour2 = 0;
 let handleColour = 0;
 
-let isSolidColorMode;
-let hasCustomBodyColor;
-let hasCustomHandleColor;
+let hasCustomBodyColor = false;
+let hasCustomHandleColor = false;
+let hasCustomEffect = false;
+let isSolidColorMode = true;
+
+const DEFAULT_3D_BODY = '#808080';
+const DEFAULT_3D_HANDLE = '#ffffff';
 
 function toggleColor(prop) {
     let oppositeMode;
@@ -113,17 +117,24 @@ function changeColorSingle(body) {
 
 function changeColorStaff(knob1, knob2, handle, option) {
     let colour = "hsl(" + slider.value + ", 100%, 50%)";
+
     if (selectedPart === "body") {
         knob1.setAttribute("fill", colour);
+
         if (option.checked === true) {
             knob2.setAttribute("fill", colour);
         }
+
         bodyColour = slider.value;
+        hasCustomBodyColor = true;
+
     } else if (selectedPart === "body2") {
         knob2.setAttribute("fill", colour);
         bodyColour2 = slider.value;
+
     } else {
         if (handle) handle.setAttribute("fill", colour);
+
         handleColour = slider.value;
         hasCustomHandleColor = true;
     }
@@ -236,6 +247,7 @@ function saveStateAndRedirect(event, targetUrl) {
 
     sessionStorage.setItem('tempSelection', JSON.stringify(currentSelection));
     window.location.href = targetUrl;
+    window.saveStateAndRedirect = saveStateAndRedirect;
 }
 
 document.addEventListener("DOMContentLoaded", function () {

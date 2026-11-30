@@ -107,10 +107,17 @@
 
 </head>
 <body>
-  <input type="hidden" id="bodycolor" th:value="${currentSave?.BodyColor} ?: '#f03355'">
-  <input type="hidden" id="productcolor" th:value="${currentSave?.ProductColor} ?: '#ff6d00'">
-  <input type="hidden" id="producttype" th:value="${currentSave?.ProductType} ?: 'ball'">
-  <input type="hidden" id="effect" th:value="${currentSave?.Effect} ?: 'none'">
+  <input type="hidden" id="bodycolor"
+    th:value="${currentSave?.bodyColor} ?: '#f03355'">
+
+  <input type="hidden" id="productcolor"
+    th:value="${currentSave?.productColor} ?: '#ff6d00'">
+
+  <input type="hidden" id="producttype"
+    th:value="${currentSave?.productType} ?: 'ball'">
+
+  <input type="hidden" id="effect"
+    th:value="${currentSave?.effect} ?: 'none'">
   <h4 id="mode_name" aria-live="polite" hidden>
                                     Page 1 - #1 - Rainbow </h4>
   <select id="options" hidden>
@@ -413,7 +420,38 @@
     </script>
 
     <!-- 2D Simulation Scripts (Load AFTER the bridge sets sessionStorage) -->
-    
+      
+  <script th:inline="javascript">
+
+    if (/*[[${animationFromSimulator}]]*/ false) {
+
+        try {
+            const selection = JSON.parse(
+                sessionStorage.getItem('animationGuideSelection') || 'null'
+            );
+
+            if (selection) {
+
+                document.getElementById('bodycolor').value =
+                    selection.bodyColor;
+
+                document.getElementById('productcolor').value =
+                    selection.productColor;
+
+                document.getElementById('producttype').value =
+                    selection.productType;
+
+                document.getElementById('effect').value =
+                    selection.effect;
+            }
+
+        } catch (error) {
+            console.warn('Could not restore animation preview:', error);
+        }
+    }
+
+  </script>
+
     <script type="module" th:src="@{/2d-sim/juggle2dsim.js}"></script>
     <!-- Lucide icons initialization -->
     <script>
