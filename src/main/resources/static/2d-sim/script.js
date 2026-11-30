@@ -1,156 +1,101 @@
-// import { current, hidding } from './prop.js';
-import { canvasMov, canvasStill } from './moving.js';
-import { current, hidding, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffSvg } from './prop.js';
+import { current, currentMov, hidding, canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffOption, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, club, clubMov, handle, handleMov, slider, bodyButton, bodyButton2, handleButton, staffBottomBall, staffBottomBallMov, staffBottomCylinder, staffBottomCylinderMov, staffHandleBall, staffHandleBallMov, staffHandleCylinder, staffHandleCylinderMov, staffTopBall, staffTopBallMov, staffTopCylinder, staffTopCylinderMov  } from './moving.js';
+import { staffEndColor } from './prop.js';
 // Use of AI (one of ChatGPT's solution when I was trying to understand testing) to change the variables that are needed on both moving.js and script.js to window.[name] - November 13th.
-// type="module"
-
-
-const club = document.getElementById("clubBody");
-const handle = document.getElementById("clubHandle");
-const clubMov = document.getElementById("BodyMov");
-const handleMov = document.getElementById("HandleMov");
-
-const slider = document.getElementById("colourSlider");
-const bodyButton = document.getElementById("bodyButton");
-const handleButton = document.getElementById("handleButton");
-
-// const ballColor = document.getElementById("ball-color");
-
-const svgStill = document.getElementById("svg_still");
-const svgMov = document.getElementById("svg_moving");
 
 let selectedPart = "body";
 let bodyColour = 0;
+let bodyColour2 = 0;
 let handleColour = 0;
-
-const DEFAULT_3D_BODY = '#808080';
-const DEFAULT_3D_HANDLE = '#ffffff';
-
-let hasCustomBodyColor = false;
-let hasCustomHandleColor = false;
-let hasCustomEffect = false;
-let isSolidColorMode = true;
-
-
-function changeVisibilityColor() {
-    svgStill.style.display = "block";
-    canvasStill.style.display = "none";
-    svgMov.style.display = "block";
-    canvasMov.style.display = "none";
-    modeName.style.visibility = "hidden";
-}
-
-// function toggleColor(current) {
-//     let oppositeMode;
-//     if (current === canvasStill) {
-//             oppositeMode = svgStill;
-//     } else if (current === stillBallSvg) {
-//             oppositeMode = stillBallSvg;
-//     } else if (current === stillRingSvg) {
-//             oppositeMode = stillRingSvg;
-//     } else if (current === stillPoiSvg) {
-//             oppositeMode = stillPoiSvg;
-//     } else {
-//             oppositeMode = current;
-//     }
-//     console.log("this is opposite");
-//     console.log(oppositeMode);
-//     hidding(current, oppositeMode);
-// }
 
 function toggleColor(prop) {
     let oppositeMode;
+    const staffOption = document.getElementById("staff-option");
     if (prop === "club") {
         oppositeMode = svgStill;
+        hidding(currentMov, svgMov, true);
     } else if (prop === "ball") {
         oppositeMode = stillBallSvg;
     } else if (prop === "ring") {
         oppositeMode = stillRingSvg;
     } else if (prop === "poi") {
         oppositeMode = stillPoiSvg;
-    } else if (prop === "staff") {
-        oppositeMode = stillStaffSvg;
+        hidding(currentMov, svgMovPoi, true);
+    } else if (prop === "staff" && staffOption.value === "ball") {
+        oppositeMode = stillStaffBallSvg;
+        hidding(currentMov, svgMovStaffBall, true);
+    } else if (prop === "staff" && staffOption.value === "cylinder") {
+        oppositeMode = stillStaffCylinderSvg;
+        hidding(currentMov, svgMovStaffCylinder, true);
     } else {
         oppositeMode = current;
     }
-    // console.log("this is opposite");
-    // console.log(oppositeMode);
     hidding(current, oppositeMode);
 }
 
-bodyButton.addEventListener("click", function () {
+function initialize2() {
+    bodyButton.addEventListener("click", function () {
     selectedPart = "body";
     slider.value = bodyColour;
-    // changeVisibilityColor();
-    // hidding(current)
-    // toggleColor(current);
 
     bodyButton.classList.add("active");
+    bodyButton2.classList.remove("active");
+    handleButton.classList.remove("active");
+});
+
+bodyButton2.addEventListener("click", function () {
+    selectedPart = "body2";
+    slider.value = bodyColour2;
+
+    bodyButton2.classList.add("active");
+    bodyButton.classList.remove("active");
     handleButton.classList.remove("active");
 });
 
 handleButton.addEventListener("click", function () {
     selectedPart = "handle";
     slider.value = handleColour;
-    // changeVisibilityColor();
-    // hidding(currentt, )
 
     handleButton.classList.add("active");
+    bodyButton2.classList.remove("active");
     bodyButton.classList.remove("active");
 });
 
 slider.addEventListener("input", function () {
-
-    isSolidColorMode = true;
-
     const prop = document.getElementById("prop-options").value;
-
     toggleColor(prop);
 
     if (prop === "club") {
 
         changeColor(club, handle);
         changeColor(clubMov, handleMov);
-        changeVisibilityColor();
-
     } else if (prop === "staff") {
-
-        changeColorStaff(
-            document.getElementById("staff-top"),
-            document.getElementById("staff-bottom"),
-            document.getElementById("staff-handle")
-        );
-
-        toggleColor(current);
-
+        changeColorStaff(staffTopBall, staffBottomBall, staffHandleBall, staffEndColor);
+        changeColorStaff(staffTopCylinder, staffBottomCylinder, staffHandleCylinder, staffEndColor);
+        changeColorStaff(staffTopBallMov, staffBottomBallMov, staffHandleBallMov, staffEndColor);
+        changeColorStaff(staffTopCylinderMov, staffBottomCylinderMov, staffHandleCylinderMov, staffEndColor);
     } else {
-
-        changeColorSingle(
-            document.getElementById(`${prop}-color`)
-        );
-
-        toggleColor(current);
-
+        changeColorSingle(document.getElementById(`${prop}-color`));
+        if (prop === "poi") {
+            changeColorSingle(document.getElementById("poi-color_mov"));
+            
+        }
     }
 });
-
-// export function changeCurrent(newCurrent) {
-//     current = newCurrent;
-// }
+}
 
 function changeColor(body, handle) {
-    // toggleColor(current);
     let colour = "hsl(" + slider.value + ", 100%, 50%)";
     if (selectedPart === "body") {
-        if (body) body.setAttribute("fill", colour);
+        if (body) {
+            body.setAttribute("fill", colour);
+        }
         bodyColour = slider.value;
-        hasCustomBodyColor = true;
     } else {
-        if (handle) handle.setAttribute("fill", colour);
+        if (handle) { 
+            handle.setAttribute("fill", colour);
+        }
         handleColour = slider.value;
-        hasCustomHandleColor = true;
     }
-
 }
 
 function changeColorSingle(body) {
@@ -162,20 +107,22 @@ function changeColorSingle(body) {
     hasCustomBodyColor = true;
 }
 
-function changeColorStaff(knob1, knob2, handle) {
-    // toggleColor(current);
+function changeColorStaff(knob1, knob2, handle, option) {
     let colour = "hsl(" + slider.value + ", 100%, 50%)";
     if (selectedPart === "body") {
         knob1.setAttribute("fill", colour);
-        knob2.setAttribute("fill", colour);
+        if (option.checked === true) {
+            knob2.setAttribute("fill", colour);
+        }
         bodyColour = slider.value;
-        hasCustomBodyColor = true;
+    } else if (selectedPart === "body2") {
+        knob2.setAttribute("fill", colour);
+        bodyColour2 = slider.value;
     } else {
         if (handle) handle.setAttribute("fill", colour);
         handleColour = slider.value;
         hasCustomHandleColor = true;
     }
-
 }
 
 const effectSelectEl =
@@ -288,6 +235,9 @@ function saveStateAndRedirect(event, targetUrl) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+
+    // initialize2();
+
     const savedTempData = sessionStorage.getItem('tempSelection');
     if (savedTempData) {
         const data = JSON.parse(savedTempData);
@@ -354,10 +304,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 });
 
-if (typeof bodyButton !== 'undefined' && bodyButton) {
-    bodyButton.classList.add("active");
-}
+// if (typeof bodyButton !== 'undefined' && bodyButton) {
+//     bodyButton.classList.add("active");
+// }
 
-window.saveStateAndRedirect = saveStateAndRedirect;
-export { bodyButton, handleButton, svgMov, svgStill };
-
+export { initialize2 };
