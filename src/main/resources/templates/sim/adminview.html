@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
@@ -145,6 +145,16 @@
             <input type="hidden" name="productColor" id="productColor" th:value="${currentSave.productColor}">
             <input type="hidden" name="bodyColor" id="bodyColor" th:value="${currentSave.bodyColor}">
             <input type="hidden" id="ballColor" th:value="${currentSave.productColor}">
+            <!-- Newer props: savingsim.js stores their main color in productColor and the second one in bodyColor -->
+            <input type="hidden" id="poiHeadColor" th:value="${currentSave.productColor}">
+            <input type="hidden" id="poiTetherColor" th:value="${currentSave.bodyColor}">
+            <input type="hidden" id="ringColor" th:value="${currentSave.productColor}">
+            <input type="hidden" id="knob1Color" th:value="${currentSave.productColor}">
+            <input type="hidden" id="knob2Color" th:value="${currentSave.productColor}">
+            <input type="hidden" id="staffColor" th:value="${currentSave.bodyColor}">
+            <input type="hidden" id="knobType" value="ball">
+            <!-- Full options of the save (staff knobs, poi / ring colors...), applied by state.js -->
+            <input type="hidden" id="savedOptionsJson" th:value="${currentSave.optionsJson}">
             <input type="hidden" name="UID" th:value="${currentSave.uid}">
             <input type="hidden" name="brightness" id="brightnessRange" th:value="${currentSave.brightness}">
             <input type="hidden" name="saturation" id="saturationRange" th:value="${currentSave.saturation}">
@@ -161,7 +171,12 @@
 
     <!-- Three.js Library & Custom Viewer Script -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-    <script th:src="@{/viewMyProduct.js}" defer></script>
+    <!-- Same 3D scripts as sim/view.html (viewMyProduct.js needs shader.js, createProduct.js and dropDown.js) -->
+    <script th:src="@{/3Dsim/shader.js}" defer></script>
+    <script th:src="@{/3Dsim/createProduct.js}" defer></script>
+    <script th:src="@{/3Dsim/dropDown.js}" defer></script>
+    <script th:src="@{/3Dsim/state.js}" defer></script>
+    <script th:src="@{/3Dsim/viewMyProduct.js}" defer></script>
     <script>sessionStorage.removeItem("tempSelection");</script>
 
 </body>

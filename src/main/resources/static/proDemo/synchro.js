@@ -23,8 +23,15 @@
         btnDemo: document.getElementById('btnModeDemo')
     };
 
-    // ---------- 3D stage = iframe view.html?embed=1 ----------
-    const STAGE_URL = window.JESTER_3D_URL || 'view.html';
+    // ---------- 3D stage = iframe /customsave?UID=new&embed=1 (templates/sim/view.html, default design) ----------
+    const STAGE_URL = window.JESTER_3D_URL || '/customsave?UID=new';
+
+    // Adds query parameters to STAGE_URL, which may already contain "?"
+    function stageUrl(params) {
+        const url = new URL(STAGE_URL, window.location.origin);
+        Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+        return url.pathname + url.search;
+    }
     const stage = {
         frame: document.getElementById('stageFrame'),
         ready: false,
@@ -54,10 +61,10 @@
 
     if (stage.frame) {
         stage.frame.addEventListener('load', markStageReady);
-        stage.frame.src = `${STAGE_URL}?embed=1`;
+        stage.frame.src = stageUrl({ embed: '1' });
     }
 
-    // ---------- "Edit Design in 3D": modal with view.html?embed=edit ----------
+    // ---------- "Edit Design in 3D": modal with /customsave?UID=new&embed=edit ----------
     const editor = { overlay: null, frame: null, momentId: null, options: null };
 
     function closeMomentEditor() {
@@ -91,7 +98,7 @@
         const frame = document.createElement('iframe');
         frame.className = 'design-modal-frame';
         frame.title = '3D editor';
-        frame.src = `${STAGE_URL}?embed=edit&moment=${encodeURIComponent(moment.id)}`;
+        frame.src = stageUrl({ embed: 'edit', moment: moment.id });
 
         box.append(head, frame);
         overlay.append(box);
@@ -438,8 +445,8 @@
         renderStage();
     });
 
-    // ---------- Edit / Demo switch: Demo opens perform.html ----------
-    const PERFORM_URL = window.JESTER_PERFORM_URL || 'perform.html';
+    // ---------- Edit / Demo switch: Demo opens /perform ----------
+    const PERFORM_URL = window.JESTER_PERFORM_URL || '/perform';
 
     function syncDemoButton() {
         if (!dom.btnDemo) return;
