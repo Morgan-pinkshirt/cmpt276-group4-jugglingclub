@@ -487,7 +487,7 @@
         return core.clone(m);
     }
 
-    function editSelectedMomentIn3D(target3DUrl = 'view.html', returnUrl = 'synchro.html') {
+    function editSelectedMomentIn3D(target3DUrl = '/customsave?UID=new', returnUrl = '/synchro') {
         const moment = state.moments.find((m) => m.id === state.selectedMomentId);
         if (!moment) return;
         persistMomentsDraft();
@@ -567,7 +567,7 @@
 
     window.addEventListener('musicEditor:loaded', (e) => {
         const { duration, musicStart, musicEnd, file, restored } = e.detail || {};
-        // Always keep the current music as "currentTrack": Demo (perform.html) and coming back
+        // Always keep the current music as "currentTrack": Demo (/perform) and coming back
         // from Demo read it from there, also when the music came from a saved Synchro project
         if (file) {
             AudioStore?.saveAudioToDB({ blob: file, name: file.name, type: file.type });

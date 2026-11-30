@@ -5,14 +5,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Jester Studio</title>
-    <link rel="stylesheet" href="./proDemo/synchro.css" />
+    <link rel="stylesheet" href="/proDemo/synchro.css" />
 </head>
 
 <body class="editor-body">
     <!-- Topbar -->
     <header class="studio-topbar">
         <div class="topbar-left">
-            <img class="studio-brand-icon" src="./proDemo/editorImg/studioicon.png" alt="Jester Studio Icon" />
+            <img class="studio-brand-icon" src="/proDemo/editorImg/studioicon.png" alt="Jester Studio Icon" />
             <span class="app-title">Jester Studio</span>
             <label class="file-pill" for="audioFileInput">
                 <span>Add Music</span>
@@ -21,7 +21,7 @@
         </div>
 
         <div class="topbar-right">
-            <!-- Edit = this page, Demo = perform.html (plays music + moments with the Perform path) -->
+            <!-- Edit = this page (/synchro), Demo = /perform (plays music + moments with the Perform path) -->
             <div class="mode-switch">
                 <span class="mode-btn is-active">Edit</span>
                 <button id="btnModeDemo" class="mode-btn" type="button" disabled
@@ -41,7 +41,7 @@
             <div class="panel-header">
                 <span class="panel-title">Moment Edit</span>
                 <button id="btnTogglePanel" class="panel-arrow-btn" type="button" title="Collapse Moment Edit">
-                    <img src="./proDemo/editorImg/closemenu.jpg" alt="Collapse" />
+                    <img src="/proDemo/editorImg/closemenu.jpg" alt="Collapse" />
                 </button>
             </div>
 
@@ -103,7 +103,7 @@
 
         <!-- Expand Button shown when Left Panel is collapsed -->
         <button id="btnExpandPanel" class="panel-expand-tab is-hidden" type="button" title="Expand Moment Edit">
-            <img src="./proDemo/editorImg/openmenu.jpg" alt="Expand" />
+            <img src="/proDemo/editorImg/openmenu.jpg" alt="Expand" />
         </button>
 
         <!-- Center 3D Stage -->
@@ -124,7 +124,7 @@
             <div class="transport-group">
                 <button id="btnPlayStopToggle" class="jester-transport-btn is-stopped" type="button" title="Play"
                     aria-label="Play" disabled>
-                    <img id="playStopIconImg" src="./proDemo/editorImg/playbutton.jpg" alt="Play" />
+                    <img id="playStopIconImg" src="/proDemo/editorImg/playbutton.jpg" alt="Play" />
                 </button>
                 <span id="audioDurationLabel" class="mono">00:00.0 / 00:00.0</span>
             </div>
@@ -173,10 +173,10 @@
 
                         <div id="momentStartAnchor" class="timeline-anchor anchor-moment"
                             title="Drag Moment Start Anchor">
-                            <span><img src="./proDemo/editorImg/startmoment.png" alt="" /></span>
+                            <span><img src="/proDemo/editorImg/startmoment.png" alt="" /></span>
                         </div>
                         <div id="momentEndAnchor" class="timeline-anchor anchor-moment" title="Drag Moment End Anchor">
-                            <span><img src="./proDemo/editorImg/endmoment.png" alt="" /></span>
+                            <span><img src="/proDemo/editorImg/endmoment.png" alt="" /></span>
                         </div>
                     </div>
                 </div>
@@ -203,12 +203,12 @@
         </div>
     </dialog>
 
-    <script src="./proDemo/musicStore.js"></script>
-    <script src="./proDemo/musicEditor.js"></script>
-    <script src="./proDemo/musicPlayer.js"></script>
-    <script src="./proDemo/momentEdit.js"></script>
-    <script src="./proDemo/synchro.js"></script>
-    <script src="./proDemo/synchroProject.js"></script>
+    <script src="/proDemo/musicStore.js"></script>
+    <script src="/proDemo/musicEditor.js"></script>
+    <script src="/proDemo/musicPlayer.js"></script>
+    <script src="/proDemo/momentEdit.js"></script>
+    <script src="/proDemo/synchro.js"></script>
+    <script src="/proDemo/synchroProject.js"></script>
 </body>
 
 </html>

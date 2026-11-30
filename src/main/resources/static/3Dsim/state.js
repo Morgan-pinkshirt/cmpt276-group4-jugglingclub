@@ -296,12 +296,12 @@ function restoreSavedOptions() {
             sessionStorage.removeItem(PENDING_TARGET_KEY);
         }
 
-        return targetMeta?.returnUrl || 'synchro.html';
+        return targetMeta?.returnUrl || '/synchro';
     }
 
     if (!window.Moment3DBridge) {
         window.Moment3DBridge = {
-            openMomentIn3D(moment, target3DUrl = 'view.html', returnUrl = 'synchro.html') {
+            openMomentIn3D(moment, target3DUrl = '/customsave?UID=new', returnUrl = '/synchro') {
                 if (!moment || !moment.id) return;
                 const mergedOptions = {
                     productType: 'club',

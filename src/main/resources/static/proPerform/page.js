@@ -12,8 +12,8 @@ let effectSpeed = -0.005;
     const RATE_KEY = 'performPlaybackRate';
     const SEEK_STEP = 5; // seconds for rewind / forward
     const RETURNING_KEY = 'synchroReturningFrom3D';
-    const PLAY_SRC = './proDemo/editorImg/playbutton.jpg';
-    const STOP_SRC = './proDemo/editorImg/stopbutton.jpg';
+    const PLAY_SRC = '/proDemo/editorImg/playbutton.jpg';
+    const STOP_SRC = '/proDemo/editorImg/stopbutton.jpg';
 
     const MOMENT_DEFAULTS = {
         productType: 'club',

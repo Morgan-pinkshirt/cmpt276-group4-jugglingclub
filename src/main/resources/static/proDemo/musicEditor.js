@@ -1,8 +1,8 @@
 (function () {
     // Play button image shown when stopped; Stop button image shown when playing
     const JESTER_ASSETS = {
-        playSrc: './proDemo/editorImg/playbutton.jpg',
-        stopSrc: './proDemo/editorImg/stopbutton.jpg'
+        playSrc: '/proDemo/editorImg/playbutton.jpg',
+        stopSrc: '/proDemo/editorImg/stopbutton.jpg'
     };
 
     const coreState = {
