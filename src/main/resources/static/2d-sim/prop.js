@@ -1,7 +1,6 @@
 // To share use a function and variable defined in the script in another script: https://www.w3schools.com/js/js_modules_export.asp
 
-import { handleButton, bodyButton, bodyButton2 } from './script.js';
-import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, staffButton, staffOption, current, currentMov, hidding, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, movingSection } from './moving.js';
+import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, staffButton, staffOption, current, currentMov, hidding, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, movingSection, bodyButton, bodyButton2  } from './moving.js';
 
 let changeColor;
 let clubPart;
@@ -9,14 +8,9 @@ let propBtn;
 
 const staticDiv = document.getElementById("static-transform");
 
-
 let staffExtraOption;
 let staffEndColor; 
 let staffShape;
-
-// let current = svgStill;
-// let currentMov = svgMov;
-
 
 function hideClub() {
     canvasMov.style.display = "none";
@@ -45,7 +39,6 @@ propBtn.addEventListener('click', function () {
     const prop = document.getElementById("prop-options").value;
     if (prop === "club") {
         hideStaff();
-        // bodyButton2.style.display = "none";
         movingSection.style.display = "block";
         changeColor.style.visibility = "visible";
         clubPart.innerHTML = "Club Parts";
@@ -66,10 +59,8 @@ propBtn.addEventListener('click', function () {
         changeColor.style.visibility = "visible";
         clubPart.innerHTML = "Staff Parts";
         bodyButton.innerHTML = "Top End";
-        // const staffOption = document.getElementById("staff-option").value;
         hidding(currentMov, svgMovStaffBall, true);
         hidding(current, stillStaffBallSvg); 
-        // toggleEndStaff();
     } else if (prop === "ball") {
         hidding(current, stillBallSvg);
         hideMoving();
@@ -96,7 +87,5 @@ staffEndColor.addEventListener('click', function toggleEndStaff() {
     }
 });
 }
-
-// document.addEventListener("DOMContentLoaded", initializeProp);
 
 export { initializeProp, propBtn, staffEndColor };

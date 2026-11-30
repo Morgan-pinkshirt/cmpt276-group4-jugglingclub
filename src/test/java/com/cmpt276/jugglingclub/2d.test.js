@@ -8,10 +8,7 @@
 // required to install for DOM manipulation (https://jestjs.io/docs/tutorial-jquery): install jsdom 
 // required to install for usages of Canvas (https://www.npmjs.com/package/canvas): install npm install canvas for testing
 
-// install Babel: npm install --save-dev babel-jest @babel/core @babel/preset-env
-import { initializeProp, propBtn, staffEndColor } from '../../../../../main/resources/static/2d-sim/prop.js';
-import { handleButton, bodyButton, bodyButton2, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, initialize2 } from '../../../../../main/resources/static/2d-sim/script.js';
-import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, clickedButton, initialize, initializeMain, staffButton, staffOption,  current, currentMov, hidding, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg } from '../../../../../main/resources/static/2d-sim/moving.js';
+import { initializeMain, current, currentMov, hidding } from '../../../../../main/resources/static/2d-sim/moving.js';
 
 const fs = require('fs');
 const path = require('path');
@@ -41,16 +38,10 @@ beforeEach(() => {
 
     jest.resetModules();
 
-    // require('../../../../../main/resources/static/2d-sim/moving.js');
-    // require('../../../../../main/resources/static/2d-sim/script.js');
     require('../../../../../main/resources/static/2d-sim/speed.js');
     require('../../../../../main/resources/static/2d-sim/sim.js');
     require('../../../../../main/resources/static/2d-sim/controls.js');
 
-    // initialize();
-    // initialize2();
-    // initializeProp();
-    // const { initializeMain } = require('../../../../../main/resources/static/2d-sim/moving.js');
     initializeMain();
 })
 

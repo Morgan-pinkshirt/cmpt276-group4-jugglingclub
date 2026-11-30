@@ -80,12 +80,7 @@ let staffHandleCylinderMov;
 let staffBottomCylinder;
 let staffBottomCylinderMov;
 
-
-// let img;
-
 function hidding(currentDisplay, newDisplay, moving = false) {
-    // console.log("Current:", currentDisplay);
-    // console.log("New:", newDisplay);
     currentDisplay.style.display = "none";
     newDisplay.style.display = "block";
     if (moving) {
@@ -93,22 +88,16 @@ function hidding(currentDisplay, newDisplay, moving = false) {
         return;
     }
     current = newDisplay;
-//     console.log(canvasStill.id);
-// console.log(getComputedStyle(canvasStill).display);
-// console.log(canvasStill.getAttribute("style"));
 }
 
 function initialize() {
-    // console.log("Initialize started");
-
     clickedButton = document.getElementById("view-button");
     staffButton = document.getElementById("staff-button");
     staffOption = document.getElementById("staff-option");
 
     canvasMov = document.getElementById('canvas_moving');
     ctxMov = canvasMov.getContext('2d');
-    // console.log("Canvas:", canvasMov);
-    // console.log("Context:", ctxMov)
+
     canvasStill = document.getElementById("canvas_still");
     ctxStill = canvasStill.getContext('2d');
 
@@ -136,8 +125,6 @@ function initialize() {
     canvasStaffCylinderMov = document.getElementById("canvas_staff_cylinder_moving");
     ctxStaffCylinderMov = canvasStaffCylinderMov.getContext('2d');
 
-    // img = document.getElementById("img");
-    
     svgStill = document.getElementById("svg_still");
     svgMov = document.getElementById("svg_moving");
     

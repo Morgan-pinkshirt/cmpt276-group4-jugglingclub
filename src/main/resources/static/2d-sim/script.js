@@ -1,29 +1,6 @@
-// import { current, hidding } from './prop.js';
 import { current, currentMov, hidding, canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffOption, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, club, clubMov, handle, handleMov, slider, bodyButton, bodyButton2, handleButton, staffBottomBall, staffBottomBallMov, staffBottomCylinder, staffBottomCylinderMov, staffHandleBall, staffHandleBallMov, staffHandleCylinder, staffHandleCylinderMov, staffTopBall, staffTopBallMov, staffTopCylinder, staffTopCylinderMov  } from './moving.js';
 import { staffEndColor } from './prop.js';
 // Use of AI (one of ChatGPT's solution when I was trying to understand testing) to change the variables that are needed on both moving.js and script.js to window.[name] - November 13th.
-// type="module"
-
-
-// const club = document.getElementById("clubBody");
-// const handle = document.getElementById("clubHandle");
-// const clubMov = document.getElementById("BodyMov");
-// const handleMov = document.getElementById("HandleMov");
-
-
-
-// const slider = document.getElementById("colourSlider");
-// const bodyButton = document.getElementById("bodyButton");
-// const bodyButton2 = document.getElementById("bodyButton2");
-// const handleButton = document.getElementById("handleButton");
-
-
-
-
-// let svgStill;
-// let svgMov;
-
-
 
 let selectedPart = "body";
 let bodyColour = 0;
@@ -34,8 +11,6 @@ function toggleColor(prop) {
     let oppositeMode;
     const staffOption = document.getElementById("staff-option");
     if (prop === "club") {
-        // console.log("currentMov:", currentMov);
-        // console.log("svgMov:", svgMov);
         oppositeMode = svgStill;
         hidding(currentMov, svgMov, true);
     } else if (prop === "ball") {
@@ -58,8 +33,6 @@ function toggleColor(prop) {
 }
 
 function initialize2() {
-    // svgStill = document.getElementById("svg_still");
-    // svgMov = document.getElementById("svg_moving");
     bodyButton.addEventListener("click", function () {
     selectedPart = "body";
     slider.value = bodyColour;
@@ -105,25 +78,21 @@ slider.addEventListener("input", function () {
             
         }
     }
-
 });
 }
 
 function changeColor(body, handle) {
-    // console.log("I was called");
     let colour = "hsl(" + slider.value + ", 100%, 50%)";
     if (selectedPart === "body") {
         if (body) {
             body.setAttribute("fill", colour);
         }
         bodyColour = slider.value;
-        // hasCustomBodyColor = true;
     } else {
         if (handle) { 
             handle.setAttribute("fill", colour);
         }
         handleColour = slider.value;
-        // hasCustomHandleColor = true;
     }
 }
 
@@ -148,7 +117,6 @@ function changeColorStaff(knob1, knob2, handle, option) {
         handle.setAttribute("fill", colour);
         handleColour = slider.value;
     }
-
 }
 
 
@@ -284,8 +252,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
-if (typeof bodyButton !== 'undefined' && bodyButton) {
-    bodyButton.classList.add("active");
-}
+// if (typeof bodyButton !== 'undefined' && bodyButton) {
+//     bodyButton.classList.add("active");
+// }
 
-export { handleButton, bodyButton, bodyButton2, initialize2 };
+export { initialize2 };
