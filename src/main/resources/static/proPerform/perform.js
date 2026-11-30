@@ -33,6 +33,7 @@
     let phase = 0;           // accumulated angle; never use time * speed, or changing speed makes the product jump
     let spinAngle = 0;
     let lastTime = null;
+    let timeScale = 1;       // playback speed (0.25x .. 2x), set by the page
 
     const pos = new THREE.Vector3();
     const anchor = new THREE.Vector3();
@@ -236,7 +237,7 @@
         if (typeof scene === 'undefined' || !scene) return false;
 
         const t = nowMs / 1000;
-        const dt = lastTime === null ? 0 : Math.min(0.1, t - lastTime);
+        const dt = (lastTime === null ? 0 : Math.min(0.1, t - lastTime)) * timeScale;
         lastTime = t;
 
         // Direction and speed only change how fast the phase grows, so there is no jump
@@ -308,6 +309,7 @@
         getOptions: () => ({ ...opts }),
         isActive: () => Boolean(opts.enabled),
         reverse: () => setOptions({ direction: -opts.direction }),
+        setTimeScale: (s) => { timeScale = Number(s) > 0 ? Number(s) : 1; },
         setTrailColorSource: (fn) => { trailColorSource = typeof fn === 'function' ? fn : null; },
         MAX_TOOLS,
         DEFAULTS

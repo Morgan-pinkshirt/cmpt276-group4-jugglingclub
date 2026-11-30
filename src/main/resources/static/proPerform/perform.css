@@ -230,13 +230,107 @@ select,
     width: 100%;
 }
 
-/* Transport */
+/* Transport box: upper row = controls, lower row = music time */
 .perform-transport {
-    flex: 0 0 60px;
-    height: 60px;
+    flex: 0 0 auto;
     background: #14161c;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
-    padding: 0 14px;
+    padding: 8px 14px;
+}
+
+.transport-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #181b23;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+}
+
+/* Left: track name | Center: controls | Right: speed */
+.transport-upper {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+}
+
+.transport-upper .track-name {
+    justify-self: start;
+}
+
+.transport-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px; /* 16px on each side of the play / pause button */
+}
+
+.tr-btn {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid #3f4654;
+    background: #232732;
+    color: #f3f4f6;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tr-btn:hover:not(:disabled) {
+    background: #2f3445;
+    border-color: #a855f7;
+}
+
+.tr-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.tr-icon {
+    font-size: 0.62rem;
+    letter-spacing: -2px;
+}
+
+.rate-group {
+    justify-self: start;
+    display: inline-flex;
+    border: 1px solid #3f4654;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.rate-btn {
+    height: 26px;
+    padding: 0 9px;
+    border: 0;
+    border-right: 1px solid #3f4654;
+    background: #232732;
+    color: #cbd5e1;
+    font-size: 0.72rem;
+    font-family: monospace;
+    cursor: pointer;
+}
+
+.rate-btn:last-child {
+    border-right: 0;
+}
+
+.rate-btn:hover {
+    background: #2b3040;
+}
+
+.rate-btn.is-active {
+    background: #7c3aed;
+    color: #fff;
+}
+
+/* Lower row: time + timeline */
+.transport-lower {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -384,4 +478,16 @@ select,
     min-width: 18px;
     text-align: center;
     font-size: 0.9rem;
+}
+
+/* ---- Edit / Demo switch centered in the topbar ---- */
+.perform-topbar {
+    position: relative;
+}
+
+.perform-topbar .mode-switch {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
 }
