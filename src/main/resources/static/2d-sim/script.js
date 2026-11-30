@@ -78,7 +78,7 @@ slider.addEventListener("input", function () {
         changeColorStaff(staffTopBallMov, staffBottomBallMov, staffHandleBallMov, staffEndColor);
         changeColorStaff(staffTopCylinderMov, staffBottomCylinderMov, staffHandleCylinderMov, staffEndColor);
     } else {
-        changeColorSingle(document.getElementById(`${prop}-color`));
+        changeColorSingle(document.getElementById(`${prop}-color`), prop);
         if (prop === "poi") {
             changeColorSingle(document.getElementById("poi-color_mov"));
             
@@ -102,10 +102,13 @@ function changeColor(body, handle) {
     }
 }
 
-function changeColorSingle(body) {
+function changeColorSingle(body, prop = "poi") {
     let colour = "hsl(" + slider.value + ", 100%, 50%)";
 
-    if (body) body.setAttribute("fill", colour);
+    if (body && prop !== "ring") body.setAttribute("fill", colour);
+    if (body && prop === "ring") {
+        body.setAttribute("stroke", colour);
+    }
 
     bodyColour = slider.value;
     hasCustomBodyColor = true;
