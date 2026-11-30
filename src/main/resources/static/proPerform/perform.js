@@ -11,6 +11,7 @@
         count: 1,            // number of tools on the path, 1..5, spaced evenly
         path: 'flower',      // a key of window.PerformPaths (path.js)
         radius: 1.8,         // size of the path
+        throwHeight: 1.5,    // "a" of the cascade y = -a x² + 4a (top of the throw = 4a)
         centerY: 0.4,        // height of the path center
         speed: 1.0,          // turns per second
         direction: 1,        // 1 = forward, -1 = reverse
@@ -24,10 +25,22 @@
         scale: 0.35          // shrink the product so the whole path fits on screen
     };
 
-    // Extra size per product type, on top of opts.scale (the ball looked too big next to the club)
+    // Extra size per product type, on top of opts.scale.
+    // The ball is shrunk to the size of the poi head: poi head radius 0.45, ball radius 1.2
     const TYPE_SCALE = {
-        ballPart: 1 / 1.5 // ball: 1.5 times smaller
+        ballPart: 0.45 / 1.2
     };
+
+    // In Perform these props show only one part (the poi is shown as a ball: no tether, no handle)
+    const SHOW_ONLY_PART = {
+        poiGroup: 'poiHeadPart'
+    };
+
+    function setPartsVisibility(obj, onlyPart) {
+        obj.children.forEach((child) => {
+            child.visible = !onlyPart || child.name === onlyPart;
+        });
+    }
 
     let opts = { ...DEFAULTS };
     let phase = 0;           // accumulated angle; never use time * speed, or changing speed makes the product jump
@@ -41,6 +54,8 @@
     const tmp = new THREE.Vector3();
     const tmpAnchor = new THREE.Vector3();
     const UP = new THREE.Vector3(0, 1, 0);
+    const toHand = new THREE.Vector3();
+    const anchorOffset = new THREE.Vector3();
     const AXIS_Z = new THREE.Vector3(0, 0, 1);
 
     function toolCount() {
@@ -65,8 +80,8 @@
             out.set(R * Math.cos(t), R * Math.sin(t), 0);
             hand.set(0, 0, 0);
         } else {
-            out.set(p.x(t, R), p.y(t, R), p.z ? p.z(t, R) : 0);
-            const h = p.hand ? p.hand(t, R) : null;
+            out.set(p.x(t, R, opts), p.y(t, R, opts), p.z ? p.z(t, R, opts) : 0);
+            const h = p.hand ? p.hand(t, R, opts) : null;
             hand.set(h ? h.x : 0, h ? h.y : 0, h ? h.z || 0 : 0);
         }
         out.y += opts.centerY;
@@ -218,15 +233,30 @@
         if (dir.lengthSq() < 1e-12) dir.copy(UP);
         dir.normalize();
 
-        obj.position.copy(pos);
-        obj.scale.setScalar(opts.scale * (TYPE_SCALE[obj.name] || 1));
+        const scale = opts.scale * (TYPE_SCALE[obj.name] || 1);
+        obj.scale.setScalar(scale);
+        if (SHOW_ONLY_PART[obj.name]) setPartsVisibility(obj, SHOW_ONLY_PART[obj.name]);
 
         if (opts.motion === 'spin') {
             obj.quaternion.setFromAxisAngle(AXIS_Z, spinAngle);
         } else if (opts.motion === 'radial') {
-            obj.quaternion.setFromUnitVectors(UP, dir);
+            // Poi: the tether (+Y) points back to the hand; other props point away from it
+            if (obj.userData?.performPointsToHand) {
+                toHand.copy(dir).negate();
+                obj.quaternion.setFromUnitVectors(UP, toHand);
+            } else {
+                obj.quaternion.setFromUnitVectors(UP, dir);
+            }
         } else {
             obj.quaternion.identity();
+        }
+
+        // Put the prop's anchor (the poi head) on the path instead of its center
+        obj.position.copy(pos);
+        const anchorY = obj.userData?.performAnchorY || 0;
+        if (anchorY) {
+            anchorOffset.set(0, anchorY * scale, 0).applyQuaternion(obj.quaternion);
+            obj.position.sub(anchorOffset);
         }
         return pos;
     }
@@ -264,9 +294,11 @@
 
     function resetProductPose() {
         if (typeof currentMesh === 'undefined' || !currentMesh) return;
+        setPartsVisibility(currentMesh, null); // show the tether / handle again
         currentMesh.position.set(0, 0, 0);
         currentMesh.scale.setScalar(1);
-        currentMesh.rotation.set(0, 0, currentMesh.isGroup ? Math.PI / 6 : 0);
+        const restZ = currentMesh.userData?.restRotZ;
+        currentMesh.rotation.set(0, 0, restZ !== undefined ? restZ : currentMesh.isGroup ? Math.PI / 6 : 0);
     }
 
     function setOptions(next) {

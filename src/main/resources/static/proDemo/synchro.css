@@ -1024,10 +1024,6 @@ button:disabled {
     pointer-events: none;
 }
 
-/* Mirror the end image so the two anchors face each other (remove if endmoment is already mirrored) */
-#momentEndAnchor span img {
-    transform: scaleX(-1);
-}
 /* ---- Edit / Demo switch (Demo opens perform.html) ---- */
 .mode-switch {
     display: inline-flex;

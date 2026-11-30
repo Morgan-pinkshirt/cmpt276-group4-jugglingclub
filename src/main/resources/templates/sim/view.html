@@ -13,12 +13,14 @@
     <!-- Color & Brightness/Saturation Panel -->
     <div class="left-panels">
         <div class="ui-panel">
-            <h3>Color & Adjustments</h3>
+            <h3>Tools & Customs</h3>
             <label for="productType">Type of product:</label>
             <select id="productType" onchange="updateProduct()">
                 <option value="ball" th:selected="${'ball' == currentSave.productType}">Ball</option>
                 <option value="staff" th:selected="${'staff' == currentSave.productType}">Staff</option>
                 <option value="club" th:selected="${'club' == currentSave.productType}">Club</option>
+                <option value="poi" th:selected="${'poi' == currentSave.productType}">Poi</option>
+                <option value="ring" th:selected="${'ring' == currentSave.productType}">Ring</option>
             </select>
 
             <!-- Club options -->
@@ -37,6 +39,24 @@
                 <label for="ballColor">Ball Color:</label>
                 <input type="color" id="ballColor" th:value="${currentSave.productColor}" value="#ffffff"
                     oninput="updateBallColor()">
+            </div>
+
+            <!-- Ring options -->
+            <div id="ringColorOptions" class="hidden">
+                <label for="ringColor">Ring Color:</label>
+                <input type="color" id="ringColor" th:value="${currentSave.productColor}" value="#ff5733"
+                    oninput="updateRingColor()">
+            </div>
+
+            <!-- Poi options -->
+            <div id="poiColorOptions" class="hidden">
+                <label for="poiHeadColor">Head Color:</label>
+                <input type="color" id="poiHeadColor" th:value="${currentSave.productColor}" value="#ff5733"
+                    oninput="updatePoiColor()">
+
+                <label for="poiTetherColor">Tether Color:</label>
+                <input type="color" id="poiTetherColor" th:value="${currentSave.bodyColor}" value="#cccccc"
+                    oninput="updatePoiColor()">
             </div>
 
             <!-- Staff options -->
@@ -257,50 +277,46 @@
             <!-- Custom Dropdown UI for Effect Selection -->
             <div id="customSelectionContainer" style="position:relative; margin-top: 4px;">
                 <!-- Display box for current option -->
-                <div id="customSelectHeader" onclick="toggleCustomDropdown()" style="background: #222;
-                border: 1px solid #444;
-                border-radius: 4px; padding: 6px 10px;
-                cursor: pointer;
-                display: flex;
-                align-items: center;
+                <div id="customSelectHeader" onclick="toggleCustomDropdown()" style="background: #222; 
+                border: 1px solid #444; 
+                border-radius: 4px; padding: 6px 10px; 
+                cursor: pointer; 
+                display: flex; 
+                align-items: center; 
                 justify-content: space-between;">
-                    <div style="display: flex;
-                align-items: center;
-                gap: 8px;
+                    <div style="display: flex; 
+                align-items: center; 
+                gap: 8px; 
                 overflow: hidden;">
-                        <img id="headerImg" src="" alt="" style="width: 24px;
-                        height: 24px;
-                        object-fit: contain;
+                        <img id="headerImg" src="" alt="" style="width: 24px; 
+                        height: 24px; 
+                        object-fit: contain; 
                         display: none;">
-                        <span id="headerText" style="font-size: 0.9rem;
-                        white-space: nowrap;
-                        overflow: hidden;
+                        <span id="headerText" style="font-size: 0.9rem; 
+                        white-space: nowrap; 
+                        overflow: hidden; 
                         text-overflow: ellipsis;">-- None (Solid Color) --</span>
                     </div>
                     <span style="font-size: 0.75rem; color: #aaa;">▼</span>
                 </div>
 
                 <!-- Dropdown List for other options -->
-                <div id="customDropdownList" style="display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                right: 0;
-                background: #222;
-                border: 1px solid #444;
-                border-radius: 4px;
-                max-height: 260px;
-                overflow-y: auto;
-                z-index: 1000;
-                margin-top: 3px;
+                <div id="customDropdownList" style="display: none; 
+                position: absolute; 
+                top: 100%; 
+                left: 0; 
+                right: 0; 
+                background: #222; 
+                border: 1px solid #444; 
+                border-radius: 4px; 
+                max-height: 260px; 
+                overflow-y: auto; 
+                z-index: 1000; 
+                margin-top: 3px; 
                 box-shadow: 0 4px 12px rgba(0,0,0,0.6);">
                 </div>
             </div>
         </div>
-            <a href="/synchro.html" class="home-btn nav-btn primary"
-                style="display: block; width: 100%; text-align: center; text-decoration: none;">
-                Synchro Editor
-            </a>
     </div>
 
     <!-- Top-Right: User Panel -->
@@ -344,7 +360,10 @@
             <input type="hidden" name="brightness" id="hbright" th:value="${currentSave.brightness}">
             <input type="hidden" name="saturation" id="hsat" th:value="${currentSave.saturation}">
             <input type="hidden" name="effect" id="heffect" th:value="${currentSave.effect}">
-            <input type="hidden" name="optionsJson" id="optionsJson" th:value="${currentSave.optionsJson}">
+            <!-- All design options (staff knobs, poi colors, ball color...) as JSON, filled by savingsim.js -->
+            <input type="hidden" name="optionsJson" id="hoptionsJson">
+            <!-- Options of the opened save, read by state.js to restore staff / poi settings -->
+            <input type="hidden" id="savedOptionsJson" th:value="${currentSave.optionsJson}">
         </form>
 
         <!-- Animation Speed -->
@@ -361,8 +380,44 @@
                 <button type="button" onclick="adjustSpeed(1)" class="control-btn"
                     style="flex: 1; font-weight: bold; font-size: 1rem;">+</button>
             </div>
+
+            <button type="button" id="btnSaveMomentDesign" class="save-btn"
+                style="display: none; margin-top: 8px; width: 100%; background-color: #2e7d32;"
+                onclick="window.JesterStateBridge.saveMomentAndReturn(event)">
+                Save to Moment
+            </button>
         </div>
     </div>
+
+    <script>
+        (function () {
+            const btn = document.getElementById('btnSaveMomentDesign');
+            if (!btn) return;
+
+            const embedMode = new URLSearchParams(window.location.search).get('embed');
+
+            function syncMomentSaveButton() {
+                if (embedMode) {
+                    btn.style.display = embedMode === 'edit' ? 'block' : 'none';
+                    return;
+                }
+                const rawPending = sessionStorage.getItem('synchroPendingMomentTarget');
+                let isMomentFlow = false;
+                if (rawPending) {
+                    try {
+                        const parsed = JSON.parse(rawPending);
+                        isMomentFlow = Boolean(parsed && parsed.momentId);
+                    } catch (_) {
+                        isMomentFlow = false;
+                    }
+                }
+                btn.style.display = isMomentFlow ? 'block' : 'none';
+            }
+
+            syncMomentSaveButton();
+            window.addEventListener('pageshow', syncMomentSaveButton);
+        })();
+    </script>
 
     <!-- Three.js 3D Render Canvas Container -->
     <div id="canvas-container"></div>
@@ -375,29 +430,6 @@
     <script src="/3Dsim/dropDown.js" defer></script>
     <script src="/3Dsim/state.js" defer></script>
     <script src="/3Dsim/viewMyProduct.js" defer></script>
-    <script>
-        window.addEventListener('load', () => {
-            const form = document.getElementById('savingform');
-            const optionsField = document.getElementById('optionsJson');
-            if (!form || !optionsField) return;
-
-            if (optionsField.value) {
-                try {
-                    const options = JSON.parse(optionsField.value);
-                    if (options && typeof options === 'object' && !Array.isArray(options)) {
-                        window.JesterStateBridge?.applyDesignTo3D?.(options);
-                    }
-                } catch (error) {
-                    console.error('Failed to restore saved Product options:', error);
-                }
-            }
-
-            form.addEventListener('submit', () => {
-                const options = window.JesterStateBridge?.collect3DDesignOptions?.();
-                if (options) optionsField.value = JSON.stringify(options);
-            });
-        });
-    </script>
 </body>
 
 </html>

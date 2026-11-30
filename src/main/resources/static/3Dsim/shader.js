@@ -133,6 +133,24 @@ function resetToStandardMaterial() {
         roughness: 0.3,
         metalness: 0.2
     });
+    // Poi: head and tether keep their own colors
+    const poiColors = currentMesh.userData?.poiColors || {};
+    const poiHeadMaterial = new THREE.MeshStandardMaterial({
+        color: poiColors.poiHeadColor ?? document.getElementById('poiHeadColor')?.value ?? '#ff5733',
+        roughness: 0.3,
+        metalness: 0.2
+    });
+    const poiTetherMaterial = new THREE.MeshStandardMaterial({
+        color: poiColors.poiTetherColor ?? document.getElementById('poiTetherColor')?.value ?? '#cccccc',
+        roughness: 0.6,
+        metalness: 0.1
+    });
+    // Juggling ring keeps its color
+    const jugRingMaterial = new THREE.MeshStandardMaterial({
+        color: currentMesh.userData?.ringColor ?? document.getElementById('ringColor')?.value ?? '#ff5733',
+        roughness: 0.35,
+        metalness: 0.15
+    });
     const staffMaterial = new THREE.MeshStandardMaterial({
         color: staffColors.colorStaff ?? document.getElementById('staffColor')?.value ?? '#cccccc',
         roughness: 0.3,
@@ -156,6 +174,12 @@ function resetToStandardMaterial() {
                 child.material = knob2Material;
             } else if (child.name === 'staffPart') {
                 child.material = staffMaterial;
+            } else if (child.name === 'jugRingPart') {
+                child.material = jugRingMaterial;
+            } else if (child.name === 'poiHeadPart') {
+                child.material = poiHeadMaterial;
+            } else if (child.name === 'poiTetherPart') {
+                child.material = poiTetherMaterial;
             } else {
                 child.material = blackMaterial;
             }
@@ -192,7 +216,9 @@ function applyEffectTexture() {
             child.name === 'ballPart' ||
             child.name === 'knob1Part' ||
             child.name === 'staffPart' ||
-            child.name === 'knob2Part';
+            child.name === 'knob2Part' ||
+            child.name === 'poiHeadPart' || // poi: only the head lights up, like a real LED poi
+            child.name === 'jugRingPart';   // ring: vUv.y goes inner edge -> outer edge
 
         if (!isTarget) return;
 

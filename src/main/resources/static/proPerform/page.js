@@ -27,6 +27,9 @@ let effectSpeed = -0.005;
         colorKnob1: '#222222',
         colorKnob2: '#222222',
         colorStaff: '#cccccc',
+        poiHeadColor: '#ff5733',
+        poiTetherColor: '#cccccc',
+        ringColor: '#ff5733',
         effect: 'none'
     };
 
@@ -43,6 +46,9 @@ let effectSpeed = -0.005;
         path: $('pfPath'),
         radius: $('pfRadius'),
         radiusVal: $('pfRadiusVal'),
+        throwHeightRow: $('pfThrowHeightRow'),
+        throwHeight: $('pfThrowHeight'),
+        throwHeightVal: $('pfThrowHeightVal'),
         guide: $('pfGuide'),
         directionLabel: $('pfDirectionLabel'),
         reverse: $('pfReverse'),
@@ -176,6 +182,9 @@ let effectSpeed = -0.005;
         setVal('knob1Color', o.colorKnob1);
         setVal('knob2Color', o.colorKnob2);
         setVal('staffColor', o.colorStaff);
+        setVal('poiHeadColor', o.poiHeadColor);
+        setVal('poiTetherColor', o.poiTetherColor);
+        setVal('ringColor', o.ringColor);
         setVal('brightnessRange', normalizeFactor(o.brightness));
         setVal('saturationRange', normalizeFactor(o.saturation));
 
@@ -217,6 +226,8 @@ let effectSpeed = -0.005;
     function baseColorNow(out) {
         const type = $('productType').value;
         const hex = type === 'ball' ? $('ballColor').value
+            : type === 'poi' ? $('poiHeadColor').value
+            : type === 'ring' ? $('ringColor').value
             : type === 'staff' ? $('staffColor').value
             : $('bodyColor').value; // club: body color
         out.set(hex || '#ffffff');
@@ -317,6 +328,9 @@ let effectSpeed = -0.005;
     function syncLabels() {
         ui.countVal.textContent = String(ui.count.value);
         ui.radiusVal.textContent = Number(ui.radius.value).toFixed(2);
+        const a = Number(ui.throwHeight.value);
+        ui.throwHeightVal.textContent = `${a.toFixed(2)} (top = ${(4 * a).toFixed(1)})`;
+        ui.throwHeightRow.hidden = !window.PerformPaths?.[ui.path.value]?.usesHeight;
         ui.speedVal.textContent = `${Number(ui.speed.value).toFixed(2)} turns/s`;
         ui.spinVal.textContent = `${Number(ui.spin.value).toFixed(1)} turns/s`;
         ui.trailLenVal.textContent = `${Number(ui.trailLen.value).toFixed(2)} s`;
@@ -335,6 +349,7 @@ let effectSpeed = -0.005;
         ui.count.value = o.count || 1;
         ui.path.value = o.path;
         ui.radius.value = o.radius;
+        ui.throwHeight.value = o.throwHeight ?? 1.5;
         ui.speed.value = o.speed;
         ui.motion.value = o.motion;
         ui.spin.value = o.spinSpeed;
@@ -370,6 +385,7 @@ let effectSpeed = -0.005;
             count: Number(ui.count.value),
             path: ui.path.value,
             radius: Number(ui.radius.value),
+            throwHeight: Number(ui.throwHeight.value),
             speed: Number(ui.speed.value),
             motion: ui.motion.value,
             spinSpeed: Number(ui.spin.value),
@@ -399,7 +415,7 @@ let effectSpeed = -0.005;
         ui.countMinus.addEventListener('click', () => stepCount(-1));
         ui.countPlus.addEventListener('click', () => stepCount(1));
 
-        [ui.enabled, ui.path, ui.radius, ui.guide, ui.speed, ui.autoReverse, ui.motion, ui.spin,
+        [ui.enabled, ui.path, ui.radius, ui.throwHeight, ui.guide, ui.speed, ui.autoReverse, ui.motion, ui.spin,
             ui.trail, ui.trailLen, ui.trailWidth, ui.trailMode, ui.trailColor].forEach((el) => {
             el.addEventListener('input', uiToSettings);
             el.addEventListener('change', uiToSettings);

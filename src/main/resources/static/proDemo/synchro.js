@@ -1,9 +1,6 @@
 (function () {
     const state = {
-        savedProducts: [],
-        selectedProductId: '',
-        pendingProductId: null,
-        pendingMomentId: null,
+        savedProducts: [],     // [{ id, name, type, raw }] from /api/saved-products
         moments: [],
         currentMoment: null,
         activePlayingMoment: null
@@ -15,18 +12,15 @@
         btnExpandPanel: document.getElementById('btnExpandPanel'),
 
         momentTitleEdit: document.getElementById('momentEditTitleInput'),
-        productSelect: document.getElementById('savedProductSelect'),
-        btnRefresh: document.getElementById('btnRefreshProducts'),
         btnChooseProduct: document.getElementById('btnChooseSavedProduct'),
         savedProductLabel: document.getElementById('savedProductLabel'),
         btnEditIn3D: document.getElementById('btnEditMomentIn3D'),
-        btnApply: document.getElementById('btnApplyMomentBinding'),
 
         momentBadge: document.getElementById('activeMomentBadge'),
         panelMomentsCount: document.getElementById('panelMomentsCount'),
         momentListContainer: document.getElementById('momentListContainer'),
-        liveState: document.getElementById('synchroLiveState'),
-        simProductStatus: document.getElementById('simProductStatus')
+
+        btnDemo: document.getElementById('btnModeDemo')
     };
 
     // ---------- 3D stage = iframe view.html?embed=1 ----------
@@ -47,6 +41,7 @@
         win.postMessage({ type: 'applyMoment', options: options || {} }, window.location.origin);
     }
 
+    // momentEdit.js calls this whenever a moment is selected, entered or updated
     window.applyMomentOptions = function (options) {
         stage.pending = options || {};
         if (stage.ready) sendToStage(stage.pending, false);
@@ -62,6 +57,7 @@
         stage.frame.src = `${STAGE_URL}?embed=1`;
     }
 
+    // ---------- "Edit Design in 3D": modal with view.html?embed=edit ----------
     const editor = { overlay: null, frame: null, momentId: null, options: null };
 
     function closeMomentEditor() {
@@ -132,12 +128,10 @@
             const updated = window.MusicEditorAPI?.updateMoment?.(id, { options: msg.options || {} });
             if (updated) {
                 state.currentMoment = updated;
-                renderStage(`Saved design for "${updated.title}"`);
+                renderStage();
             }
         }
     });
-
-    const STORAGE_KEYS = ['savingProducts', 'savedProducts', 'myProducts', 'products'];
 
     function setPanelCollapsed(collapsed) {
         if (!dom.panel || !dom.btnExpandPanel) return;
@@ -146,93 +140,82 @@
         setTimeout(() => window.dispatchEvent(new Event('resize')), 210);
     }
 
+    // ---------- Saved products (3D designs) from the server ----------
+    function toProductItem(p, i) {
+        return {
+            id: String(p.id ?? p.name ?? `prod_${i}`),
+            name: p.name || p.title || `Product #${i + 1}`,
+            type: p.type || p.productType || 'club',
+            raw: p
+        };
+    }
+
     async function loadProducts({ throwOnError = false } = {}) {
         try {
             const response = await fetch('/api/saved-products', {
                 credentials: 'same-origin',
                 cache: 'no-store'
             });
-            if (!response.ok) {
-                throw new Error(`Failed to load saved products (${response.status}).`);
-            }
+            if (response.status === 401) throw new Error('Please log in first.');
+            if (!response.ok) throw new Error(`Failed to load saved products (${response.status}).`);
             const products = await response.json();
-            if (!Array.isArray(products)) {
-                throw new Error('Invalid saved products response.');
-            }
-            state.savedProducts = products.map((p, i) => ({
-                id: String(p.id ?? p.name ?? `prod_${i}`),
-                name: p.name || p.title || `Product #${i + 1}`,
-                type: p.type || p.productType || 'club',
-                raw: p
-            }));
-            renderProductSelect();
-            syncFormToMoment(state.currentMoment);
-            renderStage();
-            return;
+            if (!Array.isArray(products)) throw new Error('Invalid saved products response.');
+            state.savedProducts = products.map(toProductItem);
         } catch (err) {
-            console.error('Failed to load saved products from server:', err);
+            console.error('Failed to load saved products:', err);
+            state.savedProducts = [];
             if (throwOnError) throw err;
         }
-
-        let list = [];
-        for (const key of STORAGE_KEYS) {
-            const raw = localStorage.getItem(key);
-            if (!raw) continue;
-            try {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length) {
-                    list = parsed.map((p, i) => ({
-                        id: String(p.id ?? p.name ?? `prod_${i}`),
-                        name: p.name || p.title || `Product #${i + 1}`,
-                        type: p.type || p.productType || 'club',
-                        raw: p
-                    }));
-                    break;
-                }
-            } catch (_) { }
-        }
-        state.savedProducts = list;
-        renderProductSelect();
         syncFormToMoment(state.currentMoment);
-        renderStage();
     }
 
-    function renderProductSelect() {
-        if (!dom.productSelect) return;
-        const prev = state.selectedProductId;
-        dom.productSelect.innerHTML = '<option value="">-- Saving Product --</option>';
-        state.savedProducts.forEach((p) => {
-            const opt = document.createElement('option');
-            opt.value = p.id;
-            opt.textContent = `${p.name} (${p.type})`;
-            dom.productSelect.appendChild(opt);
+    // Saves made with optionsJson carry every option (staff knobs, poi colors...);
+    // older saves only have the basic columns
+    function productToOptions(product) {
+        const raw = product.raw || {};
+        if (raw.options && typeof raw.options === 'object' &&
+            !Array.isArray(raw.options) && Object.keys(raw.options).length > 0) {
+            return JSON.parse(JSON.stringify(raw.options));
+        }
+        const productColor = raw.productColor || raw.handleColor || '#ff5733';
+        const brightness = Number(raw.brightness);
+        const saturation = Number(raw.saturation);
+        return {
+            productType: raw.productType || raw.type || product.type,
+            productColor,
+            handleColor: productColor,
+            bodyColor: raw.bodyColor || '#ffffff',
+            ballColor: productColor,
+            poiHeadColor: productColor,
+            poiTetherColor: raw.bodyColor || '#cccccc',
+            ringColor: productColor,
+            brightness: Number.isFinite(brightness) ? brightness : 1,
+            saturation: Number.isFinite(saturation) ? saturation : 1,
+            effect: raw.effect || 'none'
+        };
+    }
+
+    // Choosing a product links it to the selected moment right away
+    function linkProductToMoment(product) {
+        const current = state.currentMoment;
+        if (!current || !window.MusicEditorAPI?.updateMoment) return;
+        const updated = window.MusicEditorAPI.updateMoment(current.id, {
+            options: productToOptions(product),
+            synchro: { ...(current.synchro || {}), productId: product.id, projectName: product.name }
         });
-        if (state.savedProducts.some((p) => p.id === prev)) {
-            dom.productSelect.value = prev;
-        } else if (state.savedProducts.length) {
-            state.selectedProductId = state.savedProducts[0].id;
-            dom.productSelect.value = state.selectedProductId;
-        } else {
-            state.selectedProductId = '';
-            dom.productSelect.value = '';
+        if (updated) {
+            state.currentMoment = updated;
+            syncFormToMoment(updated);
+            renderStage();
         }
     }
 
+    // ---------- "Choose Saved Product" picker ----------
     let savedPicker = null;
 
     function closeSavedPicker() {
         savedPicker?.remove();
         savedPicker = null;
-    }
-
-    function chooseSavedProduct(product) {
-        if (!state.currentMoment) return;
-        state.pendingProductId = product.id;
-        state.pendingMomentId = state.currentMoment.id;
-        state.selectedProductId = product.id;
-        if (dom.productSelect) dom.productSelect.value = product.id;
-        closeSavedPicker();
-        syncFormToMoment(state.currentMoment);
     }
 
     async function openSavedPicker() {
@@ -303,7 +286,10 @@
                     raw.bodyColor || '#ffffff';
 
                 item.append(name, meta, swatchA, swatchB);
-                item.addEventListener('click', () => chooseSavedProduct(product));
+                item.addEventListener('click', () => {
+                    closeSavedPicker();
+                    linkProductToMoment(product);
+                });
                 list.append(item);
             });
         } catch (error) {
@@ -314,65 +300,28 @@
         }
     }
 
-    function productToOptions(product) {
-        const raw = product.raw || {};
-        if (raw.options && typeof raw.options === 'object' &&
-            !Array.isArray(raw.options) && Object.keys(raw.options).length > 0) {
-            return JSON.parse(JSON.stringify(raw.options));
-        }
-        const productColor = raw.productColor || raw.handleColor || '#ff5733';
-        const brightness = Number(raw.brightness);
-        const saturation = Number(raw.saturation);
-        return {
-            productType: raw.productType || raw.type || product.type,
-            productColor,
-            handleColor: productColor,
-            bodyColor: raw.bodyColor || '#ffffff',
-            ballColor: productColor,
-            brightness: Number.isFinite(brightness) ? brightness : 1,
-            saturation: Number.isFinite(saturation) ? saturation : 1,
-            effect: raw.effect || 'none'
-        };
-    }
-
+    // ---------- Moment Edit panel ----------
     function syncFormToMoment(m) {
         const hasMoment = Boolean(m);
         if (dom.momentTitleEdit) dom.momentTitleEdit.disabled = !hasMoment;
-        if (dom.btnApply) dom.btnApply.disabled = !hasMoment;
         if (dom.btnEditIn3D) dom.btnEditIn3D.disabled = !hasMoment;
         if (dom.btnChooseProduct) dom.btnChooseProduct.disabled = !hasMoment;
 
         if (!m) {
-            state.pendingProductId = null;
-            state.pendingMomentId = null;
             if (dom.momentTitleEdit) dom.momentTitleEdit.value = '';
             if (dom.savedProductLabel) dom.savedProductLabel.textContent = 'No Product linked';
             return;
         }
 
-        if (state.pendingMomentId && state.pendingMomentId !== m.id) {
-            state.pendingProductId = null;
-            state.pendingMomentId = null;
-        }
-
-        if (dom.momentTitleEdit) dom.momentTitleEdit.value = m.title || '';
-        const linkedId = m.synchro?.productId == null ? '' : String(m.synchro.productId);
-        if (linkedId && state.savedProducts.some((p) => p.id === linkedId)) {
-            state.selectedProductId = linkedId;
-            if (dom.productSelect) dom.productSelect.value = linkedId;
+        // Do not overwrite what the user is typing
+        if (dom.momentTitleEdit && document.activeElement !== dom.momentTitleEdit) {
+            dom.momentTitleEdit.value = m.title || '';
         }
         if (dom.savedProductLabel) {
-            if (state.pendingMomentId === m.id && state.pendingProductId) {
-                const selected = state.savedProducts.find((p) => p.id === state.pendingProductId);
-                dom.savedProductLabel.textContent = selected
-                    ? `Selected: ${selected.name} (click Apply to confirm)`
-                    : 'Selected Product is unavailable';
-            } else {
-                const linked = state.savedProducts.find((p) => p.id === linkedId);
-                const linkedName = m.synchro?.projectName || linked?.name;
-                dom.savedProductLabel.textContent = linkedName
-                    ? `Linked: ${linkedName}` : 'No Product linked';
-            }
+            const linkedId = m.synchro?.productId == null ? '' : String(m.synchro.productId);
+            const linked = state.savedProducts.find((p) => p.id === linkedId);
+            const linkedName = m.synchro?.projectName || linked?.name;
+            dom.savedProductLabel.textContent = linkedName ? `Linked: ${linkedName}` : 'No Product linked';
         }
     }
 
@@ -404,91 +353,41 @@
         });
     }
 
-    function applyToCurrentMoment() {
-        if (!state.currentMoment || !window.MusicEditorAPI?.updateMoment) return;
+    // Moment title: applied on Enter or when leaving the field
+    function applyTitle() {
         const current = state.currentMoment;
-        const pendingId = state.pendingMomentId === current.id ? state.pendingProductId : null;
-        const chosenId = pendingId || (dom.productSelect ? state.selectedProductId : null);
-        const product = state.savedProducts.find((p) => p.id === chosenId);
-        const changes = { title: dom.momentTitleEdit?.value };
-        if (product) {
-            changes.options = productToOptions(product);
-            changes.synchro = {
-                ...(current.synchro || {}),
-                productId: product.id,
-                projectName: product.name
-            };
-        }
-        const updated = window.MusicEditorAPI.updateMoment(current.id, changes);
+        const title = dom.momentTitleEdit?.value.trim();
+        if (!current || !title || title === current.title) return;
+        const updated = window.MusicEditorAPI?.updateMoment?.(current.id, { title });
         if (updated) {
             state.currentMoment = updated;
-            state.pendingProductId = null;
-            state.pendingMomentId = null;
-            syncFormToMoment(updated);
-            renderStage(`Applied changes to "${updated.title}"`);
+            renderStage();
         }
     }
 
-    function renderStage(note) {
+    // "Selected Moment" badge: the moment playing, or the selected one
+    function renderStage() {
         const mom = window.MusicPlayerAPI?.isPlaying?.()
             ? (state.activePlayingMoment || state.currentMoment)
             : state.currentMoment;
-        const linkedId = mom?.synchro?.productId == null ? '' : String(mom.synchro.productId);
-        const product = state.savedProducts.find((p) => p.id === linkedId);
-
-        if (dom.simProductStatus) {
-            if (mom?.options?.productType) {
-                dom.simProductStatus.textContent = `3D Design: ${mom.options.productType} (${mom.options.effect || 'none'})`;
-            } else if (product) {
-                dom.simProductStatus.textContent = `Product: ${product.name} (${product.type})`;
-            } else {
-                dom.simProductStatus.textContent = 'No design yet';
-            }
-        }
-
-        if (!mom) {
-            if (dom.momentBadge) dom.momentBadge.textContent = 'None';
-            if (dom.liveState) dom.liveState.textContent = note || 'Waiting for music and moments...';
-            return;
-        }
-
-        if (dom.momentBadge) dom.momentBadge.textContent = mom.title;
-
-        const payload = {
-            note: note || undefined,
-            product: product
-                ? { id: product.id, name: product.name, type: product.type }
-                : (mom.synchro?.projectName
-                    ? { id: linkedId, name: mom.synchro.projectName }
-                    : null),
-            moment: {
-                id: mom.id,
-                title: mom.title,
-                start: mom.start,
-                end: mom.end,
-                options: mom.options || null
-            }
-        };
-
-        if (dom.liveState) {
-            dom.liveState.textContent = JSON.stringify(payload, null, 2);
-        }
-        window.dispatchEvent(new CustomEvent('synchro:momentDesign', { detail: payload }));
+        if (dom.momentBadge) dom.momentBadge.textContent = mom ? mom.title : 'None';
     }
 
+    // ---------- Events ----------
     dom.btnTogglePanel?.addEventListener('click', () => setPanelCollapsed(true));
     dom.btnExpandPanel?.addEventListener('click', () => setPanelCollapsed(false));
-
-    dom.productSelect?.addEventListener('change', (e) => {
-        state.selectedProductId = e.target.value;
-        state.pendingProductId = e.target.value || null;
-        state.pendingMomentId = state.currentMoment?.id || null;
-        renderStage();
-    });
-
-    dom.btnRefresh?.addEventListener('click', () => loadProducts());
     dom.btnChooseProduct?.addEventListener('click', openSavedPicker);
-    dom.btnApply?.addEventListener('click', applyToCurrentMoment);
+
+    dom.momentTitleEdit?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            dom.momentTitleEdit.blur(); // blur fires "change", which applies the title
+        } else if (e.key === 'Escape') {
+            dom.momentTitleEdit.value = state.currentMoment?.title || '';
+            dom.momentTitleEdit.blur();
+        }
+    });
+    dom.momentTitleEdit?.addEventListener('change', applyTitle);
 
     window.addEventListener('musicEditor:momentsUpdated', (e) => {
         state.moments = e.detail?.moments || [];
@@ -498,15 +397,14 @@
         if (state.activePlayingMoment) {
             state.activePlayingMoment = state.moments.find((m) => m.id === state.activePlayingMoment.id) || null;
         }
+        syncFormToMoment(state.currentMoment);
         renderMomentList();
         renderStage();
     });
 
     window.addEventListener('musicEditor:momentSelected', (e) => {
         state.currentMoment = e.detail?.moment || null;
-        if (!state.currentMoment) {
-            state.activePlayingMoment = null;
-        }
+        if (!state.currentMoment) state.activePlayingMoment = null;
         syncFormToMoment(state.currentMoment);
         renderMomentList();
         renderStage();
@@ -514,7 +412,7 @@
 
     window.addEventListener('musicEditor:momentEntered', (e) => {
         state.activePlayingMoment = e.detail?.moment || null;
-        renderStage('Entered moment');
+        renderStage();
     });
 
     window.addEventListener('musicEditor:playbackTick', (e) => {
@@ -537,25 +435,34 @@
         state.activePlayingMoment = null;
         syncFormToMoment(null);
         renderMomentList();
-        renderStage('Cleared music and moments');
+        renderStage();
     });
 
     // ---------- Edit / Demo switch: Demo opens perform.html ----------
     const PERFORM_URL = window.JESTER_PERFORM_URL || 'perform.html';
-    const btnDemo = document.getElementById('btnModeDemo');
 
     function syncDemoButton() {
-        if (!btnDemo) return;
+        if (!dom.btnDemo) return;
         const hasMusic = (window.MusicEditorAPI?.getMusicRange?.().duration || 0) > 0;
-        btnDemo.disabled = !hasMusic;
-        btnDemo.title = hasMusic ? 'Play the show in Perform' : 'Add music first';
+        dom.btnDemo.disabled = !hasMusic;
+        dom.btnDemo.title = hasMusic ? 'Play the show in Perform' : 'Add music first';
     }
 
-    btnDemo?.addEventListener('click', () => {
-        // Moments go through sessionStorage, the music is already saved in IndexedDB
+    dom.btnDemo?.addEventListener('click', () => {
+        // Moments go through sessionStorage, the music through IndexedDB ("currentTrack")
         window.MusicEditorAPI?.persistMomentsDraft?.();
         // So synchro restores the music when the user comes back with Edit
         sessionStorage.setItem('synchroReturningFrom3D', '1');
+        // Keep the open Synchro project, so "Save Moments" still updates it after coming back
+        const projectId = window.SynchroProjectAPI?.getCurrentProjectId?.();
+        if (projectId != null) {
+            sessionStorage.setItem('synchroResumeProject', JSON.stringify({
+                id: projectId,
+                name: window.SynchroProjectAPI?.getCurrentProjectName?.() || ''
+            }));
+        } else {
+            sessionStorage.removeItem('synchroResumeProject');
+        }
         window.location.href = PERFORM_URL;
     });
 
@@ -566,17 +473,8 @@
     window.SynchroAPI = {
         openMomentEditor,
         setSavedProducts(list) {
-            state.savedProducts = Array.isArray(list)
-                ? list.map((p, i) => ({
-                    id: String(p.id ?? p.name ?? `prod_${i}`),
-                    name: p.name || p.title || `Product #${i + 1}`,
-                    type: p.type || p.productType || 'club',
-                    raw: p
-                }))
-                : [];
-            renderProductSelect();
+            state.savedProducts = Array.isArray(list) ? list.map(toProductItem) : [];
             syncFormToMoment(state.currentMoment);
-            renderStage();
         }
     };
 

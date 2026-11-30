@@ -56,6 +56,11 @@
                 <select id="pfPath"><!-- filled from proPerform/paths.js --></select>
                 <label class="pf-label">Size <span id="pfRadiusVal"></span></label>
                 <input type="range" id="pfRadius" min="0.8" max="2.4" step="0.05" />
+                <!-- Only for paths with usesHeight (Cascade): a in y = -a x² + 4a -->
+                <div id="pfThrowHeightRow" class="pf-group" hidden>
+                    <label class="pf-label">Throw height (a) <span id="pfThrowHeightVal"></span></label>
+                    <input type="range" id="pfThrowHeight" min="0.25" max="2" step="0.05" />
+                </div>
                 <label class="switch-row"><input type="checkbox" id="pfGuide" checked /> Show path guide</label>
             </section>
 
@@ -160,6 +165,9 @@
         <input type="text" id="knob1Color" value="#222222" />
         <input type="text" id="knob2Color" value="#222222" />
         <input type="text" id="staffColor" value="#cccccc" />
+        <input type="text" id="poiHeadColor" value="#ff5733" />
+        <input type="text" id="poiTetherColor" value="#cccccc" />
+        <input type="text" id="ringColor" value="#ff5733" />
         <input type="text" id="brightnessRange" value="1" />
         <input type="text" id="saturationRange" value="1" />
         <input type="text" id="effectSelect" value="none" />

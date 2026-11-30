@@ -9,9 +9,11 @@
     const AudioStore = window.JesterAudioStorage;
     let pendingBounds = null;
 
+    // Brings back the music of this tab (IndexedDB "currentTrack"). The moments of the draft
+    // come back with it in the "musicEditor:loaded" handler. Returns true if the music was loaded.
     async function restoreMusicFromDB() {
         const rec = await AudioStore?.loadAudioFromDB();
-        if (!rec?.blob) return;
+        if (!rec?.blob) return false;
         const draft = readDraftFromStorage();
         pendingBounds = draft ? { start: draft.musicStart, end: draft.musicEnd } : null;
         try {
@@ -19,9 +21,11 @@
                 new File([rec.blob], rec.name || 'track', { type: rec.type }),
                 { restored: true }
             );
+            return true;
         } catch (err) {
             console.error('Restore music failed:', err);
             pendingBounds = null;
+            return false;
         }
     }
 
@@ -40,7 +44,6 @@
     };
 
     const dom = {
-        btnExportMoments: document.getElementById('btnExportMoments'),
         momentTitleInput: document.getElementById('momentTitleInput'),
         momentStartLabel: document.getElementById('momentStartLabel'),
         momentEndLabel: document.getElementById('momentEndLabel'),
@@ -498,57 +501,6 @@
         }
     }
 
-    function restoreMomentsDraftAndResult() {
-        const draft = readDraftFromStorage();
-        if (draft && Array.isArray(draft.moments) && draft.moments.length > 0) {
-            state.duration = Number(draft.duration) || state.duration;
-            state.musicStart = Number(draft.musicStart ?? state.musicStart) || 0;
-            state.musicEnd = Number(draft.musicEnd ?? state.musicEnd) || state.duration;
-            state.moments = draft.moments.map(core.clone);
-            state.selectedMomentId = draft.selectedMomentId || draft.moments[0].id;
-            state.focusTarget = state.selectedMomentId ? 'moment' : null;
-        }
-
-        const rawResult = sessionStorage.getItem(MOMENT_RESULT_KEY);
-        if (rawResult) {
-            try {
-                const result = JSON.parse(rawResult);
-                if (result && result.momentId && result.options) {
-                    const targetMoment = state.moments.find((m) => m.id === result.momentId);
-                    if (targetMoment) {
-                        targetMoment.options = { ...(targetMoment.options || {}), ...result.options };
-                        state.selectedMomentId = targetMoment.id;
-                        state.focusTarget = 'moment';
-                        persistMomentsDraft();
-                        sessionStorage.removeItem(MOMENT_RESULT_KEY);
-                    }
-                }
-            } catch (err) {
-                console.error('Failed to apply 3D moment result:', err);
-            }
-        }
-
-        if (state.moments.length > 0) {
-            renderRuler();
-            syncRangeVisuals();
-            renderMoments();
-            persistMomentsDraft();
-            core.emit('momentsUpdated', { moments: getMoments() });
-
-            const active = state.moments.find((m) => m.id === state.selectedMomentId) || state.moments[0];
-            if (active) {
-                state.momentStart = Number(active.start);
-                state.momentEnd = Number(active.end);
-                syncRangeVisuals();
-                core.setActiveDisplayName(active.title);
-                core.emit('momentSelected', { moment: core.clone(active) });
-                applyMomentTo3D(active);
-            }
-        }
-
-        sessionStorage.removeItem(RETURNING_FROM_3D_KEY);
-    }
-
     function restoreProject(projectData) {
         if (!projectData || typeof projectData !== 'object' || !Array.isArray(projectData.moments)) {
             throw new Error('Invalid Synchro project data.');
@@ -613,25 +565,11 @@
         player.seekTo?.(state.musicStart);
     }
 
-    function exportMomentsJson() {
-        const payload = {
-            duration: state.duration,
-            musicStart: state.musicStart,
-            musicEnd: state.musicEnd,
-            moments: getMoments()
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'synchro-moments.json';
-        a.click();
-        URL.revokeObjectURL(url);
-    }
-
     window.addEventListener('musicEditor:loaded', (e) => {
         const { duration, musicStart, musicEnd, file, restored } = e.detail || {};
-        if (file && !restored) {
+        // Always keep the current music as "currentTrack": Demo (perform.html) and coming back
+        // from Demo read it from there, also when the music came from a saved Synchro project
+        if (file) {
             AudioStore?.saveAudioToDB({ blob: file, name: file.name, type: file.type });
         }
         const prevSelectedId = state.selectedMomentId;
@@ -752,7 +690,6 @@
 
     dom.btnCreateMoment?.addEventListener('click', createMoment);
     dom.btnDeleteMoment?.addEventListener('click', handleDeleteAction);
-    dom.btnExportMoments?.addEventListener('click', exportMomentsJson);
     dom.btnEditMomentIn3D?.addEventListener('click', () => editSelectedMomentIn3D());
 
     dom.momentsTrackLane?.addEventListener('click', (e) => {
@@ -792,7 +729,29 @@
     bindAnchors();
     syncRangeVisuals();
     renderMoments();
-    const returningFrom3D = isReturningFrom3D();
-    restoreMomentsDraftAndResult();
-    if (returningFrom3D) restoreMusicFromDB();
+
+    // ---------- Page start: moments and music always come back together ----------
+    // - Back from Demo / the 3D editor: restore the music, the moments of the draft come with it
+    // - Opening a saved project (?projectId=...): synchroProject.js loads it from the server
+    // - Anything else (new visit, refresh): start empty, so old moments never show without music
+    function startEmpty() {
+        sessionStorage.removeItem(SYNCHRO_DRAFT_KEY);
+    }
+
+    const returning = isReturningFrom3D();
+    sessionStorage.removeItem(RETURNING_FROM_3D_KEY);
+    sessionStorage.removeItem(MOMENT_RESULT_KEY);
+
+    if (returning) {
+        // Keep the moment that was selected before leaving
+        state.selectedMomentId = readDraftFromStorage()?.selectedMomentId || null;
+        restoreMusicFromDB().then((ok) => {
+            if (!ok) {
+                state.selectedMomentId = null;
+                startEmpty();
+            }
+        });
+    } else {
+        startEmpty();
+    }
 })();

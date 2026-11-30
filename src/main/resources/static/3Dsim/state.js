@@ -42,6 +42,7 @@ if (JESTER_EMBED) {
     document.addEventListener('DOMContentLoaded', () => document.body.classList.add('embed-' + JESTER_EMBED));
 }
 
+// Push options into the inputs, then refresh the product and effect (shared by restore and postMessage)
 function applyDesignTo3D(data) {
     if (!data || typeof data !== 'object') return;
 
@@ -75,10 +76,14 @@ function applyDesignTo3D(data) {
     setField(['bodyColor'], data.bodyColor);
     setField(['ballColor'], data.ballColor);
 
+    // Staff: set knobType first so the mesh is built with the right shape, then set the colors
     setField(['knobType'], data.knobType);
     setField(['knob1Color'], data.colorKnob1);
     setField(['knob2Color'], data.colorKnob2);
     setField(['staffColor'], data.colorStaff);
+    setField(['poiHeadColor'], data.poiHeadColor);
+    setField(['poiTetherColor'], data.poiTetherColor);
+    setField(['ringColor'], data.ringColor);
 
     let brightnessVal = data.brightness !== undefined ? Number(data.brightness) : 1;
     if (brightnessVal > 2) brightnessVal = brightnessVal / 100;
@@ -129,10 +134,14 @@ function applyDesignTo3D(data) {
 }
 
 function restoreFromSessionStorage() {
+    // The stage iframe shares sessionStorage with the synchro page: it must not consume the parent's tempSelection
     if (JESTER_EMBED === '1') return;
 
     const savedTempData = sessionStorage.getItem('tempSelection');
-    if (!savedTempData) return;
+    if (!savedTempData) {
+        restoreSavedOptions();
+        return;
+    }
 
     let data = null;
     try {
@@ -145,6 +154,19 @@ function restoreFromSessionStorage() {
     applyDesignTo3D(data);
     sessionStorage.removeItem('tempSelection');
     console.log('Restored temporary selection successfully in 3D:', data);
+}
+
+// Restore the full options (staff knobs, poi colors...) of the save opened from My Products
+function restoreSavedOptions() {
+    if (JESTER_EMBED) return; // the synchro stage / editor get their options by postMessage
+    const raw = document.getElementById('savedOptionsJson')?.value;
+    if (!raw) return;
+    try {
+        const options = JSON.parse(raw);
+        if (options && typeof options === 'object') applyDesignTo3D(options);
+    } catch (err) {
+        console.error('Failed to read saved optionsJson:', err);
+    }
 }
 
 // --- MOMENT <-> 3D BRIDGE ---
@@ -203,12 +225,18 @@ function restoreFromSessionStorage() {
         const colorKnob1 = document.getElementById('knob1Color')?.value || '#222222';
         const colorKnob2 = document.getElementById('knob2Color')?.value || '#222222';
         const colorStaff = document.getElementById('staffColor')?.value || bodyHex || '#cccccc';
+        const poiHeadColor = document.getElementById('poiHeadColor')?.value || '#ff5733';
+        const poiTetherColor = document.getElementById('poiTetherColor')?.value || '#cccccc';
+        const ringColor = document.getElementById('ringColor')?.value || '#ff5733';
 
         const effect = resolveEffectName();
 
         return {
             productType,
-            productColor: productType === 'ball' ? ballHex : handleHex,
+            productColor: productType === 'ball' ? ballHex
+                : productType === 'poi' ? poiHeadColor
+                    : productType === 'ring' ? ringColor
+                        : handleHex,
             handleColor: handleHex,
             bodyColor: bodyHex,
             ballColor: ballHex,
@@ -218,6 +246,9 @@ function restoreFromSessionStorage() {
             colorKnob1,
             colorKnob2,
             colorStaff,
+            poiHeadColor,
+            poiTetherColor,
+            ringColor,
             effect
         };
     }
@@ -284,6 +315,9 @@ function restoreFromSessionStorage() {
                     colorKnob1: '#222222',
                     colorKnob2: '#222222',
                     colorStaff: '#cccccc',
+                    poiHeadColor: '#ff5733',
+                    poiTetherColor: '#cccccc',
+                    ringColor: '#ff5733',
                     effect: 'none',
                     ...(moment.options && typeof moment.options === 'object' ? moment.options : {})
                 };
@@ -319,11 +353,16 @@ function restoreFromSessionStorage() {
         colorKnob1: '#222222',
         colorKnob2: '#222222',
         colorStaff: '#cccccc',
+        poiHeadColor: '#ff5733',
+        poiTetherColor: '#cccccc',
+        ringColor: '#ff5733',
         effect: 'none'
     };
 
     function saveMomentAndReturn(event) {
         if (event && typeof event.preventDefault === 'function') event.preventDefault();
+
+        // Modal mode inside synchro: send the result to the parent page instead of navigating
         if (JESTER_EMBED === 'edit' && JESTER_IS_FRAMED) {
             const momentId = new URLSearchParams(window.location.search).get('moment');
             window.parent.postMessage(
@@ -334,6 +373,8 @@ function restoreFromSessionStorage() {
         }
         window.location.href = commitMomentDesignFrom3D();
     }
+
+    // The parent page (synchro) drives the 3D product through postMessage
     window.addEventListener('message', (e) => {
         if (e.origin !== window.location.origin) return;
         const msg = e.data;
@@ -342,6 +383,7 @@ function restoreFromSessionStorage() {
         applyDesignTo3D({ ...STAGE_DEFAULTS, ...opts });
     });
 
+    // Tell the parent page the stage is ready to receive moments
     window.addEventListener('load', () => {
         if (JESTER_EMBED && JESTER_IS_FRAMED) {
             window.parent.postMessage({ type: 'stageReady' }, window.location.origin);

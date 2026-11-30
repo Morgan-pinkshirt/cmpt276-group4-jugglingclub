@@ -27,7 +27,6 @@
                 <button id="btnModeDemo" class="mode-btn" type="button" disabled
                     title="Add music first">Demo</button>
             </div>
-            <button id="btnExportMoments" class="t-btn" type="button">Export JSON</button>
             <button id="btnExportSynchroZip" class="t-btn" type="button">Export ZIP</button>
             <a href="/simulator" class="t-btn" style="text-decoration: none;">3D Editor</a>
             <a href="/viewsavedprojects" class="t-btn" style="text-decoration: none;">Saved Projects</a>
@@ -54,12 +53,13 @@
 
                 <div class="panel-field">
                     <label class="panel-label" for="momentEditTitleInput">Moment Title</label>
+                    <!-- The new title is applied on Enter or when leaving the field -->
                     <input id="momentEditTitleInput" type="text" class="panel-input" placeholder="Select a moment..."
                         disabled />
                 </div>
 
                 <div class="panel-field">
-                    <label class="panel-label">Saving Product</label>
+                    <label class="panel-label">Saved Product</label>
                     <button id="btnChooseSavedProduct" class="t-btn full-w" type="button" disabled>
                         Choose Saved Product
                     </button>
@@ -70,20 +70,6 @@
                     Edit Design in 3D
                 </button>
 
-                <button id="btnApplyMomentBinding" class="t-btn t-btn-accent full-w" type="button" disabled>
-                    Applying modifications to moment
-                </button>
-
-                <button id="btnSaveSynchro" class="t-btn t-btn-accent full-w" type="button">
-                    Save Synchro Changes
-                </button>
-
-                <button id="btnSaveAsNewSynchro" class="t-btn t-btn-accent full-w" type="button">
-                    Save as New Synchro
-                </button>
-
-                <div id="synchroSaveStatus" class="panel-label" role="status" aria-live="polite"></div>
-
                 <div class="panel-divider"></div>
 
                 <div class="panel-badge-row">
@@ -93,6 +79,25 @@
                 <div id="momentListContainer" class="moment-list">
                     <div class="moment-list-empty">No moments created yet.</div>
                 </div>
+
+                <div class="panel-divider"></div>
+
+                <!-- Synchro project (music + all moments) saved on the server -->
+                <div class="panel-field">
+                    <label class="panel-label" for="synchroProjectName">Project Name</label>
+                    <input id="synchroProjectName" type="text" class="panel-input" maxlength="150"
+                        placeholder="Name your show..." />
+                </div>
+
+                <button id="btnSaveSynchro" class="t-btn t-btn-accent full-w" type="button">
+                    Save Moments
+                </button>
+
+                <button id="btnSaveAsNewSynchro" class="t-btn full-w" type="button">
+                    Save as New Moments
+                </button>
+
+                <div id="synchroSaveStatus" class="panel-label" role="status" aria-live="polite"></div>
             </div>
         </aside>
 
@@ -104,7 +109,6 @@
         <!-- Center 3D Stage -->
         <div id="synchro-viewport" class="stage-canvas-wrap">
             <iframe id="stageFrame" class="stage-frame" title="3D Stage" scrolling="no"></iframe>
-            <div class="grid-overlay"></div>
         </div>
     </section>
 
