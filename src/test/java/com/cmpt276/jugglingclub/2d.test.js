@@ -594,7 +594,8 @@ test('Change the color of the ring', () => {
     expect(changeColor.style.visibility).toBe('hidden');
     slider.value = "187";    
     slider.dispatchEvent(new Event("input"));
-    expect(color.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+    expect(color.getAttribute("stroke")).toBe('hsl(187, 100%, 50%)');
+    expect(color.getAttribute("fill")).toBe('none');
 })
 
 test('Change the color of the poi', () => {
