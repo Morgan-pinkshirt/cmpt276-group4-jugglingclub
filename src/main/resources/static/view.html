@@ -19,6 +19,8 @@
                 <option value="ball" th:selected="${'ball' == currentSave.productType}">Ball</option>
                 <option value="staff" th:selected="${'staff' == currentSave.productType}">Staff</option>
                 <option value="club" th:selected="${'club' == currentSave.productType}">Club</option>
+                <option value="poi" th:selected="${'poi' == currentSave.productType}">Poi</option>
+                <option value="ring" th:selected="${'ring' == currentSave.productType}">Ring</option>
             </select>
 
             <!-- Club options -->
@@ -37,6 +39,24 @@
                 <label for="ballColor">Ball Color:</label>
                 <input type="color" id="ballColor" th:value="${currentSave.productColor}" value="#ffffff"
                     oninput="updateBallColor()">
+            </div>
+
+            <!-- Ring options -->
+            <div id="ringColorOptions" class="hidden">
+                <label for="ringColor">Ring Color:</label>
+                <input type="color" id="ringColor" th:value="${currentSave.productColor}" value="#ff5733"
+                    oninput="updateRingColor()">
+            </div>
+
+            <!-- Poi options -->
+            <div id="poiColorOptions" class="hidden">
+                <label for="poiHeadColor">Head Color:</label>
+                <input type="color" id="poiHeadColor" th:value="${currentSave.productColor}" value="#ff5733"
+                    oninput="updatePoiColor()">
+
+                <label for="poiTetherColor">Tether Color:</label>
+                <input type="color" id="poiTetherColor" th:value="${currentSave.bodyColor}" value="#cccccc"
+                    oninput="updatePoiColor()">
             </div>
 
             <!-- Staff options -->
@@ -340,6 +360,10 @@
             <input type="hidden" name="brightness" id="hbright" th:value="${currentSave.brightness}">
             <input type="hidden" name="saturation" id="hsat" th:value="${currentSave.saturation}">
             <input type="hidden" name="effect" id="heffect" th:value="${currentSave.effect}">
+            <!-- All design options (staff knobs, poi colors, ball color...) as JSON, filled by savingsim.js -->
+            <input type="hidden" name="optionsJson" id="hoptionsJson">
+            <!-- Options of the opened save, read by state.js to restore staff / poi settings -->
+            <input type="hidden" id="savedOptionsJson" th:value="${currentSave.optionsJson}">
         </form>
 
         <!-- Animation Speed -->

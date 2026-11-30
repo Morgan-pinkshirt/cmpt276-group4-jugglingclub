@@ -1,4 +1,3 @@
-
 package com.cmpt276.jugglingclub.controllers;
 
 import com.cmpt276.jugglingclub.models.save;
@@ -160,7 +159,7 @@ public class SaveTransferController {
         }
 
         String productType = Objects.toString(options.get("productType"), "").trim();
-        if (!List.of("ball", "club", "staff").contains(productType)) {
+        if (!List.of("ball", "club", "staff", "poi", "ring").contains(productType)) {
             return ResponseEntity.badRequest()
                     .body(Map.of("error", "Invalid Product type."));
         }
@@ -170,6 +169,8 @@ public class SaveTransferController {
             String colorKey = switch (productType) {
                 case "ball" -> "ballColor";
                 case "staff" -> "colorKnob1";
+                case "poi" -> "poiHeadColor";
+                case "ring" -> "ringColor";
                 default -> "handleColor";
             };
             productColor = Objects.toString(options.get(colorKey), "").trim();
@@ -177,6 +178,10 @@ public class SaveTransferController {
         String bodyColor = Objects.toString(options.get("bodyColor"), "").trim();
         if (bodyColor.isEmpty() && productType.equals("staff")) {
             bodyColor = Objects.toString(options.get("colorStaff"), "").trim();
+        }
+        if (productType.equals("poi")) {
+            String tether = Objects.toString(options.get("poiTetherColor"), "").trim();
+            if (!tether.isEmpty()) bodyColor = tether;
         }
         if (bodyColor.isEmpty()) bodyColor = "#ffffff";
 

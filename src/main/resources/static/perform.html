@@ -109,19 +109,45 @@
         </aside>
     </main>
 
-    <!-- Transport: play/stop + timeline with moments -->
+    <!-- Transport box: upper = controls, lower = music time -->
     <footer class="perform-transport">
-        <button id="pfPlay" class="jester-transport-btn is-stopped" type="button" title="Play" disabled>
-            <img id="pfPlayImg" src="./proDemo/editorImg/playbutton.jpg" alt="Play" />
-        </button>
-        <span id="pfTime" class="mono">00:00.0 / 00:00.0</span>
-        <div id="pfTimeline" class="pf-timeline">
-            <div id="pfRangeShadeLeft" class="pf-shade"></div>
-            <div id="pfRangeShadeRight" class="pf-shade right"></div>
-            <div id="pfMoments" class="pf-moments"></div>
-            <div id="pfPlayhead" class="pf-playhead"></div>
+        <div class="transport-box">
+            <div class="transport-upper">
+                <span id="pfTrackName" class="track-name">No music loaded</span>
+
+                <!-- Center: rewind  16px  play/pause  16px  forward -->
+                <div class="transport-controls">
+                    <button id="pfRewind" class="tr-btn" type="button" title="Back 5 seconds (←)" disabled>
+                        <span class="tr-icon">◀◀</span> 5s
+                    </button>
+                    <button id="pfPlay" class="jester-transport-btn is-stopped" type="button" title="Play" disabled>
+                        <img id="pfPlayImg" src="./proDemo/editorImg/playbutton.jpg" alt="Play" />
+                    </button>
+                    <button id="pfForward" class="tr-btn" type="button" title="Forward 5 seconds (→)" disabled>
+                        5s <span class="tr-icon">▶▶</span>
+                    </button>
+                </div>
+
+                <!-- Right: playback speed for the music and the motion -->
+                <div id="pfRateGroup" class="rate-group" title="Playback speed">
+                    <button class="rate-btn" type="button" data-rate="0.25">0.25x</button>
+                    <button class="rate-btn" type="button" data-rate="0.5">0.5x</button>
+                    <button class="rate-btn is-active" type="button" data-rate="1">1x</button>
+                    <button class="rate-btn" type="button" data-rate="1.5">1.5x</button>
+                    <button class="rate-btn" type="button" data-rate="2">2x</button>
+                </div>
+            </div>
+
+            <div class="transport-lower">
+                <span id="pfTime" class="mono">00:00.0 / 00:00.0</span>
+                <div id="pfTimeline" class="pf-timeline">
+                    <div id="pfRangeShadeLeft" class="pf-shade"></div>
+                    <div id="pfRangeShadeRight" class="pf-shade right"></div>
+                    <div id="pfMoments" class="pf-moments"></div>
+                    <div id="pfPlayhead" class="pf-playhead"></div>
+                </div>
+            </div>
         </div>
-        <span id="pfTrackName" class="track-name">No music loaded</span>
     </footer>
 
     <!-- Hidden inputs: createProduct.js and shader.js read the design from these ids -->
@@ -134,6 +160,9 @@
         <input type="text" id="knob1Color" value="#222222" />
         <input type="text" id="knob2Color" value="#222222" />
         <input type="text" id="staffColor" value="#cccccc" />
+        <input type="text" id="poiHeadColor" value="#ff5733" />
+        <input type="text" id="poiTetherColor" value="#cccccc" />
+        <input type="text" id="ringColor" value="#ff5733" />
         <input type="text" id="brightnessRange" value="1" />
         <input type="text" id="saturationRange" value="1" />
         <input type="text" id="effectSelect" value="none" />

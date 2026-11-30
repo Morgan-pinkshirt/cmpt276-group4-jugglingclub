@@ -378,10 +378,25 @@
         exportProject,
         getProjectData,
         getCurrentProjectId: () => state.projectId,
+        getCurrentProjectName: () => state.projectName,
         startNewProject
     };
 
-    if (urlProjectId !== null) {
+    // Coming back from Demo: the moments and music are restored from the browser,
+    // only the server project id / name need to be kept (do not reload from the server)
+    let resumeProject = null;
+    try {
+        resumeProject = JSON.parse(sessionStorage.getItem('synchroResumeProject') || 'null');
+    } catch (_) {
+        resumeProject = null;
+    }
+    sessionStorage.removeItem('synchroResumeProject');
+
+    if (urlProjectId === null && resumeProject && Number.isSafeInteger(Number(resumeProject.id))) {
+        state.projectId = Number(resumeProject.id);
+        setProjectName(resumeProject.name || '');
+        updateProjectUrl(state.projectId);
+    } else if (urlProjectId !== null) {
         loadProject(urlProjectId).catch((error) => {
             console.error('Failed to restore the Synchro project:', error);
             state.projectId = null;
@@ -391,4 +406,3 @@
     }
     syncSaveButtons();
 })();
-
