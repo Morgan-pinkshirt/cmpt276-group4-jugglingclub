@@ -6,6 +6,9 @@ import {
 
 export * from "./guide-pet-config-base.js";
 
+GUIDE_PET_CONFIG.pages["/synchro"] = "synchro";
+GUIDE_PET_CONFIG.navigation.synchro.url = "/synchro";
+
 const navigationSelectors = [
     'a[href]:not([href=""]):not([href="#"]):not([href^="javascript:" i]):not([download]):not([href^="/exportproject"]):not([href^="/api/synchro-projects/"][href*="/export"]):not([href^="mailto:" i]):not([href^="tel:" i])',
     'button[data-simulator="2d"]',
@@ -50,4 +53,3 @@ export function isGuidePetEnabled(
 
     return isOriginallyEnabled(role, page);
 }
-
