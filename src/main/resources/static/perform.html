@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jester Studio - Perform</title>
+    <link rel="stylesheet" href="./proPerform/perform.css" />
+</head>
+
+<body class="perform-body">
+    <!-- Topbar -->
+    <header class="perform-topbar">
+        <div class="topbar-left">
+            <img class="studio-brand-icon" src="./proDemo/editorImg/studioicon.png" alt="Jester Studio Icon" />
+            <span class="app-title">Jester Studio</span>
+            <div class="mode-switch">
+                <a href="synchro.html" id="btnModeEdit" class="mode-btn">Edit</a>
+                <span class="mode-btn is-active">Demo</span>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <span class="panel-label">Moment</span>
+            <span id="pfMomentLabel" class="moment-pill">None</span>
+        </div>
+    </header>
+
+    <main class="perform-main">
+        <!-- 3D stage -->
+        <div id="performStage" class="perform-stage"></div>
+
+        <!-- Perform controls -->
+        <aside class="perform-panel">
+            <div class="panel-head">
+                <span>Perform</span>
+                <label class="switch-row"><input type="checkbox" id="pfEnabled" checked /> Follow path</label>
+            </div>
+
+            <!-- Number of tools -->
+            <section class="pf-group">
+                <div class="pf-title">Tools</div>
+                <div class="pf-inline">
+                    <span class="pf-label">Number of tools</span>
+                    <div class="pf-stepper">
+                        <button id="pfCountMinus" class="t-btn" type="button" title="Fewer tools">−</button>
+                        <span id="pfCountVal" class="pf-value">1</span>
+                        <button id="pfCountPlus" class="t-btn" type="button" title="More tools">+</button>
+                    </div>
+                </div>
+                <input type="hidden" id="pfCount" value="1" />
+            </section>
+
+            <!-- Path -->
+            <section class="pf-group">
+                <div class="pf-title">Path</div>
+                <select id="pfPath"><!-- filled from proPerform/paths.js --></select>
+                <label class="pf-label">Size <span id="pfRadiusVal"></span></label>
+                <input type="range" id="pfRadius" min="0.8" max="2.4" step="0.05" />
+                <label class="switch-row"><input type="checkbox" id="pfGuide" checked /> Show path guide</label>
+            </section>
+
+            <!-- Direction & speed -->
+            <section class="pf-group">
+                <div class="pf-title">Direction</div>
+                <div class="pf-inline">
+                    <span id="pfDirectionLabel" class="pf-value">Forward</span>
+                    <button id="pfReverse" class="t-btn" type="button">Reverse</button>
+                </div>
+                <label class="pf-label">Speed <span id="pfSpeedVal"></span></label>
+                <input type="range" id="pfSpeed" min="0.1" max="4" step="0.05" />
+                <label class="pf-label">Auto reverse</label>
+                <select id="pfAutoReverse">
+                    <option value="0">Off</option>
+                    <option value="2">Every 2 s</option>
+                    <option value="4">Every 4 s</option>
+                    <option value="8">Every 8 s</option>
+                </select>
+            </section>
+
+            <!-- Motion -->
+            <section class="pf-group">
+                <div class="pf-title">Motion</div>
+                <select id="pfMotion">
+                    <option value="radial">Point out from the hand</option>
+                    <option value="spin">Spin in place</option>
+                    <option value="fixed">Stay upright</option>
+                </select>
+                <label class="pf-label">Spin speed <span id="pfSpinVal"></span></label>
+                <input type="range" id="pfSpin" min="0.5" max="6" step="0.1" />
+            </section>
+
+            <!-- Trail -->
+            <section class="pf-group">
+                <div class="pf-title">Trail</div>
+                <label class="switch-row"><input type="checkbox" id="pfTrail" checked /> Show trail</label>
+                <label class="pf-label">Length <span id="pfTrailLenVal"></span></label>
+                <input type="range" id="pfTrailLen" min="0.1" max="2" step="0.05" />
+                <label class="pf-label">Width <span id="pfTrailWidthVal"></span></label>
+                <input type="range" id="pfTrailWidth" min="0.05" max="0.6" step="0.01" />
+                <label class="pf-label">Color</label>
+                <select id="pfTrailMode">
+                    <option value="auto">Follow product (effect / body color)</option>
+                    <option value="custom">Custom color</option>
+                </select>
+                <input type="color" id="pfTrailColor" />
+            </section>
+
+            <button id="pfReset" class="t-btn full-w" type="button">Reset Perform</button>
+        </aside>
+    </main>
+
+    <!-- Transport box: upper = controls, lower = music time -->
+    <footer class="perform-transport">
+        <div class="transport-box">
+            <div class="transport-upper">
+                <span id="pfTrackName" class="track-name">No music loaded</span>
+
+                <!-- Center: rewind  16px  play/pause  16px  forward -->
+                <div class="transport-controls">
+                    <button id="pfRewind" class="tr-btn" type="button" title="Back 5 seconds (←)" disabled>
+                        <span class="tr-icon">◀◀</span> 5s
+                    </button>
+                    <button id="pfPlay" class="jester-transport-btn is-stopped" type="button" title="Play" disabled>
+                        <img id="pfPlayImg" src="./proDemo/editorImg/playbutton.jpg" alt="Play" />
+                    </button>
+                    <button id="pfForward" class="tr-btn" type="button" title="Forward 5 seconds (→)" disabled>
+                        5s <span class="tr-icon">▶▶</span>
+                    </button>
+                </div>
+
+                <!-- Right: playback speed for the music and the motion -->
+                <div id="pfRateGroup" class="rate-group" title="Playback speed">
+                    <button class="rate-btn" type="button" data-rate="0.25">0.25x</button>
+                    <button class="rate-btn" type="button" data-rate="0.5">0.5x</button>
+                    <button class="rate-btn is-active" type="button" data-rate="1">1x</button>
+                    <button class="rate-btn" type="button" data-rate="1.5">1.5x</button>
+                    <button class="rate-btn" type="button" data-rate="2">2x</button>
+                </div>
+            </div>
+
+            <div class="transport-lower">
+                <span id="pfTime" class="mono">00:00.0 / 00:00.0</span>
+                <div id="pfTimeline" class="pf-timeline">
+                    <div id="pfRangeShadeLeft" class="pf-shade"></div>
+                    <div id="pfRangeShadeRight" class="pf-shade right"></div>
+                    <div id="pfMoments" class="pf-moments"></div>
+                    <div id="pfPlayhead" class="pf-playhead"></div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Hidden inputs: createProduct.js and shader.js read the design from these ids -->
+    <div hidden>
+        <input type="text" id="productType" value="club" />
+        <input type="text" id="productColor" value="#ff5733" />
+        <input type="text" id="bodyColor" value="#ffffff" />
+        <input type="text" id="ballColor" value="#ff5733" />
+        <input type="text" id="knobType" value="ball" />
+        <input type="text" id="knob1Color" value="#222222" />
+        <input type="text" id="knob2Color" value="#222222" />
+        <input type="text" id="staffColor" value="#cccccc" />
+        <input type="text" id="brightnessRange" value="1" />
+        <input type="text" id="saturationRange" value="1" />
+        <input type="text" id="effectSelect" value="none" />
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="/3Dsim/shader.js"></script>
+    <script src="/3Dsim/createProduct.js"></script>
+    <script src="./proDemo/musicStore.js"></script>
+    <script src="./proPerform/path.js"></script>
+    <script src="./proPerform/perform.js"></script>
+    <script src="./proPerform/page.js"></script>
+</body>
+
+</html>

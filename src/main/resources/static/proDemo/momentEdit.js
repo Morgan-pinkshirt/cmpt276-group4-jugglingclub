@@ -35,7 +35,8 @@
         selectedMomentId: null,
         focusTarget: null, // 'music' | 'moment' | null
         lastTriggeredMomentId: null,
-        draggingAnchor: null
+        draggingAnchor: null,
+        dragOffsetPx: 0 // distance between the pointer and the anchor's time when the drag starts
     };
 
     const dom = {
@@ -275,6 +276,12 @@
         persistMomentsDraft();
     }
 
+    function laneForAnchor(type) {
+        return type === 'musicStart' || type === 'musicEnd'
+            ? document.getElementById('musicTrackLane')
+            : dom.momentsTrackLane;
+    }
+
     function bindAnchors() {
         Object.entries(dom.anchors).forEach(([type, el]) => {
             if (!el) return;
@@ -282,24 +289,32 @@
                 if (!state.duration) return;
                 e.stopPropagation();
                 state.draggingAnchor = type;
+                // The frame bars are drawn beside their time, so keep the grab offset
+                const lane = laneForAnchor(type);
+                if (lane) {
+                    const rect = lane.getBoundingClientRect();
+                    const anchorX = rect.left + (state[type] / state.duration) * rect.width;
+                    state.dragOffsetPx = e.clientX - anchorX;
+                } else {
+                    state.dragOffsetPx = 0;
+                }
                 el.setPointerCapture(e.pointerId);
             });
         });
 
         window.addEventListener('pointermove', (e) => {
             if (!state.draggingAnchor || !state.duration) return;
-            const lane =
-                state.draggingAnchor === 'musicStart' || state.draggingAnchor === 'musicEnd'
-                    ? document.getElementById('musicTrackLane')
-                    : dom.momentsTrackLane;
+            const lane = laneForAnchor(state.draggingAnchor);
             if (!lane) return;
             const rect = lane.getBoundingClientRect();
-            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / (rect.width || 1)));
+            const x = e.clientX - state.dragOffsetPx;
+            const ratio = Math.max(0, Math.min(1, (x - rect.left) / (rect.width || 1)));
             applyAnchorTime(state.draggingAnchor, ratio * state.duration);
         });
 
         window.addEventListener('pointerup', () => {
             state.draggingAnchor = null;
+            state.dragOffsetPx = 0;
         });
     }
 

@@ -540,6 +540,29 @@
         renderStage('Cleared music and moments');
     });
 
+    // ---------- Edit / Demo switch: Demo opens perform.html ----------
+    const PERFORM_URL = window.JESTER_PERFORM_URL || 'perform.html';
+    const btnDemo = document.getElementById('btnModeDemo');
+
+    function syncDemoButton() {
+        if (!btnDemo) return;
+        const hasMusic = (window.MusicEditorAPI?.getMusicRange?.().duration || 0) > 0;
+        btnDemo.disabled = !hasMusic;
+        btnDemo.title = hasMusic ? 'Play the show in Perform' : 'Add music first';
+    }
+
+    btnDemo?.addEventListener('click', () => {
+        // Moments go through sessionStorage, the music is already saved in IndexedDB
+        window.MusicEditorAPI?.persistMomentsDraft?.();
+        // So synchro restores the music when the user comes back with Edit
+        sessionStorage.setItem('synchroReturningFrom3D', '1');
+        window.location.href = PERFORM_URL;
+    });
+
+    window.addEventListener('musicEditor:loaded', syncDemoButton);
+    window.addEventListener('musicEditor:cleared', syncDemoButton);
+    syncDemoButton();
+
     window.SynchroAPI = {
         openMomentEditor,
         setSavedProducts(list) {

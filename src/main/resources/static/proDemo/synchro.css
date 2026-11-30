@@ -1028,3 +1028,106 @@ button:disabled {
 #momentEndAnchor span img {
     transform: scaleX(-1);
 }
+/* ---- Edit / Demo switch (Demo opens perform.html) ---- */
+.mode-switch {
+    display: inline-flex;
+    border: 1px solid #3f4654;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.mode-btn {
+    height: 25px;
+    padding: 0 14px;
+    border: 0;
+    background: #232732;
+    color: #cbd5e1;
+    font-size: 0.76rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.mode-btn:hover:not(:disabled) {
+    background: #2b3040;
+}
+
+.mode-btn.is-active {
+    background: #7c3aed;
+    color: #fff;
+    cursor: default;
+}
+
+/* ---- Music trim as a picture frame ----
+   The timeline has 20px of empty space on each side (the frame).
+   start - 20px .. start = left frame bar  (music start anchor)
+   start .. end          = the music that is kept
+   end .. end + 20px     = right frame bar (music end anchor)
+   With start = 0 and end = the end of the song, the bars sit exactly in the 20px empty space. */
+.timeline-tracks-container {
+    padding: 0 32px; /* 12px as before + 20px frame space */
+}
+
+/* Let the frame bars show in the empty space outside the lane */
+#musicTrackLane {
+    overflow: visible;
+}
+
+.active-range-bracket {
+    border-top: 3px solid #a855f7;
+    border-bottom: 3px solid #a855f7;
+}
+
+.anchor-music {
+    width: 20px;
+    border: none;
+    background: #a855f7;
+    box-shadow: 0 0 6px rgba(168, 85, 247, 0.6);
+}
+
+/* Grip in the middle of each bar */
+.anchor-music::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    background: repeating-linear-gradient(180deg, #f5f3ff 0 2px, transparent 2px 4px);
+    pointer-events: none;
+}
+
+/* Hide the "[" and "]" text */
+.anchor-music span {
+    display: none;
+}
+
+/* Start bar sits left of the start time, end bar right of the end time */
+#musicStartAnchor {
+    transform: translateX(-100%);
+    border-radius: 5px 0 0 5px;
+}
+
+#musicEndAnchor {
+    transform: none;
+    border-radius: 0 5px 5px 0;
+}
+
+.anchor-music:hover,
+.anchor-music:active {
+    background: #c084fc;
+}
+
+/* ---- Edit / Demo switch centered in the topbar ---- */
+.studio-topbar {
+    position: relative;
+}
+
+.studio-topbar .mode-switch {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
