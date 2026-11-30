@@ -1,11 +1,10 @@
 // To share use a function and variable defined in the script in another script: https://www.w3schools.com/js/js_modules_export.asp
 
 import { handleButton, bodyButton, bodyButton2 } from './script.js';
-import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, staffButton, staffOption, current, currentMov, hidding, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg } from './moving.js';
+import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, staffButton, staffOption, current, currentMov, hidding, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, movingSection } from './moving.js';
 
 let changeColor;
 let clubPart;
-let movingSection;
 let propBtn;
 
 const staticDiv = document.getElementById("static-transform");
@@ -40,15 +39,10 @@ function initializeProp() {
     propBtn = document.getElementById("prop-button");
     staffEndColor = document.getElementById("dependently");
     changeColor = document.getElementById("change-color");
-    movingSection = document.getElementById("moving");
     clubPart = document.getElementById("club-part");
     staffExtraOption = document.getElementById("checkboxDiv");
     staffShape = document.getElementById("staff-shape");
 
-
-//     console.log("svgMov:", svgMov);
-// console.log("currentMov:", currentMov);
-// }
 propBtn.addEventListener('click', function () {
     const prop = document.getElementById("prop-options").value;
     if (prop === "club") {

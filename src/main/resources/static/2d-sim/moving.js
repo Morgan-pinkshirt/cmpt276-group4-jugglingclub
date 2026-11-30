@@ -57,6 +57,8 @@ let stillPoiSvg;
 let stillStaffBallSvg;
 let stillStaffCylinderSvg;
 
+let movingSection;
+
 // let img;
 
 function hidding(currentDisplay, newDisplay, moving = false) {
@@ -126,6 +128,8 @@ function initialize() {
     stillStaffBallSvg = document.getElementById("staff_still_ball");
     stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
 
+    movingSection = document.getElementById("moving");
+
     current = svgStill;
     currentMov = svgMov;
     
@@ -140,17 +144,9 @@ function initialize() {
     drawStaffBall(ctxStaffBallMov, angleMov);
     drawStaffCylinder(ctxStaffCylinder, angleStill);
     drawStaffCylinder(ctxStaffCylinderMov, angleMov);
-// }
-
-    
-
-
 
 function drawClub(ctx, angle, type) {
     const img = document.getElementById("img");
-    // console.log("Draw function for clubs");
-//     console.log("Context:", ctx);
-// console.log("Save:", ctx?.save);
     ctx.save();
 
     ctx.beginPath();
@@ -349,16 +345,13 @@ function changeStaff(current, shape) {
     }
 }
 
-// function buttonClicked() {
 clickedButton.addEventListener('click', function () {
-    // console.log("I was called");
 	const mode = document.getElementById("options").value;
     const prop = document.getElementById("prop-options").value;
     const staffOption2 = document.getElementById("staff-option").value;
     let i = 5;
     if(mode === "none"){
         if (prop === "club") {
-            // console.log("club works");
             svgStill.style.display = "block";
             svgMov.style.display = "block";
         } else if (prop === "poi") {
@@ -388,7 +381,6 @@ clickedButton.addEventListener('click', function () {
 	img.src=`img/${mode}.png`;
 
     if (prop === "club") {
-        // console.log("2nd club works");
         hidding(svgStill, canvasStill);
         hidding(svgMov, canvasMov, true);
         svgMov.style.display = "none";
@@ -456,4 +448,4 @@ function initializeMain() {
 document.addEventListener("DOMContentLoaded", initializeMain);
 
 
-export { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffButton, staffOption, initializeMain, clickedButton, current, currentMov, hidding, svgStill, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg }
+export { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffButton, staffOption, initializeMain, clickedButton, current, currentMov, hidding, svgStill, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg, movingSection }

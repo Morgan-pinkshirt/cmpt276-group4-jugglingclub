@@ -22,21 +22,21 @@ beforeEach(() => {
 
     document.documentElement.innerHTML = html;
 
-    // const cssStyle = fs.readFileSync(
-    //     path.resolve(__dirname, '../../../../../main/resources/static/2d-sim/style.css'),
-    //     'utf8'
-    // );
-    // const style1 = document.createElement("style");
-    // style1.textContent = cssStyle;
-    // document.head.appendChild(style1);
+    const cssStyle = fs.readFileSync(
+        path.resolve(__dirname, '../../../../../main/resources/static/2d-sim/style.css'),
+        'utf8'
+    );
+    const style1 = document.createElement("style");
+    style1.textContent = cssStyle;
+    document.head.appendChild(style1);
 
-    // const cssMoving = fs.readFileSync(
-    //     path.resolve(__dirname, '../../../../../main/resources/static/2d-sim/moving.css'),
-    //     'utf8'
-    // );
-    // const style2 = document.createElement("style");
-    // style2.textContent = cssMoving;
-    // document.head.appendChild(style2);
+    const cssMoving = fs.readFileSync(
+        path.resolve(__dirname, '../../../../../main/resources/static/2d-sim/moving.css'),
+        'utf8'
+    );
+    const style2 = document.createElement("style");
+    style2.textContent = cssMoving;
+    document.head.appendChild(style2);
     
 
     jest.resetModules();
@@ -123,6 +123,107 @@ test('changeStaff function', () => {
     expect(stillStaffBallSvg.style.display).toBe('none');
     expect(svgMovStaffCylinder.style.display).toBe('block');
     expect(svgMovStaffBall.style.display).toBe('none');
+})
+
+test('Change between all the props for the plain color',() => {
+    const propButton = document.getElementById("prop-button");
+    const prop = document.getElementById("prop-options");
+    const movingSection = document.getElementById("moving");
+    const stillStaffBallSvg = document.getElementById("staff_still_ball");
+    const stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
+    const svgMovStaffBall = document.getElementById("staff_moving_ball");
+    const svgMovStaffCylinder = document.getElementById("staff_moving_cylinder");
+    const svgMovPoi = document.getElementById("poi_moving");
+    const svgStill = document.getElementById("svg_still");
+    const svgMov = document.getElementById("svg_moving");
+    const stillBallSvg = document.getElementById("ball_still");
+    const stillRingSvg = document.getElementById("ring_still");
+    const stillPoiSvg = document.getElementById("poi_still");
+
+    expect(propButton).not.toBeNull();
+    expect(prop).not.toBeNull();
+    expect(movingSection).not.toBeNull();
+    expect(stillStaffBallSvg).not.toBeNull();
+    expect(stillStaffCylinderSvg).not.toBeNull();
+    expect(svgMovStaffBall).not.toBeNull();
+    expect(svgMovStaffCylinder).not.toBeNull();
+    expect(svgMovPoi).not.toBeNull();
+    expect(svgStill).not.toBeNull();
+    expect(svgMov).not.toBeNull();
+    expect(stillBallSvg).not.toBeNull();
+    expect(stillRingSvg).not.toBeNull();
+    expect(stillPoiSvg).not.toBeNull();
+
+    prop.value = "club";
+    propButton.click();
+    expect(movingSection.style.display).toBe('block');
+    expect(svgStill.style.display).toBe('block');
+    expect(svgMov.style.display).toBe('block');
+    expect(getComputedStyle(stillStaffBallSvg).display).toBe('none');
+    expect(getComputedStyle(stillStaffCylinderSvg).display).toBe('none');
+    expect(getComputedStyle(svgMovStaffBall).display).toBe('none');
+    expect(getComputedStyle(svgMovStaffCylinder).display).toBe('none');
+    expect(getComputedStyle(svgMovPoi).display).toBe('none');
+    expect(getComputedStyle(stillBallSvg).display).toBe('none');
+    expect(getComputedStyle(stillRingSvg).display).toBe('none');
+    expect(getComputedStyle(stillPoiSvg).display).toBe('none');
+
+    prop.value = "ball";
+    propButton.click();
+    expect(movingSection.style.display).toBe('none');
+    expect(svgStill.style.display).toBe('none');
+    expect(svgMov.style.display).toBe('block');     // Previous prop was club and the ball only has a static view, thus the moving division is hidden but the previous moving object is still "visible" inside the hidden moving division
+    expect(getComputedStyle(stillStaffBallSvg).display).toBe('none');
+    expect(getComputedStyle(stillStaffCylinderSvg).display).toBe('none');
+    expect(getComputedStyle(svgMovStaffBall).display).toBe('none');
+    expect(getComputedStyle(svgMovStaffCylinder).display).toBe('none');
+    expect(getComputedStyle(svgMovPoi).display).toBe('none');
+    expect(stillBallSvg.style.display).toBe('block');
+    expect(getComputedStyle(stillRingSvg).display).toBe('none');
+    expect(getComputedStyle(stillPoiSvg).display).toBe('none');
+
+
+    prop.value = "poi";
+    propButton.click();
+    expect(movingSection.style.display).toBe('block');
+    expect(svgStill.style.display).toBe('none');
+    expect(svgMov.style.display).toBe('none');
+    expect(getComputedStyle(stillStaffBallSvg).display).toBe('none');
+    expect(getComputedStyle(stillStaffCylinderSvg).display).toBe('none');
+    expect(getComputedStyle(svgMovStaffBall).display).toBe('none');
+    expect(getComputedStyle(svgMovStaffCylinder).display).toBe('none');
+    expect(svgMovPoi.style.display).toBe('block');
+    expect(stillBallSvg.style.display).toBe('none');
+    expect(getComputedStyle(stillRingSvg).display).toBe('none');
+    expect(stillPoiSvg.style.display).toBe('block');
+
+    prop.value = "staff";
+    propButton.click();
+    expect(movingSection.style.display).toBe('block');
+    expect(svgStill.style.display).toBe('none');
+    expect(svgMov.style.display).toBe('none');
+    expect(getComputedStyle(stillStaffCylinderSvg).display).toBe('none');
+    expect(stillStaffBallSvg.style.display).toBe('block');
+    expect(getComputedStyle(svgMovStaffCylinder).display).toBe('none');
+    expect(svgMovStaffBall.style.display).toBe('block');
+    expect(svgMovPoi.style.display).toBe('none');
+    expect(stillBallSvg.style.display).toBe('none');
+    expect(getComputedStyle(stillRingSvg).display).toBe('none');
+    expect(stillPoiSvg.style.display).toBe('none');
+
+    prop.value = "ring";
+    propButton.click();
+    expect(movingSection.style.display).toBe('none');
+    expect(svgStill.style.display).toBe('none');
+    expect(svgMov.style.display).toBe('none');
+    expect(stillStaffBallSvg.style.display).toBe('none');
+    expect(getComputedStyle(stillStaffCylinderSvg).display).toBe('none');
+    expect(svgMovStaffBall.style.display).toBe('block');    // Previous prop was staff and the ring only has a static view, thus the moving division is hidden but the previous moving object is still "visible" inside the hidden moving division
+    expect(getComputedStyle(svgMovStaffCylinder).display).toBe('none');
+    expect(svgMovPoi.style.display).toBe('none');
+    expect(stillBallSvg.style.display).toBe('none');
+    expect(stillRingSvg.style.display).toBe('block');
+    expect(stillPoiSvg.style.display).toBe('none');
 })
 
 test('Display mode after user selection', () => {
