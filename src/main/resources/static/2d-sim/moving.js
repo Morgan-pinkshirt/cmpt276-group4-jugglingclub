@@ -1,7 +1,7 @@
 // https://zetcode.com/canvas-api/rotate/. 31/10/26
 // Use of AI (one of ChatGPT's solution when I was trying to understand testing) to change the variables that are needed on both moving.js and script.js to window.[name] - November 13th.
-import { initializeProp, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg } from './prop.js';
-import { svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, initialize2 } from './script.js';
+import { initializeProp } from './prop.js';
+import { initialize2 } from './script.js';
 
 let canvasMov;
 let ctxMov;
@@ -48,6 +48,15 @@ let currentMov;
 let svgStill;
 let svgMov;
 
+let svgMovPoi;
+let svgMovStaffBall;
+let svgMovStaffCylinder;
+let stillBallSvg;
+let stillRingSvg;
+let stillPoiSvg;
+let stillStaffBallSvg;
+let stillStaffCylinderSvg;
+
 // let img;
 
 function hidding(currentDisplay, newDisplay, moving = false) {
@@ -70,6 +79,7 @@ function initialize() {
 
     clickedButton = document.getElementById("view-button");
     staffButton = document.getElementById("staff-button");
+    staffOption = document.getElementById("staff-option");
 
     canvasMov = document.getElementById('canvas_moving');
     ctxMov = canvasMov.getContext('2d');
@@ -103,11 +113,18 @@ function initialize() {
     ctxStaffCylinderMov = canvasStaffCylinderMov.getContext('2d');
 
     // img = document.getElementById("img");
-    staffOption = document.getElementById("staff-option").value;
-
     
     svgStill = document.getElementById("svg_still");
     svgMov = document.getElementById("svg_moving");
+    
+    svgMovPoi = document.getElementById("poi_moving");
+    svgMovStaffBall = document.getElementById("staff_moving_ball");
+    svgMovStaffCylinder = document.getElementById("staff_moving_cylinder");
+    stillBallSvg = document.getElementById("ball_still");
+    stillRingSvg = document.getElementById("ring_still");
+    stillPoiSvg = document.getElementById("poi_still");
+    stillStaffBallSvg = document.getElementById("staff_still_ball");
+    stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
 
     current = svgStill;
     currentMov = svgMov;
@@ -425,7 +442,7 @@ clickedButton.addEventListener('click', function () {
 });
 
 staffButton.addEventListener('click', function() {
-    changeStaff(current, document.getElementById("staff-option").value);
+    changeStaff(current, staffOption.value);
 });
 }
 
@@ -439,4 +456,4 @@ function initializeMain() {
 document.addEventListener("DOMContentLoaded", initializeMain);
 
 
-export { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffButton, staffOption, initializeMain, clickedButton, current, currentMov, hidding, svgStill, svgMov }
+export { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffButton, staffOption, initializeMain, clickedButton, current, currentMov, hidding, svgStill, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg }

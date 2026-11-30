@@ -1,6 +1,6 @@
 // import { current, hidding } from './prop.js';
-import { current, currentMov, hidding, canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffOption, svgStill, svgMov } from './moving.js';
-import { stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg, staffEndColor } from './prop.js';
+import { current, currentMov, hidding, canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffOption, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg } from './moving.js';
+import { staffEndColor } from './prop.js';
 // Use of AI (one of ChatGPT's solution when I was trying to understand testing) to change the variables that are needed on both moving.js and script.js to window.[name] - November 13th.
 // type="module"
 
@@ -44,9 +44,7 @@ const staffBottomCylinderMov = document.getElementById("staff-bottom-moving_c");
 // let svgStill;
 // let svgMov;
 
-const svgMovPoi = document.getElementById("poi_moving");
-const svgMovStaffBall = document.getElementById("staff_moving_ball");
-const svgMovStaffCylinder = document.getElementById("staff_moving_cylinder");
+
 
 let selectedPart = "body";
 let bodyColour = 0;
@@ -92,7 +90,7 @@ function initialize2() {
     bodyButton = document.getElementById("bodyButton");
     bodyButton2 = document.getElementById("bodyButton2");
     handleButton = document.getElementById("handleButton");
-bodyButton.addEventListener("click", function () {
+    bodyButton.addEventListener("click", function () {
     selectedPart = "body";
     slider.value = bodyColour;
 
@@ -320,4 +318,4 @@ if (typeof bodyButton !== 'undefined' && bodyButton) {
     bodyButton.classList.add("active");
 }
 
-export { handleButton, bodyButton, bodyButton2, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, initialize2 };
+export { handleButton, bodyButton, bodyButton2, initialize2 };

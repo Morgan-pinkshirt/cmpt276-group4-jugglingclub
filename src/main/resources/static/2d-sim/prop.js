@@ -1,7 +1,7 @@
 // To share use a function and variable defined in the script in another script: https://www.w3schools.com/js/js_modules_export.asp
 
-import { handleButton, bodyButton, bodyButton2, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder } from './script.js';
-import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, staffButton, staffOption, current, currentMov, hidding, svgStill, svgMov } from './moving.js';
+import { handleButton, bodyButton, bodyButton2 } from './script.js';
+import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, staffButton, staffOption, current, currentMov, hidding, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg } from './moving.js';
 
 let changeColor;
 let clubPart;
@@ -9,11 +9,7 @@ let movingSection;
 let propBtn;
 
 const staticDiv = document.getElementById("static-transform");
-const stillBallSvg = document.getElementById("ball_still");
-const stillRingSvg = document.getElementById("ring_still");
-const stillPoiSvg = document.getElementById("poi_still");
-const stillStaffBallSvg = document.getElementById("staff_still_ball");
-const stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
+
 
 let staffExtraOption;
 let staffEndColor; 
@@ -48,6 +44,7 @@ function initializeProp() {
     clubPart = document.getElementById("club-part");
     staffExtraOption = document.getElementById("checkboxDiv");
     staffShape = document.getElementById("staff-shape");
+
 
 //     console.log("svgMov:", svgMov);
 // console.log("currentMov:", currentMov);
@@ -110,4 +107,4 @@ staffEndColor.addEventListener('click', function toggleEndStaff() {
 
 // document.addEventListener("DOMContentLoaded", initializeProp);
 
-export { initializeProp, propBtn, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, staffEndColor };
+export { initializeProp, propBtn, staffEndColor };

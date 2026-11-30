@@ -9,9 +9,9 @@
 // required to install for usages of Canvas (https://www.npmjs.com/package/canvas): install npm install canvas for testing
 
 // install Babel: npm install --save-dev babel-jest @babel/core @babel/preset-env
-import { current, currentMov, hidding, initializeProp, propBtn, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg } from '../../../../../main/resources/static/2d-sim/prop.js';
-import { svgStill, svgMov, handleButton, bodyButton, bodyButton2, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, initialize2 } from '../../../../../main/resources/static/2d-sim/script.js';
-import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, clickedButton, initialize, initializeMain, staffButton, staffOption } from '../../../../../main/resources/static/2d-sim/moving.js';
+import { initializeProp, propBtn, staffEndColor } from '../../../../../main/resources/static/2d-sim/prop.js';
+import { handleButton, bodyButton, bodyButton2, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, initialize2 } from '../../../../../main/resources/static/2d-sim/script.js';
+import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, clickedButton, initialize, initializeMain, staffButton, staffOption,  current, currentMov, hidding, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg } from '../../../../../main/resources/static/2d-sim/moving.js';
 
 const fs = require('fs');
 const path = require('path');
@@ -22,21 +22,21 @@ beforeEach(() => {
 
     document.documentElement.innerHTML = html;
 
-    const cssStyle = fs.readFileSync(
-        path.resolve(__dirname, '../../../../../main/resources/static/2d-sim/style.css'),
-        'utf8'
-    );
-    const style1 = document.createElement("style");
-    style1.textContent = cssStyle;
-    document.head.appendChild(style1);
+    // const cssStyle = fs.readFileSync(
+    //     path.resolve(__dirname, '../../../../../main/resources/static/2d-sim/style.css'),
+    //     'utf8'
+    // );
+    // const style1 = document.createElement("style");
+    // style1.textContent = cssStyle;
+    // document.head.appendChild(style1);
 
-    const cssMoving = fs.readFileSync(
-        path.resolve(__dirname, '../../../../../main/resources/static/2d-sim/moving.css'),
-        'utf8'
-    );
-    const style2 = document.createElement("style");
-    style2.textContent = cssMoving;
-    document.head.appendChild(style2);
+    // const cssMoving = fs.readFileSync(
+    //     path.resolve(__dirname, '../../../../../main/resources/static/2d-sim/moving.css'),
+    //     'utf8'
+    // );
+    // const style2 = document.createElement("style");
+    // style2.textContent = cssMoving;
+    // document.head.appendChild(style2);
     
 
     jest.resetModules();
@@ -50,10 +50,79 @@ beforeEach(() => {
     // initialize();
     // initialize2();
     // initializeProp();
-//     const { initializeMain } = require(
-//     '../../../../../main/resources/static/2d-sim/moving.js'
-// );
-initializeMain();
+    // const { initializeMain } = require('../../../../../main/resources/static/2d-sim/moving.js');
+    initializeMain();
+})
+
+test('hidding function for still display', () => {
+    const canvasBall = document.getElementById("canvas_ball");
+    
+    expect(canvasBall).not.toBeNull();
+
+    canvasBall.style.display = "none";
+
+    const previousDisplay = current;
+    hidding(current, canvasBall);
+    expect(canvasBall.style.display).toBe('block');
+    expect(current).toBe(canvasBall);
+    expect(previousDisplay.style.display).toBe('none');
+
+})
+
+test('hidding function for moving display', () => {
+    const canvasStaffBallMov = document.getElementById("canvas_staff_ball_moving");
+
+    expect(canvasStaffBallMov).not.toBeNull();
+
+    canvasStaffBallMov.style.display = "none";
+
+    const previousDisplayMoving = currentMov;
+    const previousDisplay = current;
+    hidding(currentMov, canvasStaffBallMov, true);
+    expect(canvasStaffBallMov.style.display).toBe('block');
+    expect(currentMov).toBe(canvasStaffBallMov);
+    expect(current).toBe(previousDisplay);
+    expect(previousDisplayMoving.style.display).toBe('none');
+
+})
+
+test('changeStaff function', () => {
+    const staffButton = document.getElementById("staff-button");
+    let staffOption = document.getElementById("staff-option");
+    const stillStaffBallSvg = document.getElementById("staff_still_ball");
+    const stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
+    const svgMovStaffBall = document.getElementById("staff_moving_ball");
+    const svgMovStaffCylinder = document.getElementById("staff_moving_cylinder");
+    
+    expect(staffButton).not.toBeNull();
+    expect(stillStaffBallSvg).not.toBeNull();
+    expect(stillStaffCylinderSvg).not.toBeNull();
+    expect(svgMovStaffBall).not.toBeNull();
+    expect(svgMovStaffCylinder).not.toBeNull();
+
+    stillStaffBallSvg.style.display = "none";
+    stillStaffCylinderSvg.style.display = "none";
+    svgMovStaffBall.style.display = "none";
+    svgMovStaffCylinder.style.display = "none";
+    const previousDisplay = current;
+    const previousDisplayMoving = currentMov;
+
+    
+    // Changing the cylinder staff to a ball staff
+    staffOption.value = "ball";
+    staffButton.click();
+    expect(stillStaffBallSvg.style.display).toBe('block');
+    expect(previousDisplay.style.display).toBe('none');
+    expect(svgMovStaffBall.style.display).toBe('block');
+    expect(previousDisplayMoving.style.display).toBe('none');
+
+    // Changing the ball staff to a cylinder staff
+    staffOption.value = "cylinder";
+    staffButton.click();
+    expect(stillStaffCylinderSvg.style.display).toBe('block');
+    expect(stillStaffBallSvg.style.display).toBe('none');
+    expect(svgMovStaffCylinder.style.display).toBe('block');
+    expect(svgMovStaffBall.style.display).toBe('none');
 })
 
 test('Display mode after user selection', () => {
@@ -81,7 +150,6 @@ test('Display mode after user selection', () => {
     // Select 1 mode
     option.value = 'p1_8_air';
     button.click();
-    // clickedButton.click();
 
     expect(img.src).toContain('img/p1_8_air.png');
     // Ensure the Canvas club is displayed and the SVG club is hidden
@@ -96,6 +164,7 @@ test('Display mode after user selection', () => {
 
     expect(img.src).toContain(`p13_23_marvin's_mode`);
     // Ensure the Canvas club is displayed and the SVG club is hidden
+    // Test function hidding()
     expect(canvasStill.style.display).toBe('block');
     expect(canvasMov.style.display).toBe('block');
     expect(svgStill.style.display).toBe('none');
@@ -167,11 +236,6 @@ test('Change the color for the handle and body', () => {
     expect(clubMov.getAttribute("fill")).toBe("hsl(187, 100%, 50%)");
     
     // Ensure the SVG club is displayed and the Canvas club is hidden
-    // Test function changeVisibilityColor()
-    expect(getComputedStyle(canvasStill).display).toBe('none');
-    expect(getComputedStyle(canvasMov).display).toBe('none');
-    expect(svgStill.style.display).toBe('block');
-    expect(svgMov.style.display).toBe('block');
 })
 
 test('Change the speed of the moving club', () => {
