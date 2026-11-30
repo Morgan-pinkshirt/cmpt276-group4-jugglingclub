@@ -47,7 +47,7 @@
                 <h1>2D Simulation</h1>
                 <p>
                     Design, customize, and preview your
-                    LED juggling club in real time.
+                    LED juggling prop. <!--in real time.-->
                 </p>
             </section>
             <section class="universal-controls">
@@ -71,22 +71,37 @@
                             </select>
                             <input type="button" id="prop-button" value="VIEW">
                         </form>
+                        <form id="staff-shape" class="mode-form" onsubmit="return false">
+                            <label>Choose a "knob"</label>
+                            <select id="staff-option">
+                                <option value="ball">Ball</option>
+                                <option value="cylinder">Cylinder</option>
+                            </select>
+                            <input type="button" id="staff-button" value="CHANGE">
+                        </form>
                     </div>
                 </div>
-                <div class="universal-section">
-                    <span class="control-title">
+                <div id="change-color" class="universal-section">
+                    <span id="club-part" class="control-title">
                         <i data-lucide="mouse-pointer-2"></i>
-                        Club Part
+                        Club Parts
                     </span>
                     <div class="part-switch">
                         <button type="button" id="bodyButton" class="active">
-                            <!-- Juggling Club Body -->
-                            Prop Body
+                            CLub Body
                         </button>
                         <button type="button" id="handleButton">
-                            <!-- Juggling Club Handle -->
                             Prop Handle
                         </button>
+                        <button type="button" id="bodyButton2">
+                            Bottom End
+                        </button>
+                        <br>
+
+                    </div>
+                    <div id="checkboxDiv">
+                        <input type="checkbox" id="dependently">
+                        <label id="label_checkbox" for="dependently">Change both ends simultaneously</label>
                     </div>
                 </div>
                 <div class="universal-section">
@@ -99,7 +114,8 @@
                 <div class="universal-section">
                     <label for="options" class="control-title">
                         <i data-lucide="sliders-horizontal"></i>
-                        Lighting Effect (Cannot be separated by Juggling Club Part)
+                        <!-- Lighting Effect (Cannot be separated by Juggling Club Part) -->
+                        Lighting Effect (Cannot be separated by Prop Parts)
                     </label>
                     <form class="mode-form" onsubmit="return false">
                         <fieldset>
@@ -109,6 +125,7 @@
                             <div class="effect-row">
                                 <select id="options">
                                     <optgroup label="Page 1">
+                                        <option value="none">None</option>
                                         <option class="page-1" value="p1_1_rainbow">Rainbow</option>
                                         <option value="p1_2_rainbow_drops">Rainbow Drops</option>
                                         <option value="p1_3_bold">Bold</option>
@@ -229,7 +246,27 @@
                                         <rect x="47" y="265" width="26" height="15" rx="15" fill="black">
                                         </rect>
                                     </svg>
+                                    <svg id="poi_moving" width="150" height="350" viewBox="0 0 150 300">
+                                        <circle id="poi-color_mov" r="30" cx="65" cy="290" fill="grey"></circle>
+                                        <line x1="65" x2="65" y1="260" y2="140" style="stroke:white;stroke-width:4"></line>
+                                    </svg>
+                                    <svg id="staff_moving_ball" width="150" height="350"viewBox="0 0 150 300">
+                                        <circle id="staff-top-moving_b" r="25" cx="75" cy="35" fill="grey"></circle>
+                                        <rect id="staff-handle-moving_b" x="70" y="60" width="10" height="205" fill="white"></rect>
+                                        <circle id="staff-bottom-moving_b" r="25" cx="75" cy="255" fill="grey"></circle>
+                                    </svg>
+                                    <svg id="staff_moving_cylinder" width="150" height="300"viewBox="0 0 150 300">
+                                        <rect id="staff-top-moving_c" x="60" y="10" width="25" height="50" fill="grey"></rect>
+                                        <rect id="staff-handle-moving_c" x="68" y="60" width="10" height="200" fill="white"></rect>
+                                        <rect id="staff-bottom-moving_c" x="60" y="255" width="25" height="50" fill="grey"></rect>
+                                    </svg>
                                     <canvas id="canvas_moving" width="200" height="400">
+                                    </canvas>
+                                    <canvas id="canvas_poi_moving" width="150" height="350">
+                                    </canvas>
+                                    <canvas id="canvas_staff_ball_moving" width="150" height="350">
+                                    </canvas>
+                                    <canvas id="canvas_staff_cylinder_moving" width="150" height="350">
                                     </canvas>
                                 </div>
                             </div>
@@ -250,10 +287,11 @@
                                 <i data-lucide="refresh-cw" class="heading-icon"></i>
                                 <div>
                                     <h2 id="moving-heading">
-                                        Rotating Club Preview
+                                        <!-- Rotating Club Preview -->
+                                        Rotating Prop Preview
                                     </h2>
                                     <p>
-                                        Test and explore colours and lighting effects on a static club preview.
+                                        Test and explore colours and lighting effects on a moving prop preview.
                                     </p>
                                 </div>
                             </div>
@@ -296,9 +334,6 @@
                                     </div>
                                     <input type="range" id="moving-speed" min="0" max="400" step="10" value="100">
                                 </div>
-                                <h4 id="mode_name" aria-live="polite">
-                                    Page 1 - #1 - Rainbow
-                                </h4>
                             </div>
                         </div>
                     </div>
@@ -318,30 +353,42 @@
                                         </rect>
                                     </svg>
                                     <svg id="ball_still" width="170" height="300" viewBox="0 0 170 300">
-                                        <circle id="ball-color" r="60" cx="83" cy="140" fill="red"></circle>
+                                        <circle id="ball-color" r="60" cx="83" cy="140" fill="grey"></circle>
                                     </svg>
-                                    <svg id="ring_still" width="250" height="300" viewBox="0 0 250 300">
-                                        <circle id="ring-color" r="100" cx="120" cy="140" fill="green"></circle>
-                                        <circle r="75" cx="120" cy="140" fill="grey"></circle>
+                                    <svg id="ring_still" width="250" height="300" viewBox="0 0 250 200">
+                                        <circle id="ring-color" r="100" cx="120" cy="140" fill="grey"></circle>
+                                        <!-- <defs> -->
+                                            <!-- <clipPath id="hole_cutout"> -->
+                                        <circle r="75" cx="120" cy="140" fill-rule="evenodd"></circle>
+                                            <!-- </clipPath>
+                                        </defs> -->
+                                        <!-- <path id="ring-color" d="M 120, 140 Q 220,240 320,340 Q 420,340 420,240 Q 420,240 220,240 Q 120,240 120,140" fill="green"></path> -->
                                     </svg>
-                                    <svg id="poi_still" width="150" height="300" viewBox="0 0 150 300">
-                                        <circle id="poi-color" r="30" cx="50" cy="250" fill="blue"></circle>
-                                        <line x1="50" x2="50" y1="220" y2="100" style="stroke:white;stroke-width:4"></line>
+                                    <svg id="poi_still" width="150" height="350" viewBox="0 0 150 300">
+                                        <circle id="poi-color" r="30" cx="65" cy="290" fill="grey"></circle>
+                                        <line x1="65" x2="65" y1="260" y2="140" style="stroke:white;stroke-width:4"></line>
                                     </svg>
-                                    <svg id="staff_still" width="150" height="300"viewBox="0 0 150 300">
-                                        <circle id="staff-top" r="25" cx="50" cy="25" fill="red"></circle>
-                                        <rect id="staff-handle" x="45" y="50" width="10" height="200" fill="grey"></rect>
-                                        <circle id="staff-bottom" r="25" cx="50" cy="275" fill="red"></circle>
+                                    <svg id="staff_still_ball" width="150" height="350"viewBox="0 0 150 300">
+                                        <circle id="staff-top_b" r="25" cx="73" cy="35" fill="grey"></circle>
+                                        <rect id="staff-handle_b" x="68" y="60" width="10" height="200" fill="white"></rect>
+                                        <circle id="staff-bottom_b" r="25" cx="73" cy="255" fill="grey"></circle>
+                                    </svg>
+                                    <svg id="staff_still_cylinder" width="150" height="300"viewBox="0 0 150 300">
+                                        <rect id="staff-top_c" x="60" y="10" width="25" height="50" fill="grey"></rect>
+                                        <rect id="staff-handle_c" x="68" y="60" width="10" height="200" fill="white"></rect>
+                                        <rect id="staff-bottom_c" x="60" y="255" width="25" height="50" fill="grey"></rect>
                                     </svg>
                                     <canvas id="canvas_still" width="200" height="400">
                                     </canvas>
                                     <canvas id="canvas_ball" width="200" height="400">
                                     </canvas>
-                                    <canvas id="canvas_ring" width="200" height="400">
+                                    <canvas id="canvas_ring" width="400" height="400">
                                     </canvas>
                                     <canvas id="canvas_poi" width="200" height="400">
                                     </canvas>
-                                    <canvas id="canvas_staff" width="200" height="400">
+                                    <canvas id="canvas_staff_ball" width="200" height="400">
+                                    </canvas>
+                                    <canvas id="canvas_staff_cylinder" width="200" height="400">
                                     </canvas>
                                 </div>
                             </div>
@@ -376,10 +423,10 @@
                                 <i data-lucide="layers" class="heading-icon"></i>
                                 <div>
                                     <h2 id="static-heading">
-                                        Static Club Preview
+                                        Static Prop Preview
                                     </h2>
                                     <p>
-                                        Test and explore colours and lighting effects on a static club preview.
+                                        Test and explore colours and lighting effects on a static prop preview.
                                     </p>
                                 </div>
                             </div>
@@ -470,6 +517,9 @@
                 lucide.createIcons();
             }
         });
+    </script>
+    <script type="module"
+        th:src="@{/js/guide-pet/guide-pet-loader.js}">
     </script>
 </body>
 

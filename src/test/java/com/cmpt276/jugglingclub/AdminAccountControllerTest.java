@@ -5,6 +5,7 @@ import com.cmpt276.jugglingclub.models.AccountTokenRepository;
 import com.cmpt276.jugglingclub.models.user;
 import com.cmpt276.jugglingclub.models.usersRepository;
 import com.cmpt276.jugglingclub.roles.Role;
+import com.cmpt276.jugglingclub.models.savesRepository;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,6 +32,9 @@ public class AdminAccountControllerTest {
 
         @Mock
         private AccountTokenRepository accountTokenRepository;
+
+        @Mock
+        private savesRepository savesRepository;
 
         @Mock
         private Model model;

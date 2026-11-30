@@ -1,82 +1,91 @@
 // To share use a function and variable defined in the script in another script: https://www.w3schools.com/js/js_modules_export.asp
 
-import { svgStill, svgMov, handleButton, bodyButton } from './script.js';
-import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill } from './moving.js';
+import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, staffButton, staffOption, current, currentMov, hidding, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, movingSection, bodyButton, bodyButton2  } from './moving.js';
 
-const movingSection = document.getElementById("moving");
-// const handleBtn = document.getElementById("handleButton");
-// const moving
-
-const propBtn = document.getElementById("prop-button");
-// window.stillClubSvg = document.getElementById("svg_still");
+let changeColor;
+let clubPart;
+let propBtn;
 
 const staticDiv = document.getElementById("static-transform");
-const stillBallSvg = document.getElementById("ball_still");
-const stillRingSvg = document.getElementById("ring_still");
-const stillPoiSvg = document.getElementById("poi_still");
-const stillStaffSvg = document.getElementById("staff_still");
 
-// const stillBallSvg = document.createElement("svg");
-// stillBallSvg.id = "ball-still";
-// stillBallSvg.width = "120";
-// stillBallSvg.height = "300";
-// stillBallSvg.viewBox = "0 0 120 300";
-// const ball = document.createElement("circle");
-// // ball.id="ball-still";
-// ball.r="45";
-// ball.cx="50";
-// ball.cy="50";
-// ball.fill="grey";
-// stillBallSvg.appendChild(ball);
-// staticDiv.appendChild(stillBallSvg);
+let staffExtraOption;
+let staffEndColor; 
+let staffShape;
 
-let current = svgStill;
-
-function hidding(currentDisplay, newDisplay) {
-    currentDisplay.style.display = "none";
-    newDisplay.style.display = "block";
-    current = newDisplay;
+function hideClub() {
+    canvasMov.style.display = "none";
+    svgMov.style.display = "none";
 }
+
+function hideMoving() {
+    movingSection.style.display = "none";
+}
+
+function hideStaff() {
+    changeColor.style.visibility = "hidden";
+    staffExtraOption.style.display = "none";
+    staffShape.style.display = "none";
+}
+
+function initializeProp() {
+    propBtn = document.getElementById("prop-button");
+    staffEndColor = document.getElementById("dependently");
+    changeColor = document.getElementById("change-color");
+    clubPart = document.getElementById("club-part");
+    staffExtraOption = document.getElementById("checkboxDiv");
+    staffShape = document.getElementById("staff-shape");
 
 propBtn.addEventListener('click', function () {
     const prop = document.getElementById("prop-options").value;
     if (prop === "club") {
+        hideStaff();
         movingSection.style.display = "block";
-        handleButton.style.display = "block";
-        bodyButton.style.display = "block";
-        // // window.svgStill.style.display = "block";
-        // window.canvasStill.style.display = "block";
-        // window.stillBallSvg.style.display="none";
+        changeColor.style.visibility = "visible";
+        clubPart.innerHTML = "Club Parts";
+        bodyButton.innerHTML = "Club Body";
+        hidding(currentMov, svgMov, true);
         hidding(current, svgStill);
-        // current = window.canvasStill;
-    }
-    else {
-        svgStill.style.display = "none";
-        movingSection.style.display = "none";
-        handleButton.style.display = "none";
-        bodyButton.style.display = "none";
-    }
-    if (prop === "ball") {
-        console.log("juggling balls");
-        // window.svgStill.style.display = "none";
-        // window.canvasStill.style.display = "none";
-        // window.stillBallSvg.style.display="block";
-        hidding(current, stillBallSvg);
-        // current = window.stillBallSvg;
-    } else if (prop === "poi") {
-        hidding(current, stillPoiSvg);
-        // current = stillPoiSvg;
 
+
+        staffExtraOption.style.display = "none";
+        staffShape.style.display = "none";
+    }
+    else if (prop === "staff") {
+        movingSection.style.display = "block";
+        hideClub();
+        staffShape.style.display = "block";
+        staffExtraOption.style.display = "block";
+        bodyButton2.style.display = "block";
+        changeColor.style.visibility = "visible";
+        clubPart.innerHTML = "Staff Parts";
+        bodyButton.innerHTML = "Top End";
+        hidding(currentMov, svgMovStaffBall, true);
+        hidding(current, stillStaffBallSvg); 
+    } else if (prop === "ball") {
+        hidding(current, stillBallSvg);
+        hideMoving();
+        hideStaff();
+    } else if (prop === "poi") {
+        movingSection.style.display = "block";
+        changeColor.style.visibility = "hidden";
+        hideClub();
+        hideStaff();
+        hidding(currentMov, svgMovPoi, true);
+        hidding(current, stillPoiSvg);
     } else if (prop === "ring") {
-        console.log("ring");
         hidding(current, stillRingSvg);
-        // current = window.stillRingSvg;
-    } else if (prop === "staff") {
-        handleButton.style.display = "block";
-        bodyButton.style.display = "block";
-        console.log("staff");
-        hidding(current, stillStaffSvg);
+        hideMoving();
+        hideStaff();
     }
 });
 
-export { current, hidding, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffSvg };
+staffEndColor.addEventListener('click', function toggleEndStaff() {
+    if (staffEndColor.checked) {
+        bodyButton2.style.display = "none";
+    } else {
+        bodyButton2.style.display = "block";
+    }
+});
+}
+
+export { initializeProp, propBtn, staffEndColor };

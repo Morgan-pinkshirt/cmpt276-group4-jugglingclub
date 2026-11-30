@@ -100,6 +100,7 @@ public class SaveTransferControllerTest {
     void testExportProject() {
         MockHttpSession session = createSession("billy");
         save project = createProject("billy");
+        project.setOptionsJson("{\"ballColor\":\"#ff0000\"}");
 
         when(roleService.isLoggedIn(session)).thenReturn(true);
         when(saveREPO.findByUid(10))
@@ -133,7 +134,8 @@ public class SaveTransferControllerTest {
         assertEquals("1", data.get("saturation"));
         assertEquals("none", data.get("effect"));
 
-        assertEquals(7, data.size());
+        assertEquals(project.getOptionsJson(), data.get("optionsJson"));
+        assertEquals(8, data.size());
         assertFalse(data.containsKey("uid"));
         assertFalse(data.containsKey("name"));
 

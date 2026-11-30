@@ -1,35 +1,183 @@
 // https://zetcode.com/canvas-api/rotate/. 31/10/26
 // Use of AI (one of ChatGPT's solution when I was trying to understand testing) to change the variables that are needed on both moving.js and script.js to window.[name] - November 13th.
-import { current, hidding, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffSvg } from './prop.js';
-import { svgStill, svgMov } from './script.js';
+import { initializeProp } from './prop.js';
+import { initialize2 } from './script.js';
 
-const canvasMov = document.getElementById('canvas_moving');
-const ctxMov = canvasMov.getContext('2d');
+let canvasMov;
+let ctxMov;
 
-const canvasStill = document.getElementById("canvas_still");
-const ctxStill = canvasStill.getContext('2d');
+let canvasStill;
+let ctxStill;
 
-const canvasBall = document.getElementById("canvas_ball");
-const ctxBall = canvasBall.getContext('2d');
+let canvasBall;
+let ctxBall;
 
-const canvasRing = document.getElementById("canvas_ring");
-const ctxRing = canvasRing.getContext('2d');
+let canvasRing;
+let ctxRing;
 
-const canvasPoi = document.getElementById("canvas_poi");
-const ctxPoi = canvasPoi.getContext('2d');
+let canvasPoi;
+let ctxPoi;
 
-const canvasStaff = document.getElementById("canvas_staff");
-const ctxStaff = canvasStaff.getContext('2d');
+let canvasPoiMov;
+let ctxPoiMov;
 
-const clickedButton = document.getElementById("view-button");
+let canvasStaffBall;
+let ctxStaffBall;
 
-window.modeName = document.getElementById("mode_name");
+let canvasStaffCylinder;
+let ctxStaffCylinder;
 
+let canvasStaffBallMov;
+let ctxStaffBallMov;
+
+let canvasStaffCylinderMov;
+let ctxStaffCylinderMov;
+
+let clickedButton;
+let staffButton;
+let staffOption;
+    
 let angleMov = 0;
 let angleStill = 0;
 
 const centerX = 101.5;
 const centerY = 443;
+
+let current;
+let currentMov;
+let svgStill;
+let svgMov;
+
+let svgMovPoi;
+let svgMovStaffBall;
+let svgMovStaffCylinder;
+let stillBallSvg;
+let stillRingSvg;
+let stillPoiSvg;
+let stillStaffBallSvg;
+let stillStaffCylinderSvg;
+
+let movingSection;
+let club;
+let handle;
+let clubMov;
+let handleMov;
+let slider;
+let bodyButton;
+let bodyButton2;
+let handleButton;
+
+let staffTopBall;
+let staffTopBallMov;
+let staffHandleBall;
+let staffHandleBallMov;
+let staffBottomBall;
+let staffBottomBallMov;
+let staffTopCylinder;
+let staffTopCylinderMov;
+let staffHandleCylinder;
+let staffHandleCylinderMov;
+let staffBottomCylinder;
+let staffBottomCylinderMov;
+
+function hidding(currentDisplay, newDisplay, moving = false) {
+    currentDisplay.style.display = "none";
+    newDisplay.style.display = "block";
+    if (moving) {
+        currentMov = newDisplay;
+        return;
+    }
+    current = newDisplay;
+}
+
+function initialize() {
+    clickedButton = document.getElementById("view-button");
+    staffButton = document.getElementById("staff-button");
+    staffOption = document.getElementById("staff-option");
+
+    canvasMov = document.getElementById('canvas_moving');
+    ctxMov = canvasMov.getContext('2d');
+
+    canvasStill = document.getElementById("canvas_still");
+    ctxStill = canvasStill.getContext('2d');
+
+    canvasBall = document.getElementById("canvas_ball");
+    ctxBall = canvasBall.getContext('2d');
+
+    canvasRing = document.getElementById("canvas_ring");
+    ctxRing = canvasRing.getContext('2d');
+
+    canvasPoi = document.getElementById("canvas_poi");
+    ctxPoi = canvasPoi.getContext('2d');
+
+    canvasPoiMov = document.getElementById("canvas_poi_moving");
+    ctxPoiMov = canvasPoiMov.getContext('2d');
+
+    canvasStaffBall = document.getElementById("canvas_staff_ball");
+    ctxStaffBall = canvasStaffBall.getContext('2d');
+
+    canvasStaffCylinder = document.getElementById("canvas_staff_cylinder");
+    ctxStaffCylinder = canvasStaffCylinder.getContext('2d');
+
+    canvasStaffBallMov = document.getElementById("canvas_staff_ball_moving");
+    ctxStaffBallMov = canvasStaffBallMov.getContext('2d');
+
+    canvasStaffCylinderMov = document.getElementById("canvas_staff_cylinder_moving");
+    ctxStaffCylinderMov = canvasStaffCylinderMov.getContext('2d');
+
+    svgStill = document.getElementById("svg_still");
+    svgMov = document.getElementById("svg_moving");
+    
+    svgMovPoi = document.getElementById("poi_moving");
+    svgMovStaffBall = document.getElementById("staff_moving_ball");
+    svgMovStaffCylinder = document.getElementById("staff_moving_cylinder");
+    stillBallSvg = document.getElementById("ball_still");
+    stillRingSvg = document.getElementById("ring_still");
+    stillPoiSvg = document.getElementById("poi_still");
+    stillStaffBallSvg = document.getElementById("staff_still_ball");
+    stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
+
+    movingSection = document.getElementById("moving");
+    club = document.getElementById("clubBody");
+    handle = document.getElementById("clubHandle");
+    clubMov = document.getElementById("BodyMov");
+    handleMov = document.getElementById("HandleMov");
+    slider = document.getElementById("colourSlider");
+    bodyButton = document.getElementById("bodyButton");
+    bodyButton2 = document.getElementById("bodyButton2");
+    handleButton = document.getElementById("handleButton");
+
+    
+    staffTopBall = document.getElementById("staff-top_b");
+    staffHandleBall = document.getElementById("staff-handle_b");
+    staffBottomBall = document.getElementById("staff-bottom_b");
+
+    staffTopBallMov = document.getElementById("staff-top-moving_b");
+    staffHandleBallMov = document.getElementById("staff-handle-moving_b");
+    staffBottomBallMov = document.getElementById("staff-bottom-moving_b");
+
+    staffTopCylinder = document.getElementById("staff-top_c");
+    staffHandleCylinder = document.getElementById("staff-handle_c");
+    staffBottomCylinder = document.getElementById("staff-bottom_c");
+
+    staffTopCylinderMov = document.getElementById("staff-top-moving_c");
+    staffHandleCylinderMov = document.getElementById("staff-handle-moving_c");
+    staffBottomCylinderMov = document.getElementById("staff-bottom-moving_c");
+
+    current = svgStill;
+    currentMov = svgMov;
+    
+    // Start animation
+    drawClub(ctxMov, angleMov, "moving");
+    drawClub(ctxStill, angleStill, "still");
+    drawBall(ctxBall, angleStill);
+    drawRing(ctxRing, angleStill);
+    drawPoi(ctxPoi, angleStill);
+    drawPoi(ctxPoiMov, angleMov);
+    drawStaffBall(ctxStaffBall, angleStill);
+    drawStaffBall(ctxStaffBallMov, angleMov);
+    drawStaffCylinder(ctxStaffCylinder, angleStill);
+    drawStaffCylinder(ctxStaffCylinderMov, angleMov);
 
 function drawClub(ctx, angle, type) {
     const img = document.getElementById("img");
@@ -70,7 +218,6 @@ function drawClub(ctx, angle, type) {
 
     if (angle > Math.PI * 2) {
         angle = 0;
-        // counter = 0;
     }
     
     // Request next animation frame
@@ -87,7 +234,7 @@ function drawBall(ctx, angle) {
     ctx.closePath();
     ctx.clip();
 
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(1,0,0,1,0,-100);
     ctx.translate(centerX, centerY);
     ctx.rotate(angle);
     ctx.translate(-centerX, -centerY);	
@@ -100,7 +247,6 @@ function drawBall(ctx, angle) {
     angle += 0.0075;
     if (angle > Math.PI * 2) {
         angle = 0;
-        // counter = 0;
     }
     // Request next animation frame
     requestAnimationFrame(() => drawBall(ctx, angle));
@@ -111,12 +257,12 @@ function drawRing(ctx, angle) {
     ctx.save();
     ctx.beginPath();
     // To draw a ring. https://www.youtube.com/watch?v=gLtKs3sTHso
-    ctx.arc(85, 200, 85, 0, Math.PI * 2);
-    ctx.arc(85, 200, 65, 0, Math.PI * 2);
+    ctx.arc(110, 200, 110, 0, Math.PI * 2);
+    ctx.arc(110, 200, 80, 0, Math.PI * 2);
     ctx.closePath(); 
     ctx.clip("evenodd");
 
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(1,0,0,1,10,-240);
     ctx.translate(centerX, centerY);
     ctx.rotate(angle);
     ctx.translate(-centerX, -centerY);	
@@ -129,7 +275,6 @@ function drawRing(ctx, angle) {
     angle += 0.0075;
     if (angle > Math.PI * 2) {
         angle = 0;
-        // counter = 0;
     }
     // Request next animation frame
     requestAnimationFrame(() => drawRing(ctx, angle));
@@ -139,17 +284,17 @@ function drawPoi(ctx, angle) {
     const img = document.getElementById("img");
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(85, 100);
-    ctx.lineTo(85, 350);
-    ctx.lineWidth = 5;
+    ctx.moveTo(65, 140);
+    ctx.lineTo(65, 260);
+    ctx.lineWidth = 4;
     ctx.strokeStyle = "grey";
     ctx.stroke();
     ctx.closePath();
-    ctx.arc(85, 350, 45, 0, 2 * Math.PI);
+    ctx.arc(65, 290, 30, 0, 2 * Math.PI);
     ctx.closePath();
     ctx.clip();
 
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(1,0,0,1,0,15);
     ctx.translate(centerX, centerY);
     ctx.rotate(angle);
     ctx.translate(-centerX, -centerY);	
@@ -162,23 +307,22 @@ function drawPoi(ctx, angle) {
     angle += 0.0075;
     if (angle > Math.PI * 2) {
         angle = 0;
-        // counter = 0;
     }
     // Request next animation frame
     requestAnimationFrame(() => drawPoi(ctx, angle));
 }
 
-function drawStaff(ctx, angle) {
+function drawStaffBall(ctx, angle) {
     const img = document.getElementById("img");
     ctx.save();
     ctx.beginPath();
-    ctx.arc(75, 70, 25, 0, 2 * Math.PI);
-    ctx.fillRect(70, 95, 10, 200);
-    ctx.arc(75, 320, 25, 0, 2 * Math.PI);
+    ctx.arc(80, 70, 25, 0, 2 * Math.PI);
+    ctx.rect(75, 95, 10, 200);
+    ctx.arc(80, 320, 25, 0, 2 * Math.PI);
     ctx.closePath();
     ctx.clip();
 
-    ctx.setTransform(1,0,0,1,0,0);
+    ctx.setTransform(3,0,0,3,0,-700);
     ctx.translate(centerX, centerY);
     ctx.rotate(angle);
     ctx.translate(-centerX, -centerY);	
@@ -191,105 +335,151 @@ function drawStaff(ctx, angle) {
     angle += 0.0075;
     if (angle > Math.PI * 2) {
         angle = 0;
-        // counter = 0;
     }
     // Request next animation frame
-    requestAnimationFrame(() => drawStaff(ctx, angle));
+    requestAnimationFrame(() => drawStaffBall(ctx, angle));
 }
 
-// Start animation
-drawClub(ctxMov, angleMov, "moving");
-drawClub(ctxStill, angleStill, "still");
-drawBall(ctxBall, angleStill);
-drawRing(ctxRing, angleStill);
-drawPoi(ctxPoi, angleStill);
-drawStaff(ctxStaff, angleStill);
+function drawStaffCylinder(ctx, angle) {
+    const img = document.getElementById("img");
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(62, 45, 25, 50);
+    ctx.rect(70, 95, 10, 200);
+    ctx.rect(62, 290, 25, 50);
+    ctx.closePath();
+    ctx.clip();
 
-function numberTen(mode) {
-    if (mode[4] != "_") {
-        modeName.innerHTML += mode[4];
-        return 6;
+    ctx.setTransform(3,0,0,3,0,-700);
+    ctx.translate(centerX, centerY);
+    ctx.rotate(angle);
+    ctx.translate(-centerX, -centerY);	
+
+    if (img.complete) {
+        ctx.drawImage(img, -230, 120);
     }
-    return 5
+    ctx.restore();
+    // Increase angle for next frame
+    angle += 0.0075;
+    if (angle > Math.PI * 2) {
+        angle = 0;
+    }
+    // Request next animation frame
+    requestAnimationFrame(() => drawStaffCylinder(ctx, angle));
+}
+
+
+function changeStaff(current, shape) {
+    if (shape === "ball") {
+        hidding(currentMov, svgMovStaffBall, true);
+        hidding(current, stillStaffBallSvg);
+    } else {
+        hidding(currentMov, svgMovStaffCylinder, true);
+        hidding(current, stillStaffCylinderSvg);
+    }
 }
 
 clickedButton.addEventListener('click', function () {
 	const mode = document.getElementById("options").value;
     const prop = document.getElementById("prop-options").value;
+    const staffOption2 = document.getElementById("staff-option").value;
     let i = 5;
-    if (mode[1] == 1 && mode[2] != 3) {
-        modeName.innerHTML = `Page 1 - #${mode[3]}`;
-        i = numberTen(mode);
-    } else if (mode[1] == 2) {
-        modeName.innerHTML = `Page 2 - #${mode[3]}`;
-        i = numberTen(mode);
-    } else if (mode[1] == 3) {
-        modeName.innerHTML = `Page 3 - #${mode[3]}`;
-        i = numberTen(mode);
-    } else if (mode[1] == 1 && mode[2] == 3) {
+    if(mode === "none"){
+        if (prop === "club") {
+            svgStill.style.display = "block";
+            svgMov.style.display = "block";
+        } else if (prop === "poi") {
+            svgMov.style.display = "none";
+            stillPoiSvg.style.display = "block";
+            svgMovPoi.style.display = "block";
+        } else if (prop === "staff" && staffOption2 === "ball") {
+            svgMov.style.display = "none";
+            stillStaffBallSvg.style.display = "block";
+            svgMovStaffBall.style.display = "block";
+        } else if (prop === "staff" && staffOption2 === "cylinder") {
+            svgMov.style.display = "none";
+            stillStaffCylinderSvg.style.display = "block";
+            svgMovStaffCylinder.style.display = "block";
+        }
 
-        modeName.innerHTML = `Page 13 - #${mode[4]}`;
-        if (mode[5] != "_") {
-            i = 6;
-            modeName.innerHTML += mode[5];
-            i = 7;
-        }
-    }
-    modeName.innerHTML += ` - ${mode[i].toUpperCase()}`;
-    i++;
-    while (i < mode.length) {
-        if (mode[i] == "_") {
-            modeName.innerHTML += ` ${mode[i+1].toUpperCase()}`;
-            i++;
-        // } else if (mode[i] == "-") {
-        //     modeName.innerHTML += "/";
-        } else {
-            modeName.innerHTML += mode[i]; 
-        }
-        i++;
+        canvasStill.style.display = "none";
+        canvasMov.style.display = "none";
+        canvasPoi.style.display = "none";
+        canvasPoiMov.style.display = "none";
+        canvasStaffBall.style.display = "none";
+        canvasStaffBallMov.style.display = "none";
+        canvasStaffCylinder.style.display = "none";
+        canvasStaffCylinderMov.style.display = "none";
+        return;
     }
 	img.src=`img/${mode}.png`;
-    // angle = 0;
 
     if (prop === "club") {
         hidding(svgStill, canvasStill);
+        hidding(svgMov, canvasMov, true);
         svgMov.style.display = "none";
         canvasMov.style.display = "block";
-        // window.svgStill.style.display = "none";
         canvasStill.style.display = "block";
-        canvasStaff.style.display = "none";
+        canvasStaffBall.style.display = "none";
+        canvasStaffCylinder.style.display = "none";
         canvasPoi.style.display = "none";
-        // window.modeName.style.visibility = "visible";
     } else if (prop === "ball") {
         hidding(stillBallSvg, canvasBall);
         canvasRing.style.display = "none";
-        // window.stillBallSvg.style.display = "none";
         canvasPoi.style.display = "none";
-        canvasStaff.style.display = "none";
+        canvasStaffBall.style.display = "none";
+        canvasStaffCylinder.style.display = "none";
         canvasBall.style.display = "block";
     } else if (prop === "ring") {
         hidding(stillRingSvg, canvasRing);
-        // window.stillRingSvg.style.display = "none";
         canvasBall.style.display = "none";
         canvasPoi.style.display = "none";
-        canvasStaff.style.display = "none";
+        canvasStaffBall.style.display = "none";
+        canvasStaffCylinder.style.display = "none";
         canvasRing.style.display = "block";
     } else if (prop === "poi") {
+        hidding(currentMov, canvasPoiMov, true);
         hidding(stillPoiSvg, canvasPoi);
+        svgMovPoi.style.display = "none";
         canvasRing.style.display = "none";
         canvasBall.style.display = "none";
-        canvasStaff.style.display = "none";
-        // window.stillPoiSvg.style.display = "none";
+        canvasStaffBall.style.display = "none";
+        canvasStaffCylinder.style.display = "none";
         canvasPoi.style.display = "block";
+        canvasPoiMov.style.display = "block";
     } else if (prop === "staff") {
-        hidding(stillStaffSvg, canvasStaff);
+        svgMovStaffBall.style.display = "none";
+        svgMovStaffCylinder.style.display = "none";
+        stillStaffBallSvg.style.display = "none";
+        stillStaffCylinderSvg.style.display = "none";
+        if (staffOption2 === "ball") {
+            hidding(currentMov, canvasStaffBallMov, true);
+            hidding(current, canvasStaffBall);
+            canvasStaffBall.style.display = "block";
+        } else {
+            hidding(currentMov, canvasStaffCylinderMov, true);
+            hidding(current, canvasStaffCylinder);
+            canvasStaffCylinder.style.display = "block";
+        }
         canvasRing.style.display = "none";
         canvasBall.style.display = "none";
         canvasPoi.style.display = "none";
-        // window.stillPoiSvg.style.display = "none";
-        canvasStaff.style.display = "block";
     }
 });
 
-// export { clickedButton, angleMov, angleStill }
-export { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaff }
+staffButton.addEventListener('click', function() {
+    changeStaff(current, staffOption.value);
+});
+}
+
+function initializeMain() {
+    initialize();
+    initialize2();
+    initializeProp();
+}
+
+// Automatically initialize when HTML is ready
+document.addEventListener("DOMContentLoaded", initializeMain);
+
+
+export { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffButton, staffOption, initializeMain, clickedButton, current, currentMov, hidding, svgStill, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg, movingSection, club, clubMov, handle, handleMov, slider, bodyButton, bodyButton2, handleButton, staffBottomBall, staffBottomBallMov, staffBottomCylinder, staffBottomCylinderMov, staffHandleBall, staffHandleBallMov, staffHandleCylinder, staffHandleCylinderMov, staffTopBall, staffTopBallMov, staffTopCylinder, staffTopCylinderMov }
