@@ -106,6 +106,24 @@ public class RoleViewController {
         return "2d-sim/2dsim";
     }
 
+    @GetMapping("/synchro.html")
+    public String synchro(HttpSession session) {
+        if (!roleService.isLoggedIn(session)) {
+            return "redirect:/userlogin";
+        }
+
+        return "sim/synchro";
+    }
+
+    @GetMapping("/perform.html")
+    public String perform(HttpSession session) {
+        if (!roleService.isLoggedIn(session)) {
+            return "redirect:/userlogin";
+        }
+
+        return "sim/perform";
+    }
+
     @GetMapping("/under-construction")
     public String underConstruction(HttpSession session, Model model) {
         user currentUser = (user) session.getAttribute("user");

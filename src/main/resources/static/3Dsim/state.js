@@ -81,6 +81,9 @@ function applyDesignTo3D(data) {
     setField(['knob1Color'], data.colorKnob1);
     setField(['knob2Color'], data.colorKnob2);
     setField(['staffColor'], data.colorStaff);
+    setField(['poiHeadColor'], data.poiHeadColor);
+    setField(['poiTetherColor'], data.poiTetherColor);
+    setField(['ringColor'], data.ringColor);
 
     let brightnessVal = data.brightness !== undefined ? Number(data.brightness) : 1;
     if (brightnessVal > 2) brightnessVal = brightnessVal / 100;
@@ -135,7 +138,10 @@ function restoreFromSessionStorage() {
     if (JESTER_EMBED === '1') return;
 
     const savedTempData = sessionStorage.getItem('tempSelection');
-    if (!savedTempData) return;
+    if (!savedTempData) {
+        restoreSavedOptions();
+        return;
+    }
 
     let data = null;
     try {
@@ -148,6 +154,19 @@ function restoreFromSessionStorage() {
     applyDesignTo3D(data);
     sessionStorage.removeItem('tempSelection');
     console.log('Restored temporary selection successfully in 3D:', data);
+}
+
+// Restore the full options (staff knobs, poi colors...) of the save opened from My Products
+function restoreSavedOptions() {
+    if (JESTER_EMBED) return; // the synchro stage / editor get their options by postMessage
+    const raw = document.getElementById('savedOptionsJson')?.value;
+    if (!raw) return;
+    try {
+        const options = JSON.parse(raw);
+        if (options && typeof options === 'object') applyDesignTo3D(options);
+    } catch (err) {
+        console.error('Failed to read saved optionsJson:', err);
+    }
 }
 
 // --- MOMENT <-> 3D BRIDGE ---
@@ -206,12 +225,18 @@ function restoreFromSessionStorage() {
         const colorKnob1 = document.getElementById('knob1Color')?.value || '#222222';
         const colorKnob2 = document.getElementById('knob2Color')?.value || '#222222';
         const colorStaff = document.getElementById('staffColor')?.value || bodyHex || '#cccccc';
+        const poiHeadColor = document.getElementById('poiHeadColor')?.value || '#ff5733';
+        const poiTetherColor = document.getElementById('poiTetherColor')?.value || '#cccccc';
+        const ringColor = document.getElementById('ringColor')?.value || '#ff5733';
 
         const effect = resolveEffectName();
 
         return {
             productType,
-            productColor: productType === 'ball' ? ballHex : handleHex,
+            productColor: productType === 'ball' ? ballHex
+                : productType === 'poi' ? poiHeadColor
+                    : productType === 'ring' ? ringColor
+                        : handleHex,
             handleColor: handleHex,
             bodyColor: bodyHex,
             ballColor: ballHex,
@@ -221,6 +246,9 @@ function restoreFromSessionStorage() {
             colorKnob1,
             colorKnob2,
             colorStaff,
+            poiHeadColor,
+            poiTetherColor,
+            ringColor,
             effect
         };
     }
@@ -268,12 +296,12 @@ function restoreFromSessionStorage() {
             sessionStorage.removeItem(PENDING_TARGET_KEY);
         }
 
-        return targetMeta?.returnUrl || 'synchro.html';
+        return targetMeta?.returnUrl || '/synchro';
     }
 
     if (!window.Moment3DBridge) {
         window.Moment3DBridge = {
-            openMomentIn3D(moment, target3DUrl = 'view.html', returnUrl = 'synchro.html') {
+            openMomentIn3D(moment, target3DUrl = '/customsave?UID=new', returnUrl = '/synchro') {
                 if (!moment || !moment.id) return;
                 const mergedOptions = {
                     productType: 'club',
@@ -287,6 +315,9 @@ function restoreFromSessionStorage() {
                     colorKnob1: '#222222',
                     colorKnob2: '#222222',
                     colorStaff: '#cccccc',
+                    poiHeadColor: '#ff5733',
+                    poiTetherColor: '#cccccc',
+                    ringColor: '#ff5733',
                     effect: 'none',
                     ...(moment.options && typeof moment.options === 'object' ? moment.options : {})
                 };
@@ -322,6 +353,9 @@ function restoreFromSessionStorage() {
         colorKnob1: '#222222',
         colorKnob2: '#222222',
         colorStaff: '#cccccc',
+        poiHeadColor: '#ff5733',
+        poiTetherColor: '#cccccc',
+        ringColor: '#ff5733',
         effect: 'none'
     };
 

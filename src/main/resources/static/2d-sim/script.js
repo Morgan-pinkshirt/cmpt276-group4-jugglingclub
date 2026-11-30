@@ -63,7 +63,9 @@ handleButton.addEventListener("click", function () {
 slider.addEventListener("input", function () {
     const prop = document.getElementById("prop-options").value;
     toggleColor(prop);
+
     if (prop === "club") {
+
         changeColor(club, handle);
         changeColor(clubMov, handleMov);
     } else if (prop === "staff") {
@@ -98,8 +100,11 @@ function changeColor(body, handle) {
 
 function changeColorSingle(body) {
     let colour = "hsl(" + slider.value + ", 100%, 50%)";
-    body.setAttribute("fill", colour);
+
+    if (body) body.setAttribute("fill", colour);
+
     bodyColour = slider.value;
+    hasCustomBodyColor = true;
 }
 
 function changeColorStaff(knob1, knob2, handle, option) {
@@ -114,11 +119,47 @@ function changeColorStaff(knob1, knob2, handle, option) {
         knob2.setAttribute("fill", colour);
         bodyColour2 = slider.value;
     } else {
-        handle.setAttribute("fill", colour);
+        if (handle) handle.setAttribute("fill", colour);
         handleColour = slider.value;
+        hasCustomHandleColor = true;
     }
 }
 
+const effectSelectEl =
+    document.getElementById("options") ||
+    document.getElementById("effectSelect") ||
+    document.getElementById("effect");
+
+if (effectSelectEl) {
+    effectSelectEl.addEventListener("change", function () {
+        hasCustomEffect = true;
+
+        if (this.value && this.value !== "none") {
+            isSolidColorMode = false;
+        }
+    });
+}
+
+const viewEffectBtn = document.getElementById("view-button");
+
+if (viewEffectBtn) {
+    viewEffectBtn.addEventListener("click", function () {
+        isSolidColorMode = false;
+    });
+}
+
+const resetSimBtn = document.getElementById("reset-simulator");
+
+if (resetSimBtn) {
+    resetSimBtn.addEventListener("click", function () {
+        hasCustomBodyColor = false;
+        hasCustomHandleColor = false;
+        isSolidColorMode = false;
+        hasCustomEffect = false;
+        bodyColour = 0;
+        handleColour = 0;
+    });
+}
 
 function hslToHex(h, s, l) {
     l /= 100;
@@ -166,7 +207,7 @@ function saveStateAndRedirect(event, targetUrl) {
         ? hslToHex(parseFloat(typeof handleColour !== 'undefined' ? handleColour : 0), 100, 50)
         : DEFAULT_3D_HANDLE;
 
-    const productTypeVal = document.getElementById('propTypeSelector')?.value || document.getElementById('productType')?.value || 'club';
+    const productTypeVal = document.getElementById('prop-options')?.value || 'club';
 
     const rawEffect = document.getElementById('options')?.value
         || document.getElementById('effectSelect')?.value
@@ -174,6 +215,7 @@ function saveStateAndRedirect(event, targetUrl) {
         || 'none';
     const finalEffect = (isSolidColorMode || !hasCustomEffect) ? 'none' : rawEffect;
 
+  
     const currentSelection = {
         UID: document.querySelector('input[name="UID"]')?.value || 'new',
         projectname: document.getElementById('projectname')?.value || document.getElementById('projectName')?.value || 'My Project',
@@ -207,10 +249,9 @@ document.addEventListener("DOMContentLoaded", function () {
         const projInput = document.getElementById('projectname') || document.getElementById('projectName');
         if (projInput && data.projectname) projInput.value = data.projectname;
 
-        const productTypeEl = document.getElementById('propTypeSelector') || document.getElementById('productType');
+        const productTypeEl = document.getElementById('prop-options');
         if (productTypeEl && data.productType) {
             productTypeEl.value = data.productType;
-            productTypeEl.dispatchEvent(new Event('change'));
         }
 
         const effectEl = document.getElementById('options') || document.getElementById('effectSelect') || document.getElementById('effect');
@@ -246,10 +287,21 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         sessionStorage.removeItem('tempSelection');
-        console.log("Restored temporary selection successfully in 2D:", data);
-        clickedButton.click();
-    }
+        requestAnimationFrame(() => {
+        const propButton = document.getElementById('prop-button');
+        const effectButton = document.getElementById('view-button');
 
+        if (propButton) {
+            propButton.click();
+        }
+
+        if (data.effect && data.effect !== 'none' && effectButton) {
+            effectButton.click();
+        }
+
+        console.log("Restored temporary selection successfully in 2D:", data);
+    });
+    }
 });
 
 // if (typeof bodyButton !== 'undefined' && bodyButton) {

@@ -13,12 +13,14 @@
     <!-- Color & Brightness/Saturation Panel -->
     <div class="left-panels">
         <div class="ui-panel">
-            <h3>Color & Adjustments</h3>
+            <h3>Tools & Customs</h3>
             <label for="productType">Type of product:</label>
             <select id="productType" onchange="updateProduct()">
                 <option value="ball" th:selected="${'ball' == currentSave.productType}">Ball</option>
                 <option value="staff" th:selected="${'staff' == currentSave.productType}">Staff</option>
                 <option value="club" th:selected="${'club' == currentSave.productType}">Club</option>
+                <option value="poi" th:selected="${'poi' == currentSave.productType}">Poi</option>
+                <option value="ring" th:selected="${'ring' == currentSave.productType}">Ring</option>
             </select>
 
             <!-- Club options -->
@@ -37,6 +39,24 @@
                 <label for="ballColor">Ball Color:</label>
                 <input type="color" id="ballColor" th:value="${currentSave.productColor}" value="#ffffff"
                     oninput="updateBallColor()">
+            </div>
+
+            <!-- Ring options -->
+            <div id="ringColorOptions" class="hidden">
+                <label for="ringColor">Ring Color:</label>
+                <input type="color" id="ringColor" th:value="${currentSave.productColor}" value="#ff5733"
+                    oninput="updateRingColor()">
+            </div>
+
+            <!-- Poi options -->
+            <div id="poiColorOptions" class="hidden">
+                <label for="poiHeadColor">Head Color:</label>
+                <input type="color" id="poiHeadColor" th:value="${currentSave.productColor}" value="#ff5733"
+                    oninput="updatePoiColor()">
+
+                <label for="poiTetherColor">Tether Color:</label>
+                <input type="color" id="poiTetherColor" th:value="${currentSave.bodyColor}" value="#cccccc"
+                    oninput="updatePoiColor()">
             </div>
 
             <!-- Staff options -->
@@ -296,6 +316,8 @@
                 box-shadow: 0 4px 12px rgba(0,0,0,0.6);">
                 </div>
             </div>
+            <a id="btnOpenSynchro" href="/synchro" class="home-btn nav-btn primary"
+                style="display: block; width: 100%; margin-top: 10px;">Synchro Editor</a>
         </div>
     </div>
 
@@ -340,6 +362,10 @@
             <input type="hidden" name="brightness" id="hbright" th:value="${currentSave.brightness}">
             <input type="hidden" name="saturation" id="hsat" th:value="${currentSave.saturation}">
             <input type="hidden" name="effect" id="heffect" th:value="${currentSave.effect}">
+            <!-- All design options (staff knobs, poi colors, ball color...) as JSON, filled by savingsim.js -->
+            <input type="hidden" name="optionsJson" id="hoptionsJson">
+            <!-- Options of the opened save, read by state.js to restore staff / poi settings -->
+            <input type="hidden" id="savedOptionsJson" th:value="${currentSave.optionsJson}">
         </form>
 
         <!-- Animation Speed -->
@@ -356,8 +382,48 @@
                 <button type="button" onclick="adjustSpeed(1)" class="control-btn"
                     style="flex: 1; font-weight: bold; font-size: 1rem;">+</button>
             </div>
+
+            <button type="button" id="btnSaveMomentDesign" class="save-btn"
+                style="display: none; margin-top: 8px; width: 100%; background-color: #2e7d32;"
+                onclick="window.JesterStateBridge.saveMomentAndReturn(event)">
+                Save to Moment
+            </button>
         </div>
     </div>
+
+    <script>
+        (function () {
+            const btn = document.getElementById('btnSaveMomentDesign');
+            if (!btn) return;
+
+            const embedMode = new URLSearchParams(window.location.search).get('embed');
+            const synchroLink = document.getElementById('btnOpenSynchro');
+            if (synchroLink && (embedMode !== null || window.self !== window.top)) {
+                synchroLink.style.display = 'none';
+            }
+
+            function syncMomentSaveButton() {
+                if (embedMode) {
+                    btn.style.display = embedMode === 'edit' ? 'block' : 'none';
+                    return;
+                }
+                const rawPending = sessionStorage.getItem('synchroPendingMomentTarget');
+                let isMomentFlow = false;
+                if (rawPending) {
+                    try {
+                        const parsed = JSON.parse(rawPending);
+                        isMomentFlow = Boolean(parsed && parsed.momentId);
+                    } catch (_) {
+                        isMomentFlow = false;
+                    }
+                }
+                btn.style.display = isMomentFlow ? 'block' : 'none';
+            }
+
+            syncMomentSaveButton();
+            window.addEventListener('pageshow', syncMomentSaveButton);
+        })();
+    </script>
 
     <!-- Three.js 3D Render Canvas Container -->
     <div id="canvas-container"></div>
@@ -370,6 +436,7 @@
     <script src="/3Dsim/dropDown.js" defer></script>
     <script src="/3Dsim/state.js" defer></script>
     <script src="/3Dsim/viewMyProduct.js" defer></script>
+    <script type="module" src="/js/guide-pet/guide-pet-loader.js"></script>
 </body>
 
 </html>

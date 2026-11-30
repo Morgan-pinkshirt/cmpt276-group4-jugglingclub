@@ -1,4 +1,4 @@
-// Create or update the 3D product (Ball or Club)
+// Create or update the 3D product (Ball, Club, Staff, Poi or Ring)
 function createProduct(type, hexColor, hexBodyColor, hexBallColor, staffOptions = {}) {
     if (currentMesh) {
         scene.remove(currentMesh);
@@ -24,6 +24,10 @@ function createProduct(type, hexColor, hexBodyColor, hexBallColor, staffOptions 
         });
         currentMesh = new THREE.Mesh(geometry, material);
         currentMesh.name = 'ballPart';
+    } else if (type === 'poi') {
+        currentMesh = createPoiGroup();
+    } else if (type === 'ring') {
+        currentMesh = createRingGroup();
     } else if (type === 'staff') {
         // Create Staff Group with 2 knobs (knob1 at bottom, knob2 at top)
         currentMesh = new THREE.Group();
@@ -34,9 +38,9 @@ function createProduct(type, hexColor, hexBodyColor, hexBallColor, staffOptions 
         const colorStaff = staffOptions.colorStaff || document.getElementById('staffColor')?.value || hexBodyColor || hexColor || '#cccccc';
         const knobType = staffOptions.knobType || document.getElementById('knobType')?.value || 'ball';
 
-        const staffLength = 3.6;
+        const staffLength = 2.8;
         const staffRadius = 0.08;
-        const halfLen = staffLength / 2; // 1.8
+        const halfLen = staffLength / 2; // 1.4
 
         const knob1Material = new THREE.MeshStandardMaterial({
             color: colorKnob1,
@@ -75,7 +79,7 @@ function createProduct(type, hexColor, hexBodyColor, hexBallColor, staffOptions 
             startY = knob1Y - knobHeight / 2;
             endY = knob2Y + knobHeight / 2;
         } else {
-            const knobRadius = 0.32;
+            const knobRadius = 0.28;
             knob1Geo = new THREE.SphereGeometry(knobRadius, 32, 32);
             knob2Geo = new THREE.SphereGeometry(knobRadius, 32, 32);
             knob1Y = -halfLen - knobRadius * 0.65;
@@ -218,7 +222,11 @@ function toggleProductUI(type) {
     const clubOptions = document.getElementById('clubColorOptions');
     const ballOptions = document.getElementById('ballColorOptions');
     const staffOptions = document.getElementById('staffColorOptions');
+    const poiOptions = document.getElementById('poiColorOptions');
+    const ringOptions = document.getElementById('ringColorOptions');
 
+    if (ringOptions) ringOptions.classList.toggle('hidden', type !== 'ring');
+    if (poiOptions) poiOptions.classList.toggle('hidden', type !== 'poi');
     if (ballOptions) ballOptions.classList.toggle('hidden', type !== 'ball');
     if (clubOptions) clubOptions.classList.toggle('hidden', type !== 'club');
     if (staffOptions) staffOptions.classList.toggle('hidden', type !== 'staff');
@@ -371,7 +379,20 @@ function applyColorAndLighting() {
                 if (child.material && child.material.color) {
                     let baseHex = null;
 
-                    if (type === 'staff') {
+                    if (type === 'ring') {
+                        if (child.name !== 'jugRingPart') return;
+                        baseHex = currentMesh.userData?.ringColor || getRingColor();
+                    } else if (type === 'poi') {
+                        // Poi: head and tether follow their colors, the handle stays dark
+                        const poiColors = currentMesh.userData?.poiColors || getPoiColors();
+                        if (child.name === 'poiHeadPart') {
+                            baseHex = poiColors.poiHeadColor;
+                        } else if (child.name === 'poiTetherPart') {
+                            baseHex = poiColors.poiTetherColor;
+                        } else {
+                            return;
+                        }
+                    } else if (type === 'staff') {
                         // Resolve the base color for each part of the staff
                         if (child.name === 'knob1Part') {
                             baseHex = staffColors.colorKnob1 ?? document.getElementById('knob1Color')?.value ?? '#222222';
@@ -412,4 +433,144 @@ function applyColorAndLighting() {
             });
         }
     }
+}
+// ---------- Poi ----------
+// Built hanging down: finger loop at the top, tether, glowing head at the bottom.
+// userData.performAnchorY = the head's height, so Perform puts the HEAD on the path;
+// userData.performPointsToHand = the tether points back toward the hand.
+const POI_HEAD_Y = -1.3;
+
+function getPoiColors() {
+    return {
+        poiHeadColor: document.getElementById('poiHeadColor')?.value || '#ff5733',
+        poiTetherColor: document.getElementById('poiTetherColor')?.value || '#cccccc'
+    };
+}
+
+function createPoiGroup() {
+    const group = new THREE.Group();
+    group.name = 'poiGroup';
+    const colors = getPoiColors();
+
+    const headRadius = 0.45;
+    const handleY = 1.55;
+
+    // 1. Head (gets the effect)
+    const head = new THREE.Mesh(
+        new THREE.SphereGeometry(headRadius, 32, 32),
+        new THREE.MeshStandardMaterial({ color: colors.poiHeadColor, roughness: 0.3, metalness: 0.2 })
+    );
+    head.position.y = POI_HEAD_Y;
+    head.name = 'poiHeadPart';
+    group.add(head);
+
+    // 2. Tether, from the top of the head to the bottom of the grip
+    const tetherBottom = POI_HEAD_Y + headRadius;
+    const tetherTop = handleY - 0.25;
+    const tether = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02, 0.02, tetherTop - tetherBottom, 8),
+        new THREE.MeshStandardMaterial({ color: colors.poiTetherColor, roughness: 0.6, metalness: 0.1 })
+    );
+    tether.position.y = (tetherTop + tetherBottom) / 2;
+    tether.name = 'poiTetherPart';
+    group.add(tether);
+
+    // 3. Handle: a small grip and a finger loop
+    const handleMaterial = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.5, metalness: 0.2 });
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.22, 16), handleMaterial);
+    grip.position.y = handleY - 0.14;
+    grip.name = 'poiHandlePart';
+    group.add(grip);
+
+    const loop = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.035, 12, 32), handleMaterial);
+    loop.position.y = handleY + 0.12;
+    loop.name = 'poiHandlePart';
+    group.add(loop);
+
+    group.userData.poiColors = colors;
+    group.userData.performAnchorY = POI_HEAD_Y;
+    group.userData.performPointsToHand = true;
+    group.userData.restRotZ = 0; // hangs straight (clubs and staffs are tilted by π/6)
+    return group;
+}
+
+// oninput of the poi color pickers
+function updatePoiColor() {
+    if (!currentMesh || currentMesh.name !== 'poiGroup') return;
+    const colors = getPoiColors();
+    currentMesh.userData.poiColors = colors;
+
+    // The tether never gets the effect, so its color can always be set directly
+    const tether = currentMesh.getObjectByName('poiTetherPart');
+    if (tether?.material?.color) tether.material.color.set(colors.poiTetherColor);
+
+    if (selectedEffectName === 'none') {
+        applyColorAndLighting();
+    }
+}
+
+// ---------- Juggling ring ----------
+// A flat ring facing the camera (in the XY plane), like a real juggling ring.
+// Its UVs are rebuilt so shader effects map cleanly: u = angle around the ring,
+// v = 0 at the inner edge -> 1 at the outer edge (shader.js reads vUv.y for rings).
+// Part name is "jugRingPart" so it is not mixed up with the club's "ringPart".
+const RING_OUTER = 1.3;
+const RING_INNER = 1.04;
+const RING_DEPTH = 0.08;
+
+function getRingColor() {
+    return document.getElementById('ringColor')?.value || '#ff5733';
+}
+
+function createRingGroup() {
+    const group = new THREE.Group();
+    group.name = 'ringGroup';
+    const color = getRingColor();
+
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, RING_OUTER, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, RING_INNER, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth: RING_DEPTH,
+        bevelEnabled: true,
+        bevelThickness: 0.015,
+        bevelSize: 0.015,
+        bevelSegments: 2,
+        curveSegments: 96
+    });
+    geometry.translate(0, 0, -RING_DEPTH / 2); // center the thickness on z = 0
+
+    // UVs: u = angle, v = position across the ring width
+    const pos = geometry.attributes.position;
+    const uv = geometry.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const angle = Math.atan2(y, x);
+        const radius = Math.hypot(x, y);
+        const v = Math.min(1, Math.max(0, (radius - RING_INNER) / (RING_OUTER - RING_INNER)));
+        uv.setXY(i, (angle + Math.PI) / (Math.PI * 2), v);
+    }
+    uv.needsUpdate = true;
+
+    const ring = new THREE.Mesh(
+        geometry,
+        new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.15 })
+    );
+    ring.name = 'jugRingPart';
+    group.add(ring);
+
+    group.userData.ringColor = color;
+    group.userData.restRotZ = 0;
+    return group;
+}
+
+// oninput of the ring color picker
+function updateRingColor() {
+    if (!currentMesh || currentMesh.name !== 'ringGroup') return;
+    currentMesh.userData.ringColor = getRingColor();
+    if (selectedEffectName === 'none') applyColorAndLighting();
 }

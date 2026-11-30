@@ -50,7 +50,7 @@ public class savecontrollerTest {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("user", u1);
 
-        save s1 = new save("name", "projectname", "ball", "#9f1ad3", "#ffffff",
+        save s1 = new save("billy", "projectname", "ball", "#9f1ad3", "#ffffff",
                 "1", "1", "none");
 
         u1.setUid(1);
@@ -79,7 +79,7 @@ public class savecontrollerTest {
         session.setAttribute("user", u1);
         MockHttpSession resultsession;
 
-        save s1 = new save("name", "projectname", "ball", "#9f1ad3", "#ffffff",
+        save s1 = new save("billy", "projectname", "ball", "#9f1ad3", "#ffffff",
                 "1", "1", "none");
 
         u1.setUid(1);
@@ -202,7 +202,7 @@ public class savecontrollerTest {
 
         session.setAttribute("user", u1);
 
-        save s1 = new save("name", "projectname", "ball", "#9f1ad3", "#ffffff",
+        save s1 = new save("billy", "projectname", "ball", "#9f1ad3", "#ffffff",
                 "1", "1", "none");
 
         u1.setUid(1);
@@ -324,4 +324,3 @@ public class savecontrollerTest {
                 .andExpect(MockMvcResultMatchers.model().attribute("currentSave", s1));
     }
 }
-

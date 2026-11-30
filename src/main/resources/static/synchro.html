@@ -21,7 +21,16 @@
         </div>
 
         <div class="topbar-right">
-            <button id="btnExportMoments" class="t-btn" type="button">Export JSON</button>
+            <!-- Edit = this page, Demo = perform.html (plays music + moments with the Perform path) -->
+            <div class="mode-switch">
+                <span class="mode-btn is-active">Edit</span>
+                <button id="btnModeDemo" class="mode-btn" type="button" disabled
+                    title="Add music first">Demo</button>
+            </div>
+            <button id="btnExportSynchroZip" class="t-btn" type="button">Export ZIP</button>
+            <a href="/simulator" class="t-btn" style="text-decoration: none;">3D Editor</a>
+            <a href="/viewsavedprojects" class="t-btn" style="text-decoration: none;">Saved Projects</a>
+            <a href="/home" class="t-btn" style="text-decoration: none;">Home</a>
         </div>
     </header>
 
@@ -44,12 +53,13 @@
 
                 <div class="panel-field">
                     <label class="panel-label" for="momentEditTitleInput">Moment Title</label>
+                    <!-- The new title is applied on Enter or when leaving the field -->
                     <input id="momentEditTitleInput" type="text" class="panel-input" placeholder="Select a moment..."
                         disabled />
                 </div>
 
                 <div class="panel-field">
-                    <label class="panel-label">Saving Product</label>
+                    <label class="panel-label">Saved Product</label>
                     <button id="btnChooseSavedProduct" class="t-btn full-w" type="button" disabled>
                         Choose Saved Product
                     </button>
@@ -58,10 +68,6 @@
 
                 <button id="btnEditMomentIn3D" class="t-btn full-w" type="button" disabled>
                     Edit Design in 3D
-                </button>
-
-                <button id="btnApplyMomentBinding" class="t-btn t-btn-accent full-w" type="button" disabled>
-                    Save Moment Changes
                 </button>
 
                 <div class="panel-divider"></div>
@@ -73,6 +79,25 @@
                 <div id="momentListContainer" class="moment-list">
                     <div class="moment-list-empty">No moments created yet.</div>
                 </div>
+
+                <div class="panel-divider"></div>
+
+                <!-- Synchro project (music + all moments) saved on the server -->
+                <div class="panel-field">
+                    <label class="panel-label" for="synchroProjectName">Project Name</label>
+                    <input id="synchroProjectName" type="text" class="panel-input" maxlength="150"
+                        placeholder="Name your show..." />
+                </div>
+
+                <button id="btnSaveSynchro" class="t-btn t-btn-accent full-w" type="button">
+                    Save Moments
+                </button>
+
+                <button id="btnSaveAsNewSynchro" class="t-btn full-w" type="button">
+                    Save as New Moments
+                </button>
+
+                <div id="synchroSaveStatus" class="panel-label" role="status" aria-live="polite"></div>
             </div>
         </aside>
 
@@ -84,7 +109,6 @@
         <!-- Center 3D Stage -->
         <div id="synchro-viewport" class="stage-canvas-wrap">
             <iframe id="stageFrame" class="stage-frame" title="3D Stage" scrolling="no"></iframe>
-            <div class="grid-overlay"></div>
         </div>
     </section>
 
@@ -165,11 +189,30 @@
         </div>
     </section>
 
+    <dialog id="audioErrorDialog" class="audio-error-dialog" aria-labelledby="audioErrorTitle"
+        aria-describedby="audioErrorMessage">
+        <div class="audio-error-content">
+            <div class="audio-error-header">
+                <span class="audio-error-icon" aria-hidden="true">!</span>
+                <h2 id="audioErrorTitle" class="audio-error-title">Audio Loading Failed</h2>
+            </div>
+            <p id="audioErrorMessage" class="audio-error-message">Unable to load the audio file.</p>
+            <form method="dialog" class="audio-error-actions">
+                <button type="submit" class="t-btn t-btn-accent" autofocus>OK</button>
+            </form>
+        </div>
+    </dialog>
+
     <script src="./proDemo/musicStore.js"></script>
     <script src="./proDemo/musicEditor.js"></script>
     <script src="./proDemo/musicPlayer.js"></script>
     <script src="./proDemo/momentEdit.js"></script>
     <script src="./proDemo/synchro.js"></script>
+    <script src="./proDemo/synchroProject.js">
+    </script>
+    <script type="module"
+        src="/js/guide-pet/guide-pet-loader.js">
+    </script>
 </body>
 
 </html>
