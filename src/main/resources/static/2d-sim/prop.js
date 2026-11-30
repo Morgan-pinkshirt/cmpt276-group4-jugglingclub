@@ -34,8 +34,6 @@ function hideStaff() {
 }
 
 function initializeProp() {
-
-
     propBtn = document.getElementById("prop-button");
     staffEndColor = document.getElementById("dependently");
     changeColor = document.getElementById("change-color");

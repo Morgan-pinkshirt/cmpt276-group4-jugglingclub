@@ -58,6 +58,28 @@ let stillStaffBallSvg;
 let stillStaffCylinderSvg;
 
 let movingSection;
+let club;
+let handle;
+let clubMov;
+let handleMov;
+let slider;
+let bodyButton;
+let bodyButton2;
+let handleButton;
+
+let staffTopBall;
+let staffTopBallMov;
+let staffHandleBall;
+let staffHandleBallMov;
+let staffBottomBall;
+let staffBottomBallMov;
+let staffTopCylinder;
+let staffTopCylinderMov;
+let staffHandleCylinder;
+let staffHandleCylinderMov;
+let staffBottomCylinder;
+let staffBottomCylinderMov;
+
 
 // let img;
 
@@ -129,6 +151,31 @@ function initialize() {
     stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
 
     movingSection = document.getElementById("moving");
+    club = document.getElementById("clubBody");
+    handle = document.getElementById("clubHandle");
+    clubMov = document.getElementById("BodyMov");
+    handleMov = document.getElementById("HandleMov");
+    slider = document.getElementById("colourSlider");
+    bodyButton = document.getElementById("bodyButton");
+    bodyButton2 = document.getElementById("bodyButton2");
+    handleButton = document.getElementById("handleButton");
+
+    
+    staffTopBall = document.getElementById("staff-top_b");
+    staffHandleBall = document.getElementById("staff-handle_b");
+    staffBottomBall = document.getElementById("staff-bottom_b");
+
+    staffTopBallMov = document.getElementById("staff-top-moving_b");
+    staffHandleBallMov = document.getElementById("staff-handle-moving_b");
+    staffBottomBallMov = document.getElementById("staff-bottom-moving_b");
+
+    staffTopCylinder = document.getElementById("staff-top_c");
+    staffHandleCylinder = document.getElementById("staff-handle_c");
+    staffBottomCylinder = document.getElementById("staff-bottom_c");
+
+    staffTopCylinderMov = document.getElementById("staff-top-moving_c");
+    staffHandleCylinderMov = document.getElementById("staff-handle-moving_c");
+    staffBottomCylinderMov = document.getElementById("staff-bottom-moving_c");
 
     current = svgStill;
     currentMov = svgMov;
@@ -448,4 +495,4 @@ function initializeMain() {
 document.addEventListener("DOMContentLoaded", initializeMain);
 
 
-export { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffButton, staffOption, initializeMain, clickedButton, current, currentMov, hidding, svgStill, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg, movingSection }
+export { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffButton, staffOption, initializeMain, clickedButton, current, currentMov, hidding, svgStill, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, stillStaffBallSvg, stillStaffCylinderSvg, movingSection, club, clubMov, handle, handleMov, slider, bodyButton, bodyButton2, handleButton, staffBottomBall, staffBottomBallMov, staffBottomCylinder, staffBottomCylinderMov, staffHandleBall, staffHandleBallMov, staffHandleCylinder, staffHandleCylinderMov, staffTopBall, staffTopBallMov, staffTopCylinder, staffTopCylinderMov }

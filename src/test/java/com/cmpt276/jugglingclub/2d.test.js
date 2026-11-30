@@ -93,7 +93,7 @@ test('changeStaff function', () => {
     const stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
     const svgMovStaffBall = document.getElementById("staff_moving_ball");
     const svgMovStaffCylinder = document.getElementById("staff_moving_cylinder");
-    
+
     expect(staffButton).not.toBeNull();
     expect(stillStaffBallSvg).not.toBeNull();
     expect(stillStaffCylinderSvg).not.toBeNull();
@@ -226,10 +226,11 @@ test('Change between all the props for the plain color',() => {
     expect(stillPoiSvg.style.display).toBe('none');
 })
 
-test('Display mode after user selection', () => {
+test('Display mode for the club after user selection', () => {
     const propButton = document.getElementById("prop-button");
     const prop = document.getElementById("prop-options");
     const button = document.getElementById("view-button");
+    const movingSection = document.getElementById("moving");
     const svgStill = document.getElementById("svg_still");
     const svgMov = document.getElementById("svg_moving");
     const canvasStill = document.getElementById("canvas_still");
@@ -238,6 +239,7 @@ test('Display mode after user selection', () => {
     const img = document.getElementById("img");
 
     expect(button).not.toBeNull();
+    expect(movingSection).not.toBeNull();
     expect(svgMov).not.toBeNull();
     expect(canvasMov).not.toBeNull();
     expect(svgStill).not.toBeNull();
@@ -247,13 +249,14 @@ test('Display mode after user selection', () => {
     prop.value = "club";
     propButton.click();
 
-    // Test function draw() from the clickedButton, 3 tests
+    // Test function draw() from the clickedButton, 2 tests
     // Select 1 mode
     option.value = 'p1_8_air';
     button.click();
 
     expect(img.src).toContain('img/p1_8_air.png');
     // Ensure the Canvas club is displayed and the SVG club is hidden
+    expect(movingSection.style.display).toBe('block');
     expect(canvasStill.style.display).toBe('block');
     expect(canvasMov.style.display).toBe('block');
     expect(svgStill.style.display).toBe('none');
@@ -264,6 +267,7 @@ test('Display mode after user selection', () => {
     button.click();    
 
     expect(img.src).toContain(`p13_23_marvin's_mode`);
+    expect(movingSection.style.display).toBe('block');
     // Ensure the Canvas club is displayed and the SVG club is hidden
     // Test function hidding()
     expect(canvasStill.style.display).toBe('block');
@@ -272,8 +276,219 @@ test('Display mode after user selection', () => {
     expect(svgMov.style.display).toBe('none');
 })
 
+test('Display mode for the ball after user selection', () => {
+    const propButton = document.getElementById("prop-button");
+    const prop = document.getElementById("prop-options"); 
+    const movingSection = document.getElementById("moving");
+    const button = document.getElementById("view-button");
+    const stillBallSvg = document.getElementById("ball_still");
+    const canvasBall = document.getElementById('canvas_ball');
+    const option = document.getElementById("options");
+    const img = document.getElementById("img");
+
+    expect(button).not.toBeNull();
+    expect(movingSection).not.toBeNull();
+    expect(stillBallSvg).not.toBeNull();
+    expect(canvasBall).not.toBeNull();
+    expect(propButton).not.toBeNull();
+
+    prop.value = "ball";
+    propButton.click();
+
+    // Select 1 mode
+    option.value = 'p1_8_air';
+    button.click();
+
+    expect(img.src).toContain('img/p1_8_air.png');
+    expect(movingSection.style.display).toBe('none');
+    expect(canvasBall.style.display).toBe('block');
+    expect(stillBallSvg.style.display).toBe('none');
+
+    // Select a 2nd mode from a different page
+    option.value = `p13_23_marvin's_mode`;
+    button.click();    
+
+    expect(img.src).toContain(`p13_23_marvin's_mode`);
+    expect(movingSection.style.display).toBe('none');
+    expect(canvasBall.style.display).toBe('block');
+    expect(stillBallSvg.style.display).toBe('none');
+})
+
+test('Display mode for the ring after user selection', () => {
+    const propButton = document.getElementById("prop-button");
+    const prop = document.getElementById("prop-options");
+    const movingSection = document.getElementById("moving");
+    const button = document.getElementById("view-button");
+    const stillRingSvg = document.getElementById("ring_still");
+    const canvasRing = document.getElementById('canvas_ring');
+    const option = document.getElementById("options");
+    const img = document.getElementById("img");
+
+    expect(button).not.toBeNull();
+    expect(movingSection).not.toBeNull();
+    expect(stillRingSvg).not.toBeNull();
+    expect(canvasRing).not.toBeNull();
+    expect(propButton).not.toBeNull();
+
+    prop.value = "ring";
+    propButton.click();
+
+    // Select 1 mode
+    option.value = 'p1_8_air';
+    button.click();
+
+    expect(img.src).toContain('img/p1_8_air.png');
+    expect(canvasRing.style.display).toBe('block');
+    expect(stillRingSvg.style.display).toBe('none');
+
+    // Select a 2nd mode from a different page
+    option.value = `p13_23_marvin's_mode`;
+    button.click();    
+
+    expect(img.src).toContain(`p13_23_marvin's_mode`);
+    expect(canvasRing.style.display).toBe('block');
+    expect(stillRingSvg.style.display).toBe('none');
+})
+
+
+test('Display mode for the poi after user selection', () => {
+    const propButton = document.getElementById("prop-button");
+    const prop = document.getElementById("prop-options");
+    const button = document.getElementById("view-button");
+    const movingSection = document.getElementById("moving");
+    const stillPoiSvg = document.getElementById("poi_still");
+    const svgMovPoi = document.getElementById("poi_moving");
+    const canvasPoi = document.getElementById("canvas_poi");
+    const canvasPoiMov = document.getElementById('canvas_poi_moving');
+    const option = document.getElementById("options");
+    const img = document.getElementById("img");
+
+    expect(button).not.toBeNull();
+    expect(movingSection).not.toBeNull();
+    expect(stillPoiSvg).not.toBeNull();
+    expect(svgMovPoi).not.toBeNull();
+    expect(canvasPoi).not.toBeNull();
+    expect(canvasPoiMov).not.toBeNull();
+    expect(propButton).not.toBeNull();
+
+    prop.value = "poi";
+    propButton.click();
+
+    // Select 1 mode
+    option.value = 'p1_8_air';
+    button.click();
+
+    expect(img.src).toContain('img/p1_8_air.png');
+    expect(movingSection.style.display).toBe('block');
+    expect(canvasPoi.style.display).toBe('block');
+    expect(canvasPoiMov.style.display).toBe('block');
+    expect(stillPoiSvg.style.display).toBe('none');
+    expect(svgMovPoi.style.display).toBe('none');
+
+    // Select a 2nd mode from a different page
+    option.value = `p13_23_marvin's_mode`;
+    button.click();    
+
+    expect(img.src).toContain(`p13_23_marvin's_mode`);
+    expect(movingSection.style.display).toBe('block');
+    expect(canvasPoi.style.display).toBe('block');
+    expect(canvasPoiMov.style.display).toBe('block');
+    expect(stillPoiSvg.style.display).toBe('none');
+    expect(svgMovPoi.style.display).toBe('none');
+})
+
+
+test('Display mode for the staff (ball and cylinder) after user selection', () => {
+    const propButton = document.getElementById("prop-button");
+    const prop = document.getElementById("prop-options");
+    const button = document.getElementById("view-button");
+    const movingSection = document.getElementById("moving");
+    const stillStaffBallSvg = document.getElementById("staff_still_ball");
+    const svgMovStaffBall = document.getElementById("staff_moving_ball");
+    const canvasStaffBall = document.getElementById("canvas_staff_ball");
+    const canvasStaffBallMov = document.getElementById('canvas_staff_ball_moving');
+    const stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
+    const svgMovStaffCylinder = document.getElementById("staff_moving_cylinder");
+    const canvasStaffCylinder = document.getElementById("canvas_staff_cylinder");
+    const canvasStaffCylinderMov = document.getElementById('canvas_staff_cylinder_moving');
+    const staffButton = document.getElementById("staff-button");
+    let staffOption = document.getElementById("staff-option");
+
+    const option = document.getElementById("options");
+    const img = document.getElementById("img");
+
+    expect(button).not.toBeNull();
+    expect(movingSection).not.toBeNull();
+    expect(stillStaffBallSvg).not.toBeNull();
+    expect(svgMovStaffBall).not.toBeNull();
+    expect(canvasStaffBall).not.toBeNull();
+    expect(canvasStaffBallMov).not.toBeNull();
+    expect(stillStaffCylinderSvg).not.toBeNull();
+    expect(svgMovStaffCylinder).not.toBeNull();
+    expect(canvasStaffCylinder).not.toBeNull();
+    expect(canvasStaffCylinderMov).not.toBeNull();
+    expect(propButton).not.toBeNull();
+    expect(staffButton).not.toBeNull();
+
+    prop.value = "staff";
+    propButton.click();
+
+    // Test staff with ball ends
+    staffOption.value = "ball";
+    staffButton.click();
+
+    // Select 1 mode
+    option.value = 'p1_8_air';
+    button.click();
+
+    expect(img.src).toContain('img/p1_8_air.png');
+    expect(movingSection.style.display).toBe('block');
+    expect(canvasStaffBall.style.display).toBe('block');
+    expect(canvasStaffBallMov.style.display).toBe('block');
+    expect(stillStaffBallSvg.style.display).toBe('none');
+    expect(svgMovStaffBall.style.display).toBe('none');
+
+    // Select a 2nd mode from a different page
+    option.value = `p13_23_marvin's_mode`;
+    button.click();    
+
+    expect(img.src).toContain(`p13_23_marvin's_mode`);
+    expect(movingSection.style.display).toBe('block');
+    expect(canvasStaffBall.style.display).toBe('block');
+    expect(canvasStaffBallMov.style.display).toBe('block');
+    expect(stillStaffBallSvg.style.display).toBe('none');
+    expect(svgMovStaffBall.style.display).toBe('none');
+
+    // change to a staff with cylinder ends
+    staffOption.value = "cylinder";
+    staffButton.click();
+
+    // Select 1 mode
+    option.value = 'p1_8_air';
+    button.click();
+
+    expect(img.src).toContain('img/p1_8_air.png');
+    expect(movingSection.style.display).toBe('block');
+    expect(canvasStaffCylinder.style.display).toBe('block');
+    expect(canvasStaffCylinderMov.style.display).toBe('block');
+    expect(stillStaffCylinderSvg.style.display).toBe('none');
+    expect(svgMovStaffCylinder.style.display).toBe('none');
+
+    // Select a 2nd mode from a different page
+    option.value = `p13_23_marvin's_mode`;
+    button.click();    
+
+    expect(img.src).toContain(`p13_23_marvin's_mode`);
+    expect(movingSection.style.display).toBe('block');
+    expect(canvasStaffCylinder.style.display).toBe('block');
+    expect(canvasStaffCylinderMov.style.display).toBe('block');
+    expect(stillStaffCylinderSvg.style.display).toBe('none');
+    expect(svgMovStaffCylinder.style.display).toBe('none');
+})
+
 test('Change the color for the handle and body', () => {
     const prop = document.getElementById("prop-options");
+    const propButton = document.getElementById("prop-button");
     const slider = document.getElementById("colourSlider");
     const bodyButton = document.getElementById("bodyButton");
     const handleButton = document.getElementById("handleButton");
@@ -288,6 +503,7 @@ test('Change the color for the handle and body', () => {
     const canvasStill = document.getElementById("canvas_still");
     const canvasMov = document.getElementById('canvas_moving');
     
+    expect(propButton).not.toBeNull();
     expect(slider).not.toBeNull();
     expect(bodyButton).not.toBeNull();
     expect(handleButton).not.toBeNull();
@@ -297,6 +513,7 @@ test('Change the color for the handle and body', () => {
     expect(canvasStill).not.toBeNull();
 
     prop.value = "club";
+    propButton.click();
 
     // Change the color for the handle - test function for handleButton
     handleButton.click();
@@ -335,8 +552,221 @@ test('Change the color for the handle and body', () => {
     expect(handleMov.getAttribute("fill")).toBe('hsl(329, 100%, 50%)');
     expect(club.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
     expect(clubMov.getAttribute("fill")).toBe("hsl(187, 100%, 50%)");
+})
+
+test('Change the color of the juggling ball', () => {
+    const prop = document.getElementById("prop-options");
+    const propButton = document.getElementById("prop-button");
+    const slider = document.getElementById("colourSlider");
+    const changeColor = document.getElementById("change-color");
+
+    const color = document.getElementById("ball-color");
+
+    const stillBallSvg = document.getElementById("ball_still");
+    const canvasBall = document.getElementById("canvas_ball");
     
-    // Ensure the SVG club is displayed and the Canvas club is hidden
+    expect(propButton).not.toBeNull();
+    expect(slider).not.toBeNull();
+    expect(changeColor).not.toBeNull();
+    expect(stillBallSvg).not.toBeNull();
+    expect(canvasBall).not.toBeNull();
+
+    prop.value = "ball";
+    propButton.click();
+    
+    expect(changeColor.style.visibility).toBe('hidden');
+    slider.value = "187";    
+    slider.dispatchEvent(new Event("input"));
+    expect(color.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+})
+
+test('Change the color of the ring', () => {
+    const prop = document.getElementById("prop-options");
+    const propButton = document.getElementById("prop-button");
+    const slider = document.getElementById("colourSlider");
+    const changeColor = document.getElementById("change-color");
+
+    const color = document.getElementById("ring-color");
+
+    const stillRingSvg = document.getElementById("ring_still");
+    const canvasRing = document.getElementById("canvas_ring");
+    
+    expect(propButton).not.toBeNull();
+    expect(slider).not.toBeNull();
+    expect(changeColor).not.toBeNull();
+    expect(stillRingSvg).not.toBeNull();
+    expect(canvasRing).not.toBeNull();
+
+    prop.value = "ring";
+    propButton.click();
+    
+    expect(changeColor.style.visibility).toBe('hidden');
+    slider.value = "187";    
+    slider.dispatchEvent(new Event("input"));
+    expect(color.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+})
+
+test('Change the color of the poi', () => {
+    const prop = document.getElementById("prop-options");
+    const propButton = document.getElementById("prop-button");
+    const slider = document.getElementById("colourSlider");
+    const changeColor = document.getElementById("change-color");
+
+    const color = document.getElementById("poi-color");
+    const colorMov = document.getElementById("poi-color_mov");
+
+    const stillPoiSvg = document.getElementById("poi_still");
+    const svgMovPoi = document.getElementById("poi_moving");
+    const canvasPoi = document.getElementById("canvas_poi");
+    const canvasPoiMov = document.getElementById("canvas_poi_moving");
+    
+    expect(propButton).not.toBeNull();
+    expect(slider).not.toBeNull();
+    expect(changeColor).not.toBeNull();
+    expect(stillPoiSvg).not.toBeNull();
+    expect(svgMovPoi).not.toBeNull();
+    expect(canvasPoi).not.toBeNull();
+    expect(canvasPoiMov).not.toBeNull();
+
+    prop.value = "poi";
+    propButton.click();
+    
+    expect(changeColor.style.visibility).toBe('hidden');
+    slider.value = "187";    
+    slider.dispatchEvent(new Event("input"));
+    expect(color.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+    expect(colorMov.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+})
+
+test('Change the color for the handle and the ends of the staff (ball and cylinder ends)', () => {
+    const prop = document.getElementById("prop-options");
+    const propButton = document.getElementById("prop-button");
+    const slider = document.getElementById("colourSlider");
+    const bodyButton = document.getElementById("bodyButton");
+    const bodyButton2 = document.getElementById("bodyButton2");
+    const handleButton = document.getElementById("handleButton");
+
+    const club = document.getElementById("clubBody");
+    const handle = document.getElementById("clubHandle");
+    const clubMov = document.getElementById("BodyMov");
+    const handleMov = document.getElementById("HandleMov");
+
+    const stillStaffBallSvg = document.getElementById("staff_still_ball");
+    const svgMovStaffBall = document.getElementById("staff_moving_ball");
+    const canvasStaffBall = document.getElementById("canvas_staff_ball");
+    const canvasStaffBallMov = document.getElementById('canvas_staff_ball_moving');
+    const stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
+    const svgMovStaffCylinder = document.getElementById("staff_moving_cylinder");
+    const canvasStaffCylinder = document.getElementById("canvas_staff_cylinder");
+    const canvasStaffCylinderMov = document.getElementById('canvas_staff_cylinder_moving');
+    const staffButton = document.getElementById("staff-button");
+    let staffOption = document.getElementById("staff-option");
+
+    const staffEndColor = document.getElementById("dependently");
+
+    const colorTopB = document.getElementById("staff-top_b");
+    const colorBottomB = document.getElementById("staff-bottom_b");
+    const colorHandleB = document.getElementById("staff-handle_b");
+    const colorTopMovB = document.getElementById("staff-top-moving_b");
+    const colorBottomMovB = document.getElementById("staff-bottom-moving_b");
+    const colorHandleMovB = document.getElementById("staff-handle-moving_b");
+    const colorTopC = document.getElementById("staff-top_c");
+    const colorBottomC = document.getElementById("staff-bottom_c");
+    const colorHandleC = document.getElementById("staff-handle_c");
+    const colorTopMovC = document.getElementById("staff-top-moving_c");
+    const colorBottomMovC = document.getElementById("staff-bottom-moving_c");
+    const colorHandleMovC = document.getElementById("staff-handle-moving_c");
+    
+    expect(propButton).not.toBeNull();
+    expect(slider).not.toBeNull();
+    expect(bodyButton).not.toBeNull();
+    expect(bodyButton2).not.toBeNull();
+    expect(handleButton).not.toBeNull();
+    expect(stillStaffBallSvg).not.toBeNull();
+    expect(svgMovStaffBall).not.toBeNull();
+    expect(canvasStaffBall).not.toBeNull();
+    expect(canvasStaffBallMov).not.toBeNull();
+    expect(stillStaffCylinderSvg).not.toBeNull();
+    expect(svgMovStaffCylinder).not.toBeNull();
+    expect(canvasStaffCylinder).not.toBeNull();
+    expect(canvasStaffCylinderMov).not.toBeNull();
+    expect(staffEndColor).not.toBeNull();
+
+    prop.value = "staff";
+    propButton.click();
+
+    // Test staff with ball ends
+    staffOption.value = "ball";
+    staffButton.click();
+
+    expect(staffEndColor.checked).toBe(false);
+    // Change the color for the handle - test function for handleButton
+    handleButton.click();
+    expect(handleButton.classList.contains("active")).toBe(true);
+    expect(bodyButton.classList.contains("active")).toBe(false);
+    expect(bodyButton2.classList.contains("active")).toBe(false);
+    slider.value = "36";    
+    slider.dispatchEvent(new Event("input"));
+    expect(colorHandleB.getAttribute("fill")).toBe('hsl(36, 100%, 50%)');
+    expect(colorHandleMovB.getAttribute("fill")).toBe('hsl(36, 100%, 50%)');
+    expect(colorTopB.getAttribute("fill")).toBe('grey');
+    expect(colorTopMovB.getAttribute("fill")).toBe('grey');
+    expect(colorBottomB.getAttribute("fill")).toBe('grey');
+    expect(colorBottomMovB.getAttribute("fill")).toBe("grey");
+
+    // Change the color for the "top" end
+    bodyButton.click();
+    expect(bodyButton.classList.contains("active")).toBe(true);
+    expect(handleButton.classList.contains("active")).toBe(false);
+    expect(bodyButton2.classList.contains("active")).toBe(false);
+    slider.value = "187";    
+    slider.dispatchEvent(new Event("input"));
+    expect(colorTopB.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+    expect(colorTopMovB.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+    expect(colorHandleB.getAttribute("fill")).toBe('hsl(36, 100%, 50%)');
+    expect(colorHandleMovB.getAttribute("fill")).toBe('hsl(36, 100%, 50%)');
+    expect(colorBottomB.getAttribute("fill")).toBe('grey');
+    expect(colorBottomMovB.getAttribute("fill")).toBe("grey");
+
+    // Change the color for the "bottom" end
+    bodyButton2.click();
+    expect(bodyButton.classList.contains("active")).toBe(false);
+    expect(handleButton.classList.contains("active")).toBe(false);
+    expect(bodyButton2.classList.contains("active")).toBe(true);
+    slider.value = "328";    
+    slider.dispatchEvent(new Event("input"));
+    expect(colorTopB.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+    expect(colorTopMovB.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+    expect(colorHandleB.getAttribute("fill")).toBe('hsl(36, 100%, 50%)');
+    expect(colorHandleMovB.getAttribute("fill")).toBe('hsl(36, 100%, 50%)');
+    expect(colorBottomB.getAttribute("fill")).toBe('hsl(328, 100%, 50%)');
+    expect(colorBottomMovB.getAttribute("fill")).toBe("hsl(328, 100%, 50%)");
+
+    staffOption.value = "cylinder";
+    staffButton.click();
+    expect(colorTopC.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+    expect(colorTopMovC.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+    expect(colorHandleC.getAttribute("fill")).toBe('hsl(36, 100%, 50%)');
+    expect(colorHandleMovC.getAttribute("fill")).toBe('hsl(36, 100%, 50%)');
+    expect(colorBottomC.getAttribute("fill")).toBe('hsl(328, 100%, 50%)');
+    expect(colorBottomMovC.getAttribute("fill")).toBe("hsl(328, 100%, 50%)");
+
+    staffEndColor.click();
+    expect(staffEndColor.checked).toBe(true);
+    expect(bodyButton2.style.display).toBe("none");
+    
+    bodyButton.click();
+    expect(bodyButton.classList.contains("active")).toBe(true);
+    expect(handleButton.classList.contains("active")).toBe(false);
+    expect(bodyButton2.classList.contains("active")).toBe(false);
+    slider.value = "110";    
+    slider.dispatchEvent(new Event("input"));
+    expect(colorTopC.getAttribute("fill")).toBe('hsl(110, 100%, 50%)');
+    expect(colorTopMovC.getAttribute("fill")).toBe('hsl(110, 100%, 50%)');
+    expect(colorHandleC.getAttribute("fill")).toBe('hsl(36, 100%, 50%)');
+    expect(colorHandleMovC.getAttribute("fill")).toBe('hsl(36, 100%, 50%)');
+    expect(colorBottomC.getAttribute("fill")).toBe('hsl(110, 100%, 50%)');
+    expect(colorBottomMovC.getAttribute("fill")).toBe("hsl(110, 100%, 50%)");
 })
 
 test('Change the speed of the moving club', () => {

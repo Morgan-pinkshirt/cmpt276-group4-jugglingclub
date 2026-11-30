@@ -1,5 +1,5 @@
 // import { current, hidding } from './prop.js';
-import { current, currentMov, hidding, canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffOption, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg } from './moving.js';
+import { current, currentMov, hidding, canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, canvasStaffBall, canvasStaffCylinder, staffOption, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, club, clubMov, handle, handleMov, slider, bodyButton, bodyButton2, handleButton, staffBottomBall, staffBottomBallMov, staffBottomCylinder, staffBottomCylinderMov, staffHandleBall, staffHandleBallMov, staffHandleCylinder, staffHandleCylinderMov, staffTopBall, staffTopBallMov, staffTopCylinder, staffTopCylinderMov  } from './moving.js';
 import { staffEndColor } from './prop.js';
 // Use of AI (one of ChatGPT's solution when I was trying to understand testing) to change the variables that are needed on both moving.js and script.js to window.[name] - November 13th.
 // type="module"
@@ -10,35 +10,14 @@ import { staffEndColor } from './prop.js';
 // const clubMov = document.getElementById("BodyMov");
 // const handleMov = document.getElementById("HandleMov");
 
-let club;
-let handle;
-let clubMov;
-let handleMov;
+
 
 // const slider = document.getElementById("colourSlider");
 // const bodyButton = document.getElementById("bodyButton");
 // const bodyButton2 = document.getElementById("bodyButton2");
 // const handleButton = document.getElementById("handleButton");
-let slider;
-let bodyButton;
-let bodyButton2;
-let handleButton;
 
-const staffTopBall = document.getElementById("staff-top_b");
-const staffHandleBall = document.getElementById("staff-handle_b");
-const staffBottomBall = document.getElementById("staff-bottom_b");
 
-const staffTopBallMov = document.getElementById("staff-top-moving_b");
-const staffHandleBallMov = document.getElementById("staff-handle-moving_b");
-const staffBottomBallMov = document.getElementById("staff-bottom-moving_b");
-
-const staffTopCylinder = document.getElementById("staff-top_c");
-const staffHandleCylinder = document.getElementById("staff-handle_c");
-const staffBottomCylinder = document.getElementById("staff-bottom_c");
-
-const staffTopCylinderMov = document.getElementById("staff-top-moving_c");
-const staffHandleCylinderMov = document.getElementById("staff-handle-moving_c");
-const staffBottomCylinderMov = document.getElementById("staff-bottom-moving_c");
 
 
 // let svgStill;
@@ -81,15 +60,6 @@ function toggleColor(prop) {
 function initialize2() {
     // svgStill = document.getElementById("svg_still");
     // svgMov = document.getElementById("svg_moving");
-    club = document.getElementById("clubBody");
-    handle = document.getElementById("clubHandle");
-    clubMov = document.getElementById("BodyMov");
-    handleMov = document.getElementById("HandleMov");
-
-    slider = document.getElementById("colourSlider");
-    bodyButton = document.getElementById("bodyButton");
-    bodyButton2 = document.getElementById("bodyButton2");
-    handleButton = document.getElementById("handleButton");
     bodyButton.addEventListener("click", function () {
     selectedPart = "body";
     slider.value = bodyColour;
