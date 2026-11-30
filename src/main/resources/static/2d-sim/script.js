@@ -7,6 +7,10 @@ let bodyColour = 0;
 let bodyColour2 = 0;
 let handleColour = 0;
 
+let isSolidColorMode;
+let hasCustomBodyColor;
+let hasCustomHandleColor;
+
 function toggleColor(prop) {
     let oppositeMode;
     const staffOption = document.getElementById("staff-option");

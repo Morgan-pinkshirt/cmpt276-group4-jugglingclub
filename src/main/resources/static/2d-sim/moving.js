@@ -2,6 +2,7 @@
 // Use of AI (one of ChatGPT's solution when I was trying to understand testing) to change the variables that are needed on both moving.js and script.js to window.[name] - November 13th.
 import { initializeProp } from './prop.js';
 import { initialize2 } from './script.js';
+import { initializeControl } from './controls.js';
 
 let canvasMov;
 let ctxMov;
@@ -476,6 +477,7 @@ function initializeMain() {
     initialize();
     initialize2();
     initializeProp();
+    initializeControl();
 }
 
 // Automatically initialize when HTML is ready
