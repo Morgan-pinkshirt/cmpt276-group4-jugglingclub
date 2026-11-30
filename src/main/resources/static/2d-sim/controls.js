@@ -1,6 +1,6 @@
-// import { clickedButton, angleMov, angleStill } from "./moving.js";
+import { clickedButton } from "./moving.js";
 
-document.addEventListener("DOMContentLoaded", function () {
+function initializeControl() {
     
     const resetButton =
         document.getElementById("reset-simulator");
@@ -201,5 +201,7 @@ document.addEventListener("DOMContentLoaded", function () {
     updateStaticZoom();
     updateStaticOrientation();
     clickedButton.click();
-});
-clickedButton.click();
+};
+// clickedButton.click();
+
+export { initializeControl }
