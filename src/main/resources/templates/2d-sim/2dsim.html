@@ -23,6 +23,29 @@
 
             <!-- Navigation Buttons -->
             <div class="studio-nav">
+                <form>
+                    <!-- UID: serverSave.uid || serverSave.UID,
+                    projectname: serverSave.projectname,
+                    productType: serverSave.productType,
+                    productColor: serverSave.productColor,
+                    bodyColor: serverSave.bodyColor,
+                    handleColor: serverSave.productColor,
+                    ballColor: serverSave.ballColor || '',
+                    
+                    brightness: serverSave.brightness ? Number(serverSave.brightness) : 1,
+                    saturation: serverSave.saturation ? Number(serverSave.saturation) : 1,
+                    effect: serverSave.effect || 'none' -->
+                    <input type="button" value="save" id="2dsavebuttion">
+                    <input type="hidden" name="projectname", id="projectname" value="" required>
+                    <input type="hidden" name="UID", id="UID" value="new">
+                    <input type="hidden" name="productType", id="productType" value="club">
+                    <input type="hidden" name="productColor", id="productColor" value="#ffffff">
+                    <input type="hidden" name="bodyColor", id="bodyColor" value="#808080">
+                    <input type="hidden" name="brightness", id="brightness" value="50">
+                    <input type="hidden" name="saturation", id="saturation" value="50">
+                    <input type="hidden" name="effect", id="effect" value="none">
+                    <input type="hidden" name="ballColor", id="ballColor" value="#808080">
+                </form>
                 <!-- onclick added so the current state is saved before navigating to the 3D simulator -->
                 <a th:href="@{/simulator}" onclick="saveStateAndRedirect(event, '/simulator')" class="back-button"
                     style="background: #2563eb; color: white; border-color: #2563eb;">
@@ -479,8 +502,8 @@
                 let rawSaturation = serverSave.saturation ? Number(serverSave.saturation) : 1;
 
                 // If stored in 3D scale (<= 2), calculate UI percentage (0-100) and rendering scale (0-2)
-                let uiBrightness = rawBrightness <= 2 ? rawBrightness * 100 : rawBrightness;
-                let uiSaturation = rawSaturation <= 2 ? rawSaturation * 100 : rawSaturation;
+                let uiBrightness = rawBrightness <= 2 ? rawBrightness * 50 : rawBrightness;
+                let uiSaturation = rawSaturation <= 2 ? rawSaturation * 50 : rawSaturation; // 
 
                 // Package into 2D expected structure
                 const tempSelectionData = {

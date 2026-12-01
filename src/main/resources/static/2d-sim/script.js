@@ -216,7 +216,6 @@ function hexToHSL(hex) {
 
 function saveStateAndRedirect(event, targetUrl) {
     event.preventDefault();
-
     const bodyHex = hasCustomBodyColor
         ? hslToHex(parseFloat(typeof bodyColour !== 'undefined' ? bodyColour : 0), 100, 50)
         : DEFAULT_3D_BODY;
@@ -250,13 +249,15 @@ function saveStateAndRedirect(event, targetUrl) {
 
     sessionStorage.setItem('tempSelection', JSON.stringify(currentSelection));
     window.location.href = targetUrl;
-    window.saveStateAndRedirect = saveStateAndRedirect;
+    
 }
+window.saveStateAndRedirect = saveStateAndRedirect;
 
 document.addEventListener("DOMContentLoaded", function () {
 
     // initialize2();
-
+    const propButton = document.getElementById('prop-button');
+    const effectButton = document.getElementById('view-button');
     const savedTempData = sessionStorage.getItem('tempSelection');
     if (savedTempData) {
         const data = JSON.parse(savedTempData);
@@ -271,8 +272,18 @@ document.addEventListener("DOMContentLoaded", function () {
         const productTypeEl = document.getElementById('prop-options');
         if (productTypeEl && data.productType) {
             productTypeEl.value = data.productType;
-        }
 
+
+        } 
+
+        //get data in saved text
+        document.getElementById('productType').value = data.productType;
+        document.getElementById('productColor').value = data.productColor;
+        document.getElementById('bodyColor').value = data.bodyColor;
+        document.getElementById('brightness').value = data.brightness;
+        document.getElementById('saturation').value = data.saturation;
+        document.getElementById('effect').value = data.effect;
+        document.getElementById('ballColor').value = data.ballColor;
         const effectEl = document.getElementById('options') || document.getElementById('effectSelect') || document.getElementById('effect');
         if (effectEl && data.effect && data.effect !== 'none') {
             hasCustomEffect = true;
@@ -280,26 +291,9 @@ document.addEventListener("DOMContentLoaded", function () {
             effectEl.dispatchEvent(new Event('change'));
         }
 
-        const bodyHex = data.bodyColor || data.productColor;
-        const handleHex = data.handleColor;
+        
 
-        if (bodyHex && typeof hexToHSL === 'function') {
-            hasCustomBodyColor = bodyHex.toLowerCase() !== DEFAULT_3D_BODY.toLowerCase();
-            const bodyHsl = hexToHSL(bodyHex);
-            bodyColour = bodyHsl.h;
-            let bodyStr = `hsl(${bodyHsl.h}, ${bodyHsl.s}%, ${bodyHsl.l}%)`;
-            if (typeof club !== 'undefined' && club) club.setAttribute("fill", bodyStr);
-            if (typeof clubMov !== 'undefined' && clubMov) clubMov.setAttribute("fill", bodyStr);
-        }
-
-        if (handleHex && typeof hexToHSL === 'function') {
-            hasCustomHandleColor = handleHex.toLowerCase() !== DEFAULT_3D_HANDLE.toLowerCase();
-            const handleHsl = hexToHSL(handleHex);
-            handleColour = handleHsl.h;
-            let handleStr = `hsl(${handleHsl.h}, ${handleHsl.s}%, ${handleHsl.l}%)`;
-            if (typeof handle !== 'undefined' && handle) handle.setAttribute("fill", handleStr);
-            if (typeof handleMov !== 'undefined' && handleMov) handleMov.setAttribute("fill", handleStr);
-        }
+        
 
         if (typeof slider !== 'undefined' && slider) {
             slider.value = (typeof selectedPart !== 'undefined' && selectedPart === 'handle') ? handleColour : bodyColour;
@@ -307,12 +301,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
         sessionStorage.removeItem('tempSelection');
         requestAnimationFrame(() => {
-        const propButton = document.getElementById('prop-button');
-        const effectButton = document.getElementById('view-button');
+
 
         if (propButton) {
             propButton.click();
         }
+        
+
+        toggleColor(productTypeEl.value);
+        if (productTypeEl.value === "club") {
+
+        changeColor(club, handle);
+        changeColor(clubMov, handleMov);
+    } else if (productTypeEl.value === "staff") {
+        changeColorStaff(staffTopBall, staffBottomBall, staffHandleBall, staffEndColor);
+        changeColorStaff(staffTopCylinder, staffBottomCylinder, staffHandleCylinder, staffEndColor);
+        changeColorStaff(staffTopBallMov, staffBottomBallMov, staffHandleBallMov, staffEndColor);
+        changeColorStaff(staffTopCylinderMov, staffBottomCylinderMov, staffHandleCylinderMov, staffEndColor);
+    } else {
+        changeColorSingle(document.getElementById(`${productTypeEl.value}-color`), productTypeEl.value);
+        if (productTypeEl.value === "poi") {
+            changeColorSingle(document.getElementById("poi-color_mov"));  
+        }
+    }
 
         if (data.effect && data.effect !== 'none' && effectButton) {
             effectButton.click();
