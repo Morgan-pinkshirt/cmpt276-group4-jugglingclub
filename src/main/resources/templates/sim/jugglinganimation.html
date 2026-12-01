@@ -92,25 +92,116 @@
   transform-origin: center;
   animation: spinAndSlide 1s linear infinite;
 }
-    html, body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-    }
 
+html, body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+.animation-intro {
+    text-align: center;
+    margin: 25px 0 20px;
+}
+
+.animation-intro h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 750;
+    letter-spacing: -1px;
+    margin: 0 0 8px;
+    color: #ffffff;
+    text-shadow: 0 0 24px #a24cfa77;
+}
+
+.animation-intro p {
+    color: #bba6d2;
+    font-size: 14px;
+    margin: 0;
+}
+
+.studio-shell .animation-panel {
+    display: block;
+    flex: none;
+    width: 100%;
+    max-width: 1050px;
+    margin: 0 auto 20px;
+    padding: 16px;
+    box-sizing: border-box;
+    background: radial-gradient(
+        ellipse at center,
+        #392052 0%,
+        #1b142c 55%,
+        #151020 100%
+    );
+    border: 1px solid #654380;
+    border-radius: 20px;
+    box-shadow:
+        0 0 35px rgba(124, 58, 237, 0.12),
+        0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.animation-stage {
+    position: relative;
+    width: min(100%, 65vh, 650px);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.animation-stage .svg,
+.animation-stage .canvas,
+.animation-stage .juggler-character {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+.animation-stage .juggler-character {
+    z-index: 1;
+    display: block;
+}
+
+.animation-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 0 4px;
+    border-top: 1px solid #49345e;
+    color: #cbb5e3;
+    font-size: 13px;
+}
+
+.animation-footer svg {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    color: #c084fc;
+}
  </style>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2D Simulation | TheJestersClub</title>
+    <title>Animation Guide | The Jesters Club</title> 
 
 </head>
 <body>
-  <input type="hidden" id="bodycolor" th:value="${currentSave?.BodyColor} ?: '#f03355'">
-  <input type="hidden" id="productcolor" th:value="${currentSave?.ProductColor} ?: '#ff6d00'">
-  <input type="hidden" id="producttype" th:value="${currentSave?.ProductType} ?: 'ball'">
-  <input type="hidden" id="effect" th:value="${currentSave?.Effect} ?: 'none'">
+  <input type="hidden" id="bodycolor"
+    th:value="${currentSave?.bodyColor} ?: '#f03355'">
+
+  <input type="hidden" id="productcolor"
+    th:value="${currentSave?.productColor} ?: '#ff6d00'">
+
+  <input type="hidden" id="producttype"
+    th:value="${currentSave?.productType} ?: 'ball'">
+
+  <input type="hidden" id="effect"
+    th:value="${currentSave?.effect} ?: 'none'">
   <h4 id="mode_name" aria-live="polite" hidden>
                                     Page 1 - #1 - Rainbow </h4>
   <select id="options" hidden>
@@ -228,6 +319,11 @@
             <div style="display: flex; gap: 10px; align-items: center;">
                 <!-- onclick added so the current state is saved before navigating to the 3D simulator -->
 
+                <a th:href="@{/2d-sim}"
+                  class="back-button">
+                <i data-lucide="arrow-left"></i>
+                <span>Back to Simulator</span>
+                </a>
                 <a th:href="@{/viewsavedprojects}" href="/viewsavedprojects" class="back-button"
                     style="background: #2563eb; color: white; border-color: #2563eb;">
                     <i data-lucide="box"></i>
@@ -240,14 +336,88 @@
                 </a>
             </div>
         </header>
-        <main style="position: relative; max-height: 100vh;" preserveAspectRatio="xMidYMid meet">
-                <svg viewBox="0 0 1000 1000" style ="z-index: 1; position: absolute;  width: 100vw;
-  height: 100vh;" preserveAspectRatio="xMidYMid meet"  >
-                <circle cx="500" cy="250" r="100" fill="red"/>
-                <rect height="500" width="200" x="400" y="350" fill="blue"/>
-                <rect class="lefthand " height="320" width="10" x="390" y="375" fill="purple"/>
-                <rect class="righthand " height="320" width="10" x="600" y="375" fill="purple"/>
-               </svg>
+<section class="animation-intro">
+    <h1>Juggling Animation Guide</h1>
+
+    <p>
+        Bring your custom juggling props to life.
+    </p>
+</section>
+<main class="animation-panel">
+
+    <div class="animation-stage">
+        <svg class="juggler-character"
+            viewBox="0 0 1000 1000"
+            preserveAspectRatio="xMidYMid meet">
+            <defs>
+                <linearGradient id="characterGradient"
+                    x1="0%" y1="0%"
+                    x2="100%" y2="100%">
+
+                    <stop offset="0%"
+                        stop-color="#48315e"/>
+
+                    <stop offset="100%"
+                        stop-color="#21172f"/>
+
+                </linearGradient>
+            </defs>
+            <ellipse
+                cx="500"
+                cy="920"
+                rx="160"
+                ry="20"
+                fill="#090710"
+                opacity="0.6"/>
+
+            <path
+                d="M450 720 L430 895"
+                stroke="#a987cb"
+                stroke-width="30"
+                stroke-linecap="round"/>
+
+            <path
+                d="M550 720 L570 895"
+                stroke="#a987cb"
+                stroke-width="30"
+                stroke-linecap="round"/>
+
+            <circle
+                cx="500"
+                cy="250"
+                r="90"
+                fill="url(#characterGradient)"
+                stroke="#b68be5"
+                stroke-width="5"/>
+            <rect
+                x="400"
+                y="350"
+                width="200"
+                height="380"
+                rx="45"
+                fill="url(#characterGradient)"
+                stroke="#b68be5"
+                stroke-width="5"/>
+            <path
+                class="lefthand"
+                d="M390 375 L390 590 L335 675"
+                fill="none"
+                stroke="#a987cb"
+                stroke-width="24"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+
+            <path
+                class="righthand"
+                d="M600 375 L600 590 L655 675"
+                fill="none"
+                stroke="#a987cb"
+                stroke-width="24"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+
+        </svg>
+
 
                                     <svg id="svg_club" class="svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
                                       <g class="ball-slide"> 
@@ -372,6 +542,14 @@
                                     </canvas>
                                     <canvas id="canvas_staff3" class="canvas" width="1000" height="1000">
                                     </canvas>
+
+    </div>
+    <div class="animation-footer">
+        <i data-lucide="play-circle"></i>
+        <span>Live Animation Preview</span>
+    </div>
+</main>
+</div>
             
 
            </main>
@@ -413,7 +591,38 @@
     </script>
 
     <!-- 2D Simulation Scripts (Load AFTER the bridge sets sessionStorage) -->
-    
+      
+  <script th:inline="javascript">
+
+    if (/*[[${animationFromSimulator}]]*/ false) {
+
+        try {
+            const selection = JSON.parse(
+                sessionStorage.getItem('animationGuideSelection') || 'null'
+            );
+
+            if (selection) {
+
+                document.getElementById('bodycolor').value =
+                    selection.bodyColor;
+
+                document.getElementById('productcolor').value =
+                    selection.productColor;
+
+                document.getElementById('producttype').value =
+                    selection.productType;
+
+                document.getElementById('effect').value =
+                    selection.effect;
+            }
+
+        } catch (error) {
+            console.warn('Could not restore animation preview:', error);
+        }
+    }
+
+  </script>
+
     <script type="module" th:src="@{/2d-sim/juggle2dsim.js}"></script>
     <!-- Lucide icons initialization -->
     <script>

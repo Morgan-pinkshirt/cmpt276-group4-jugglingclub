@@ -8,7 +8,7 @@
 // required to install for DOM manipulation (https://jestjs.io/docs/tutorial-jquery): install jsdom 
 // required to install for usages of Canvas (https://www.npmjs.com/package/canvas): install npm install canvas for testing
 
-import { initializeMain, current, currentMov, hidding } from '../../../../../main/resources/static/2d-sim/moving.js';
+import { initializeMain, current, currentMov, hidding, canvasBall, svgMovStaffBall, canvasRing, bodyButton2 } from '../../../../../main/resources/static/2d-sim/moving.js';
 
 const fs = require('fs');
 const path = require('path');
@@ -594,7 +594,8 @@ test('Change the color of the ring', () => {
     expect(changeColor.style.visibility).toBe('hidden');
     slider.value = "187";    
     slider.dispatchEvent(new Event("input"));
-    expect(color.getAttribute("fill")).toBe('hsl(187, 100%, 50%)');
+    expect(color.getAttribute("stroke")).toBe('hsl(187, 100%, 50%)');
+    expect(color.getAttribute("fill")).toBe('none');
 })
 
 test('Change the color of the poi', () => {
@@ -637,11 +638,6 @@ test('Change the color for the handle and the ends of the staff (ball and cylind
     const bodyButton2 = document.getElementById("bodyButton2");
     const handleButton = document.getElementById("handleButton");
 
-    const club = document.getElementById("clubBody");
-    const handle = document.getElementById("clubHandle");
-    const clubMov = document.getElementById("BodyMov");
-    const handleMov = document.getElementById("HandleMov");
-
     const stillStaffBallSvg = document.getElementById("staff_still_ball");
     const svgMovStaffBall = document.getElementById("staff_moving_ball");
     const canvasStaffBall = document.getElementById("canvas_staff_ball");
@@ -682,6 +678,18 @@ test('Change the color for the handle and the ends of the staff (ball and cylind
     expect(canvasStaffCylinder).not.toBeNull();
     expect(canvasStaffCylinderMov).not.toBeNull();
     expect(staffEndColor).not.toBeNull();
+    expect(colorTopB).not.toBeNull();
+    expect(colorBottomB).not.toBeNull();
+    expect(colorHandleB).not.toBeNull();
+    expect(colorTopMovB).not.toBeNull();
+    expect(colorBottomMovB).not.toBeNull();
+    expect(colorHandleMovB).not.toBeNull();
+    expect(colorTopC).not.toBeNull();
+    expect(colorBottomC).not.toBeNull();
+    expect(colorHandleC).not.toBeNull();
+    expect(colorTopMovC).not.toBeNull();
+    expect(colorBottomMovC).not.toBeNull();
+    expect(colorHandleMovC).not.toBeNull();
 
     prop.value = "staff";
     propButton.click();
@@ -1090,19 +1098,18 @@ test('Test the orientation of the static club', () => {
     })
 })
 
-
 // test resetSlider
-test('Reset to default view', () => {
+test('Reset to default view for juggling club', () => {
     const prop = document.getElementById("prop-options");
-    const colourSlider = document.getElementById("colourSlider"); // potentially fix in js
-    const clubBody = document.getElementById("clubBody");
-    const clubHandle = document.getElementById("clubHandle");
-    const bodyMov = document.getElementById("BodyMov");
+    const propButton = document.getElementById("prop-button");
+    const colourSlider = document.getElementById("colourSlider");
+    const club = document.getElementById("clubBody");
+    const handle = document.getElementById("clubHandle");
+    const clubMov = document.getElementById("BodyMov");
     const handleMov = document.getElementById("HandleMov");
     const option = document.getElementById("options");
     const img = document.getElementById("img");
     const button = document.getElementById("view-button");
-    // const modeName = document.getElementById("mode_name");
     const svgMoving = document.getElementById("svg_moving");
     const svgStill = document.getElementById("svg_still");
     const canvasMoving = document.getElementById("canvas_moving");
@@ -1132,9 +1139,9 @@ test('Reset to default view', () => {
 
 
     expect(colourSlider).not.toBeNull();
-    expect(clubBody).not.toBeNull();
-    expect(clubHandle).not.toBeNull();
-    expect(bodyMov).not.toBeNull();
+    expect(club).not.toBeNull();
+    expect(handle).not.toBeNull();
+    expect(clubMov).not.toBeNull();
     expect(handleMov).not.toBeNull();
     expect(option).not.toBeNull();
     expect(img).not.toBeNull();
@@ -1172,6 +1179,7 @@ test('Reset to default view', () => {
     expect(satOutputStatic).not.toBeNull();
 
     prop.value = "club";
+    propButton.click();
 
     // change the handle color
     handleButton.click();
@@ -1273,6 +1281,690 @@ test('Reset to default view', () => {
         expect(label.innerHTML).toBe('1.0×')
         expect(clubMov.style.animationPlayState).toBe('running');
         expect(clubMov.style.animationDuration).toBe('1s');
+
+        // reset brightness and saturation for the moving club
+        expect(visualMov.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputMov.innerHTML).toBe("100%");
+        expect(visualMov.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputMov.innerHTML).toBe("100%");
+
+        // reset brightness and saturation for the static club
+        expect(visualStatic.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputStatic.innerHTML).toBe("100%");
+        expect(visualStatic.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputStatic.innerHTML).toBe("100%");
+
+        // reset zoom on the moving club
+        expect(movingClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(movingZoomValue.innerHTML).toBe('100%');
+        expect(movingZoomIn).not.toBeDisabled();
+        expect(movingZoomOut).not.toBeDisabled();
+
+        // reset zoom on the static club
+        expect(staticClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(staticZoomValue.innerHTML).toBe('100%');
+        expect(staticZoomIn).not.toBeDisabled();
+        expect(staticZoomOut).not.toBeDisabled();
+
+        // reset the orientation
+        expect(staticClub.style.getPropertyValue("--static-angle")).toBe('0');
+    })
+})
+
+
+// test resetSlider
+test('Reset to default view for juggling ball', () => {
+    const prop = document.getElementById("prop-options");
+    const propButton = document.getElementById("prop-button");
+    const colourSlider = document.getElementById("colourSlider");
+    const ball = document.getElementById("clubBody");
+    const option = document.getElementById("options");
+    const img = document.getElementById("img");
+    const button = document.getElementById("view-button");
+    const canvasBall = document.getElementById("canvas_ball");
+    const stillBallSvg = document.getElementById("ball_still");
+    const resetButton = document.getElementById("reset-simulator");
+    const staticClub = document.getElementById("static-transform");
+    const staticZoomOut = document.getElementById("static-zoom-out");
+    const staticZoomIn = document.getElementById("static-zoom-in");
+    const staticZoomValue = document.getElementById("static-zoom-value");
+    const rotateLeft = document.getElementById("static-rotate-left");;
+    const visualStatic = document.getElementById("static-visual");
+    const brightnessStatic = document.getElementById("static-brightness");
+    const brightOutputStatic = document.getElementById("static-brightness-value");
+    const saturationStatic = document.getElementById("static-saturation");
+    const satOutputStatic = document.getElementById("static-saturation-value");
+
+
+    expect(colourSlider).not.toBeNull();
+    expect(canvasBall).not.toBeNull();
+    expect(stillBallSvg).not.toBeNull();
+    expect(option).not.toBeNull();
+    expect(img).not.toBeNull();
+    expect(button).not.toBeNull();
+
+    expect(resetButton).not.toBeNull();
+    expect(staticClub).not.toBeNull();
+
+    expect(staticZoomIn).not.toBeNull();
+    expect(staticZoomOut).not.toBeNull();
+    expect(staticZoomValue).not.toBeNull();
+    expect(rotateLeft).not.toBeNull();
+    
+    expect(saturationStatic).not.toBeNull();
+    expect(satOutputStatic).not.toBeNull();
+    expect(visualStatic).not.toBeNull();
+    expect(brightnessStatic).not.toBeNull();
+    expect(brightOutputStatic).not.toBeNull();
+
+    prop.value = "ball";
+    propButton.click();
+
+    colourSlider.value = "145";    
+    colourSlider.dispatchEvent(new Event("input"));
+
+    // lower the brightness and saturation of the juggling ball
+    brightnessStatic.value = "50";    
+    brightnessStatic.dispatchEvent(new Event("input"));
+    brightnessStatic.value = "50";    
+    brightnessStatic.dispatchEvent(new Event("input"));
+
+    // Zoom out on the static club
+    staticZoomOut.click();
+
+    // rotate club to the left
+    rotateLeft.click();
+
+    document.addEventListener("DOMContentLoaded", function () {
+        resetButton.click();
+        expect(ball.getAttribute("fill")).toBe('grey');
+        expect(canvasBall.style.display).toBe('none');
+        expect(stillBallSvg.style.display).toBe('block');
+
+        // reset brightness and saturation
+        expect(visualStatic.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputStatic.innerHTML).toBe("100%");
+        expect(visualStatic.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputStatic.innerHTML).toBe("100%");
+
+        // reset zoom 
+        expect(staticClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(staticZoomValue.innerHTML).toBe('100%');
+        expect(staticZoomIn).not.toBeDisabled();
+        expect(staticZoomOut).not.toBeDisabled();
+
+        // reset the orientation
+        expect(staticClub.style.getPropertyValue("--static-angle")).toBe('0');
+
+        // Change the color to a mode and reset
+        option.value = 'p1_8_air';
+        button.click();  
+        expect(img.src).toContain('img/p1_8_air.png');
+
+        resetButton.click();
+        // reset the color of the ball
+        expect(ball.getAttribute("fill")).toBe('grey');
+        
+        // reset brightness and saturation for the ball
+        expect(visualStatic.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputStatic.innerHTML).toBe("100%");
+        expect(visualStatic.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputStatic.innerHTML).toBe("100%");
+
+        // reset zoom on the static club
+        expect(staticClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(staticZoomValue.innerHTML).toBe('100%');
+        expect(staticZoomIn).not.toBeDisabled();
+        expect(staticZoomOut).not.toBeDisabled();
+
+        // reset the orientation
+        expect(staticClub.style.getPropertyValue("--static-angle")).toBe('0');
+    })
+})
+
+// test resetSlider
+test('Reset to default view for ring', () => {
+    const prop = document.getElementById("prop-options");
+    const propButton = document.getElementById("prop-button");
+    const colourSlider = document.getElementById("colourSlider");
+    const ring = document.getElementById("clubBody");
+    const option = document.getElementById("options");
+    const img = document.getElementById("img");
+    const button = document.getElementById("view-button");
+    const canvasRing = document.getElementById("canvas_ball");
+    const stillRingSvg = document.getElementById("ball_still");
+    const resetButton = document.getElementById("reset-simulator");
+    const staticClub = document.getElementById("static-transform");
+    const staticZoomOut = document.getElementById("static-zoom-out");
+    const staticZoomIn = document.getElementById("static-zoom-in");
+    const staticZoomValue = document.getElementById("static-zoom-value");
+    const rotateLeft = document.getElementById("static-rotate-left");;
+    const visualStatic = document.getElementById("static-visual");
+    const brightnessStatic = document.getElementById("static-brightness");
+    const brightOutputStatic = document.getElementById("static-brightness-value");
+    const saturationStatic = document.getElementById("static-saturation");
+    const satOutputStatic = document.getElementById("static-saturation-value");
+
+
+    expect(colourSlider).not.toBeNull();
+    expect(canvasRing).not.toBeNull();
+    expect(stillRingSvg).not.toBeNull();
+    expect(option).not.toBeNull();
+    expect(img).not.toBeNull();
+    expect(button).not.toBeNull();
+
+    expect(resetButton).not.toBeNull();
+    expect(staticClub).not.toBeNull();
+
+    expect(staticZoomIn).not.toBeNull();
+    expect(staticZoomOut).not.toBeNull();
+    expect(staticZoomValue).not.toBeNull();
+    expect(rotateLeft).not.toBeNull();
+    
+    expect(saturationStatic).not.toBeNull();
+    expect(satOutputStatic).not.toBeNull();
+    expect(visualStatic).not.toBeNull();
+    expect(brightnessStatic).not.toBeNull();
+    expect(brightOutputStatic).not.toBeNull();
+
+    prop.value = "ring";
+    propButton.click();
+
+    colourSlider.value = "145";    
+    colourSlider.dispatchEvent(new Event("input"));
+
+    // lower the brightness and saturation of the juggling ball
+    brightnessStatic.value = "50";    
+    brightnessStatic.dispatchEvent(new Event("input"));
+    brightnessStatic.value = "50";    
+    brightnessStatic.dispatchEvent(new Event("input"));
+
+    // Zoom out on the static club
+    staticZoomOut.click();
+
+    // rotate club to the left
+    rotateLeft.click();
+
+    document.addEventListener("DOMContentLoaded", function () {
+        resetButton.click();
+        expect(ring).toBe('grey');
+        expect(canvasRing.style.display).toBe('none');
+        expect(stillRingSvg.style.display).toBe('block');
+
+        // reset brightness and saturation
+        expect(visualStatic.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputStatic.innerHTML).toBe("100%");
+        expect(visualStatic.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputStatic.innerHTML).toBe("100%");
+
+        // reset zoom 
+        expect(staticClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(staticZoomValue.innerHTML).toBe('100%');
+        expect(staticZoomIn).not.toBeDisabled();
+        expect(staticZoomOut).not.toBeDisabled();
+
+        // reset the orientation
+        expect(staticClub.style.getPropertyValue("--static-angle")).toBe('0');
+
+        // Change the color to a mode and reset
+        option.value = 'p1_8_air';
+        button.click();  
+        expect(img.src).toContain('img/p1_8_air.png');
+
+        resetButton.click();
+        // reset the color of the ball
+        expect(ring.getAttribute("fill")).toBe('grey');
+        
+        // reset brightness and saturation for the ball
+        expect(visualStatic.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputStatic.innerHTML).toBe("100%");
+        expect(visualStatic.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputStatic.innerHTML).toBe("100%");
+
+        // reset zoom on the static club
+        expect(staticClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(staticZoomValue.innerHTML).toBe('100%');
+        expect(staticZoomIn).not.toBeDisabled();
+        expect(staticZoomOut).not.toBeDisabled();
+
+        // reset the orientation
+        expect(staticClub.style.getPropertyValue("--static-angle")).toBe('0');
+    })
+})
+
+// test resetSlider
+test('Reset to default view for the poi', () => {
+    const prop = document.getElementById("prop-options");
+    const propButton = document.getElementById("prop-button");
+    const colourSlider = document.getElementById("colourSlider");
+    const poi = document.getElementById("clubBody");
+    const poiMov = document.getElementById("BodyMov");
+    const stillPoiSvg = document.getElementById("poi_still");
+    const svgMovPoi = document.getElementById("poi_moving");
+    const option = document.getElementById("options");
+    const img = document.getElementById("img");
+    const button = document.getElementById("view-button");
+    const canvasPoiMov = document.getElementById("canvas_poi_moving");
+    const canvasPoi = document.getElementById("canvas_poi");
+    const resetButton = document.getElementById("reset-simulator");
+    const control = document.getElementById("moving-speed");
+    const label = document.getElementById("moving-speed-value");
+    const staticClub = document.getElementById("static-transform");
+    const staticZoomOut = document.getElementById("static-zoom-out");
+    const staticZoomIn = document.getElementById("static-zoom-in");
+    const staticZoomValue = document.getElementById("static-zoom-value");
+    const movingZoomOut = document.getElementById("static-zoom-out");
+    const movingZoomIn = document.getElementById("static-zoom-in");
+    const movingZoomValue = document.getElementById("moving-zoom-value");
+    const movingClub = document.getElementById("clubDivision");
+    const rotateLeft = document.getElementById("static-rotate-left");
+    const visualMov = document.getElementById("moving-visual");
+    const brightnessMov = document.getElementById("moving-brightness");
+    const brightOutputMov = document.getElementById("moving-brightness-value");
+    const visualStatic = document.getElementById("static-visual");
+    const brightnessStatic = document.getElementById("static-brightness");
+    const brightOutputStatic = document.getElementById("static-brightness-value");
+    const saturationMov = document.getElementById("moving-saturation");;
+    const satOutputMov = document.getElementById("moving-saturation-value");
+    const saturationStatic = document.getElementById("static-saturation");
+    const satOutputStatic = document.getElementById("static-saturation-value");
+
+    expect(poi).not.toBeNull();
+    expect(poiMov).not.toBeNull();
+    expect(colourSlider).not.toBeNull();
+    expect(stillPoiSvg).not.toBeNull();
+    expect(svgMovPoi).not.toBeNull();
+    expect(option).not.toBeNull();
+    expect(img).not.toBeNull();
+    expect(button).not.toBeNull();
+
+    expect(canvasPoi).not.toBeNull();
+    expect(canvasPoiMov).not.toBeNull();
+    expect(resetButton).not.toBeNull();
+    expect(staticClub).not.toBeNull();
+
+    expect(control).not.toBeNull();
+    expect(label).not.toBeNull();
+
+    expect(staticZoomIn).not.toBeNull();
+    expect(staticZoomOut).not.toBeNull();
+    expect(staticZoomValue).not.toBeNull();
+    expect(movingZoomIn).not.toBeNull();
+    expect(movingZoomOut).not.toBeNull();
+    expect(movingZoomValue).not.toBeNull();
+    expect(movingClub).not.toBeNull();
+    expect(rotateLeft).not.toBeNull();
+    
+    expect(visualMov).not.toBeNull();
+    expect(brightnessMov).not.toBeNull();
+    expect(brightOutputMov).not.toBeNull();
+    expect(visualStatic).not.toBeNull();
+    expect(brightnessStatic).not.toBeNull();
+    expect(brightOutputStatic).not.toBeNull();
+
+    expect(saturationMov).not.toBeNull();
+    expect(satOutputMov).not.toBeNull();
+    expect(saturationStatic).not.toBeNull();
+    expect(satOutputStatic).not.toBeNull();
+
+    prop.value = "poi";
+    propButton.click();
+
+    // change the body color
+    bodyButton.click();
+    colourSlider.value = "145";    
+    colourSlider.dispatchEvent(new Event("input"));
+
+    // Increase the speed of the moving club
+    control.value = "250";    
+    control.dispatchEvent(new Event("input"));
+
+    // lower the brightness and saturation of the moving club
+    brightnessMov.value = "10";    
+    brightnessMov.dispatchEvent(new Event("input"));
+    saturationMov.value = "0";    
+    saturationMov.dispatchEvent(new Event("input"));
+
+    // lower the brightness and saturation of the moving club
+    brightnessStatic.value = "50";    
+    brightnessStatic.dispatchEvent(new Event("input"));
+    saturationStatic.value = "30";    
+    saturationStatic.dispatchEvent(new Event("input"));
+
+    // Zoom in on the moving club
+    movingZoomIn.click();
+
+    // Zoom out on the static club
+    staticZoomOut.click();
+
+    // rotate club to the left
+    rotateLeft.click();
+
+    document.addEventListener("DOMContentLoaded", function () {
+        resetButton.click();
+        // didnt't test the slider values default, just the club's value
+        // reset the color of the handle and body
+        expect(poi.getAttribute("fill")).toBe('grey');
+        expect(poiMov.getAttribute("fill")).toBe("grey");
+        expect(canvasPoi.style.display).toBe('none');
+        expect(canvasPoiMov.style.display).toBe('none');
+        expect(svgMovPoi.style.display).toBe('block');
+        expect(stillPoiSvg.style.display).toBe('block');
+
+        // reset speed
+        expect(window.jestersSpeed).toBe(1);
+        expect(label.innerHTML).toBe('1.0×')
+        expect(svgMovPoi.style.animationPlayState).toBe('running');
+        expect(svgMovPoi.style.animationDuration).toBe('1s');
+
+        // reset brightness and saturation for the moving club
+        expect(visualMov.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputMov.innerHTML).toBe("100%");
+        expect(visualMov.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputMov.innerHTML).toBe("100%");
+
+        // reset brightness and saturation for the static club
+        expect(visualStatic.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputStatic.innerHTML).toBe("100%");
+        expect(visualStatic.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputStatic.innerHTML).toBe("100%");
+
+        // reset zoom on the moving club
+        expect(movingClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(movingZoomValue.innerHTML).toBe('100%');
+        expect(movingZoomIn).not.toBeDisabled();
+        expect(movingZoomOut).not.toBeDisabled();
+
+        // reset zoom on the static club
+        expect(staticClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(staticZoomValue.innerHTML).toBe('100%');
+        expect(staticZoomIn).not.toBeDisabled();
+        expect(staticZoomOut).not.toBeDisabled();
+
+        // reset the orientation
+        expect(staticClub.style.getPropertyValue("--static-angle")).toBe('0');
+
+        // Change the color to a mode and reset
+        option.value = 'p1_8_air';
+        button.click();  
+        expect(img.src).toContain('img/p1_8_air.png');
+
+        resetButton.click();
+        // reset the color of the handle and body
+        expect(stillPoiSvg.getAttribute("fill")).toBe('grey');
+        expect(svgMovPoi.getAttribute("fill")).toBe("grey");
+
+        // reset speed
+        expect(window.jestersSpeed).toBe(1);
+        expect(label.innerHTML).toBe('1.0×')
+        expect(svgMovPoi.style.animationPlayState).toBe('running');
+        expect(svgMovPoi.style.animationDuration).toBe('1s');
+
+        // reset brightness and saturation for the moving club
+        expect(visualMov.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputMov.innerHTML).toBe("100%");
+        expect(visualMov.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputMov.innerHTML).toBe("100%");
+
+        // reset brightness and saturation for the static club
+        expect(visualStatic.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputStatic.innerHTML).toBe("100%");
+        expect(visualStatic.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputStatic.innerHTML).toBe("100%");
+
+        // reset zoom on the moving club
+        expect(movingClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(movingZoomValue.innerHTML).toBe('100%');
+        expect(movingZoomIn).not.toBeDisabled();
+        expect(movingZoomOut).not.toBeDisabled();
+
+        // reset zoom on the static club
+        expect(staticClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(staticZoomValue.innerHTML).toBe('100%');
+        expect(staticZoomIn).not.toBeDisabled();
+        expect(staticZoomOut).not.toBeDisabled();
+
+        // reset the orientation
+        expect(staticClub.style.getPropertyValue("--static-angle")).toBe('0');
+    })
+})
+
+// test resetSlider
+test('Reset to default view for staff', () => {
+    const prop = document.getElementById("prop-options");
+    const propButton = document.getElementById("prop-button");
+    const colourSlider = document.getElementById("colourSlider");
+
+    const colorTopB = document.getElementById("staff-top_b");
+    const colorBottomB = document.getElementById("staff-bottom_b");
+    const colorHandleB = document.getElementById("staff-handle_b");
+    const colorTopMovB = document.getElementById("staff-top-moving_b");
+    const colorBottomMovB = document.getElementById("staff-bottom-moving_b");
+    const colorHandleMovB = document.getElementById("staff-handle-moving_b");
+    const colorTopC = document.getElementById("staff-top_c");
+    const colorBottomC = document.getElementById("staff-bottom_c");
+    const colorHandleC = document.getElementById("staff-handle_c");
+    const colorTopMovC = document.getElementById("staff-top-moving_c");
+    const colorBottomMovC = document.getElementById("staff-bottom-moving_c");
+    const colorHandleMovC = document.getElementById("staff-handle-moving_c");
+
+    const option = document.getElementById("options");
+    const img = document.getElementById("img");
+    const button = document.getElementById("view-button");
+
+    const stillStaffBallSvg = document.getElementById("staff_still_ball");
+    const svgMovStaffBall = document.getElementById("staff_moving_ball");
+    const canvasStaffBall = document.getElementById("canvas_staff_ball");
+    const canvasStaffBallMov = document.getElementById('canvas_staff_ball_moving');
+    const stillStaffCylinderSvg = document.getElementById("staff_still_cylinder");
+    const svgMovStaffCylinder = document.getElementById("staff_moving_cylinder");
+    const canvasStaffCylinder = document.getElementById("canvas_staff_cylinder");
+    const canvasStaffCylinderMov = document.getElementById('canvas_staff_cylinder_moving');
+    const staffButton = document.getElementById("staff-button");
+    let staffOption = document.getElementById("staff-option");
+
+    const staffEndColor = document.getElementById("dependently");
+
+
+    const resetButton = document.getElementById("reset-simulator");
+    const control = document.getElementById("moving-speed");
+    const label = document.getElementById("moving-speed-value");
+    const staticClub = document.getElementById("static-transform");
+    const staticZoomOut = document.getElementById("static-zoom-out");
+    const staticZoomIn = document.getElementById("static-zoom-in");
+    const staticZoomValue = document.getElementById("static-zoom-value");
+    const movingZoomOut = document.getElementById("static-zoom-out");
+    const movingZoomIn = document.getElementById("static-zoom-in");
+    const movingZoomValue = document.getElementById("moving-zoom-value");
+    const movingClub = document.getElementById("clubDivision");
+    const rotateLeft = document.getElementById("static-rotate-left");
+    const visualMov = document.getElementById("moving-visual");
+    const brightnessMov = document.getElementById("moving-brightness");
+    const brightOutputMov = document.getElementById("moving-brightness-value");
+    const visualStatic = document.getElementById("static-visual");
+    const brightnessStatic = document.getElementById("static-brightness");
+    const brightOutputStatic = document.getElementById("static-brightness-value");
+    const saturationMov = document.getElementById("moving-saturation");;
+    const satOutputMov = document.getElementById("moving-saturation-value");
+    const saturationStatic = document.getElementById("static-saturation");
+    const satOutputStatic = document.getElementById("static-saturation-value");
+
+
+    expect(colourSlider).not.toBeNull();
+    expect(colorTopB).not.toBeNull();
+    expect(colorBottomB).not.toBeNull();
+    expect(colorHandleB).not.toBeNull();
+    expect(colorTopMovB).not.toBeNull();
+    expect(colorBottomMovB).not.toBeNull();
+    expect(colorHandleMovB).not.toBeNull();
+    expect(colorTopC).not.toBeNull();
+    expect(colorBottomC).not.toBeNull();
+    expect(colorHandleC).not.toBeNull();
+    expect(colorTopMovC).not.toBeNull();
+    expect(colorBottomMovC).not.toBeNull();
+    expect(colorHandleMovC).not.toBeNull();
+
+    expect(option).not.toBeNull();
+    expect(img).not.toBeNull();
+    expect(button).not.toBeNull();
+
+    expect(stillStaffBallSvg).not.toBeNull();
+    expect(svgMovStaffBall).not.toBeNull();
+    expect(canvasStaffBall).not.toBeNull();
+    expect(canvasStaffBallMov).not.toBeNull();
+    expect(stillStaffCylinderSvg).not.toBeNull();
+    expect(svgMovStaffCylinder).not.toBeNull();
+    expect(canvasStaffCylinder).not.toBeNull();
+    expect(canvasStaffCylinderMov).not.toBeNull();
+    expect(staffEndColor).not.toBeNull();
+    expect(resetButton).not.toBeNull();
+    expect(staticClub).not.toBeNull();
+
+    expect(control).not.toBeNull();
+    expect(label).not.toBeNull();
+
+    expect(staticZoomIn).not.toBeNull();
+    expect(staticZoomOut).not.toBeNull();
+    expect(staticZoomValue).not.toBeNull();
+    expect(movingZoomIn).not.toBeNull();
+    expect(movingZoomOut).not.toBeNull();
+    expect(movingZoomValue).not.toBeNull();
+    expect(movingClub).not.toBeNull();
+    expect(rotateLeft).not.toBeNull();
+    
+    expect(visualMov).not.toBeNull();
+    expect(brightnessMov).not.toBeNull();
+    expect(brightOutputMov).not.toBeNull();
+    expect(visualStatic).not.toBeNull();
+    expect(brightnessStatic).not.toBeNull();
+    expect(brightOutputStatic).not.toBeNull();
+
+    expect(saturationMov).not.toBeNull();
+    expect(satOutputMov).not.toBeNull();
+    expect(saturationStatic).not.toBeNull();
+    expect(satOutputStatic).not.toBeNull();
+
+    prop.value = "staff";
+    propButton.click();
+    // Test staff with ball ends
+    staffOption.value = "ball";
+    staffButton.click();
+
+    // change the handle color
+    handleButton.click();
+    colourSlider.value = "20";    
+    colourSlider.dispatchEvent(new Event("input"));
+
+    // change the top end
+    bodyButton.click();
+    colourSlider.value = "145";    
+    colourSlider.dispatchEvent(new Event("input"));
+
+    // change the bottom end
+    bodyButton2.click();
+    colourSlider.value = "145";    
+    colourSlider.dispatchEvent(new Event("input"));
+
+    // Increase the speed of the moving club
+    control.value = "250";    
+    control.dispatchEvent(new Event("input"));
+
+    // lower the brightness and saturation of the moving club
+    brightnessMov.value = "10";    
+    brightnessMov.dispatchEvent(new Event("input"));
+    saturationMov.value = "0";    
+    saturationMov.dispatchEvent(new Event("input"));
+
+    // lower the brightness and saturation of the moving club
+    brightnessStatic.value = "50";    
+    brightnessStatic.dispatchEvent(new Event("input"));
+    saturationStatic.value = "30";    
+    saturationStatic.dispatchEvent(new Event("input"));
+
+    // Zoom in on the moving club
+    movingZoomIn.click();
+
+    // Zoom out on the static club
+    staticZoomOut.click();
+
+    // rotate club to the left
+    rotateLeft.click();
+
+    document.addEventListener("DOMContentLoaded", function () {
+        resetButton.click();
+        // didnt't test the slider values default, just the club's value
+        // reset the color of the handle and body
+        expect(colorHandleB.getAttribute("fill")).toBe('white');
+        expect(colorHandleMovB.getAttribute("fill")).toBe('white');
+        expect(colorTopB.getAttribute("fill")).toBe('grey');
+        expect(colorTopMovB.getAttribute("fill")).toBe("grey");
+        expect(colorBottomB.getAttribute("fill")).toBe('grey');
+        expect(colorBottomMovB.getAttribute("fill")).toBe("grey");
+        expect(canvasStaffBall.style.display).toBe('none');
+        expect(canvasStaffBallMov.style.display).toBe('none');
+        expect(stillStaffBallSvg.style.display).toBe('block');
+        expect(svgMovStaffBall.style.display).toBe('block');
+
+        // reset speed
+        expect(window.jestersSpeed).toBe(1);
+        expect(label.innerHTML).toBe('1.0×')
+        expect(svgMovStaffBall.style.animationPlayState).toBe('running');
+        expect(svgMovStaffBall.style.animationDuration).toBe('1s');
+
+        // reset brightness and saturation for the moving club
+        expect(visualMov.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputMov.innerHTML).toBe("100%");
+        expect(visualMov.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputMov.innerHTML).toBe("100%");
+
+        // reset brightness and saturation for the static club
+        expect(visualStatic.style.getPropertyValue("--visual-brightness")).toBe('1.0');
+        expect(brightOutputStatic.innerHTML).toBe("100%");
+        expect(visualStatic.style.getPropertyValue("--visual-saturation")).toBe('1.0');
+        expect(satOutputStatic.innerHTML).toBe("100%");
+
+        // reset zoom on the moving club
+        expect(movingClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(movingZoomValue.innerHTML).toBe('100%');
+        expect(movingZoomIn).not.toBeDisabled();
+        expect(movingZoomOut).not.toBeDisabled();
+
+        // reset zoom on the static club
+        expect(staticClub.style.getPropertyValue("--preview-zoom")).toBe('1');
+        expect(staticZoomValue.innerHTML).toBe('100%');
+        expect(staticZoomIn).not.toBeDisabled();
+        expect(staticZoomOut).not.toBeDisabled();
+
+        // reset the orientation
+        expect(staticClub.style.getPropertyValue("--static-angle")).toBe('0');
+
+        // Test staff with cylinder ends
+        staffOption.value = "cylinder";
+        staffButton.click();
+
+        // Change the color to a mode and reset
+        option.value = 'p1_8_air';
+        button.click();  
+        expect(img.src).toContain('img/p1_8_air.png');
+
+        resetButton.click();
+        // reset the color of the handle and body
+        expect(colorHandleC.getAttribute("fill")).toBe('white');
+        expect(colorHandleMovC.getAttribute("fill")).toBe('white');
+        expect(colorTopC.getAttribute("fill")).toBe('grey');
+        expect(colorTopMovC.getAttribute("fill")).toBe("grey");
+        expect(colorBottomC.getAttribute("fill")).toBe('grey');
+        expect(colorBottomMovC.getAttribute("fill")).toBe("grey");
+        expect(canvasStaffCylinder.style.display).toBe('none');
+        expect(canvasStaffCylinderMov.style.display).toBe('none');
+        expect(stillStaffCylinderSvg.style.display).toBe('block');
+        expect(svgMovStaffCylinder.style.display).toBe('block');
+
+        // reset speed
+        expect(window.jestersSpeed).toBe(1);
+        expect(label.innerHTML).toBe('1.0×')
+        expect(svgMovStaffCylinder.style.animationPlayState).toBe('running');
+        expect(svgMovStaffCylinder.style.animationDuration).toBe('1s');
 
         // reset brightness and saturation for the moving club
         expect(visualMov.style.getPropertyValue("--visual-brightness")).toBe('1.0');

@@ -22,12 +22,17 @@
             </div>
 
             <!-- Navigation Buttons -->
-            <div style="display: flex; gap: 10px; align-items: center;">
+            <div class="studio-nav">
                 <!-- onclick added so the current state is saved before navigating to the 3D simulator -->
                 <a th:href="@{/simulator}" onclick="saveStateAndRedirect(event, '/simulator')" class="back-button"
                     style="background: #2563eb; color: white; border-color: #2563eb;">
                     <i data-lucide="box"></i>
                     <span>3D Simulator</span>
+                </a>
+
+                <a th:href="@{/jugglinganimation}" href="/jugglinganimation" id="animationGuideButton" class="back-button animation-guide-button">
+                    <i data-lucide="play-circle"></i>
+                    <span>Animation Guide</span>
                 </a>
 
                 <a th:href="@{/viewsavedprojects}" href="/viewsavedprojects" class="back-button"
@@ -47,19 +52,13 @@
                 <h1>2D Simulation</h1>
                 <p>
                     Design, customize, and preview your
-                    LED juggling prop. <!--in real time.-->
+                    LED juggling prop.
                 </p>
             </section>
             <section class="universal-controls">
                 <div class="universal-intro">
                     <i data-lucide="settings"></i>
                     <div class="universal-section" >
-                        <!-- <h2 id="universal-heading">
-                            Design Controls
-                        </h2>
-                        <p>
-                            Test and explore colours and lighting effects on a rotating club preview.
-                        </p> -->
                         <h2>Choose a prop</h2>
                         <form class="mode-form" onsubmit="return false">
                             <select id="prop-options">
@@ -248,7 +247,7 @@
                                     </svg>
                                     <svg id="poi_moving" width="150" height="350" viewBox="0 0 150 300">
                                         <circle id="poi-color_mov" r="30" cx="65" cy="290" fill="grey"></circle>
-                                        <line x1="65" x2="65" y1="260" y2="140" style="stroke:white;stroke-width:4"></line>
+                                        <line x1="65" x2="65" y1="260" y2="140" style="stroke:white; stroke-width:4"></line>
                                     </svg>
                                     <svg id="staff_moving_ball" width="150" height="350"viewBox="0 0 150 300">
                                         <circle id="staff-top-moving_b" r="25" cx="75" cy="35" fill="grey"></circle>
@@ -356,13 +355,7 @@
                                         <circle id="ball-color" r="60" cx="83" cy="140" fill="grey"></circle>
                                     </svg>
                                     <svg id="ring_still" width="250" height="300" viewBox="0 0 250 200">
-                                        <circle id="ring-color" r="100" cx="120" cy="140" fill="grey"></circle>
-                                        <!-- <defs> -->
-                                            <!-- <clipPath id="hole_cutout"> -->
-                                        <circle r="75" cx="120" cy="140" fill-rule="evenodd"></circle>
-                                            <!-- </clipPath>
-                                        </defs> -->
-                                        <!-- <path id="ring-color" d="M 120, 140 Q 220,240 320,340 Q 420,340 420,240 Q 420,240 220,240 Q 120,240 120,140" fill="green"></path> -->
+                                        <circle id="ring-color" r="100" cx="120" cy="140" fill="none" stroke="grey" stroke-width="40" ></circle>
                                     </svg>
                                     <svg id="poi_still" width="150" height="350" viewBox="0 0 150 300">
                                         <circle id="poi-color" r="30" cx="65" cy="290" fill="grey"></circle>
@@ -483,15 +476,35 @@
                 let uiBrightness = rawBrightness <= 2 ? rawBrightness * 100 : rawBrightness;
                 let uiSaturation = rawSaturation <= 2 ? rawSaturation * 100 : rawSaturation;
 
+                // Full options saved by the 3D page (staff knobs, poi / ring colours...), if any
+                let saved = {};
+                try {
+                    saved = serverSave.optionsJson ? JSON.parse(serverSave.optionsJson) : {};
+                } catch (e) {
+                    saved = {};
+                }
+
+                // Main colour of the prop: older saves only have productColor / bodyColor
+                // (3D saves store the main colour of ball / poi / ring / staff in productColor)
+                const main = serverSave.productColor;
+                const second = serverSave.bodyColor;
+
                 // Package into 2D expected structure
                 const tempSelectionData = {
+                    ...saved,
                     UID: serverSave.uid || serverSave.UID,
                     projectname: serverSave.projectname,
                     productType: serverSave.productType,
                     productColor: serverSave.productColor,
                     bodyColor: serverSave.bodyColor,
-                    handleColor: serverSave.productColor,
-                    ballColor: serverSave.ballColor || '',
+                    handleColor: saved.handleColor || serverSave.productColor,
+                    ballColor: saved.ballColor || main,
+                    ringColor: saved.ringColor || main,
+                    poiHeadColor: saved.poiHeadColor || main,
+                    colorKnob1: saved.colorKnob1 || main,
+                    colorKnob2: saved.colorKnob2 || main,
+                    colorStaff: saved.colorStaff || second,
+                    knobType: saved.knobType || 'ball',
                     
                     brightness: serverSave.brightness ? Number(serverSave.brightness) : 1,
                     saturation: serverSave.saturation ? Number(serverSave.saturation) : 1,
@@ -510,6 +523,7 @@
     <script th:src="@{/2d-sim/speed.js}"></script>
     <script type="module" th:src="@{/2d-sim/controls.js}"></script>
     <script type="module" th:src="@{/2d-sim/prop.js}"></script>
+    <script defer th:src="@{/2d-sim/animation-guide.js}"></script>
     <!-- Lucide icons initialization -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
