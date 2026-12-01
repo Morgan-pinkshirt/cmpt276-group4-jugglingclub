@@ -23,6 +23,29 @@
 
             <!-- Navigation Buttons -->
             <div class="studio-nav">
+                <form id="savingform2d"  method="post">
+                     <!-- action="/saving2d" -->
+                    <label for="projectname" style="font-size: 0.85rem; color: #ffffff; font-weight: 500;">Project
+                Name:</label>
+            <input type="text" id="projectname" name="projectname" th:value="${currentSave.projectname}" required
+                placeholder="Enter project name...">
+            <input type="submit" value="Save Creation" class="save-btn" style="margin-top: 4px;">
+
+            <!-- Hidden fields -->
+            <input type="text" name="productType" id="productType" th:value="${currentSave.productType}">
+            <input type="text" name="productColor" id="productColor" th:value="${currentSave.productColor}">
+            <input type="text" name="bodyColor" id="bodyColor" th:value="${currentSave.bodyColor}">
+            <input type="text" name="UID" th:value="${UID} ?:'new'">
+            <input type="text" name="brightness" id="hbright" th:value="${currentSave.brightness}">
+            <input type="text" name="saturation" id="hsat" th:value="${currentSave.saturation}">
+            <input type="text" name="effect" id="heffect" th:value="${currentSave.effect}">
+        
+            <!-- All design options (staff knobs, poi colors, ball color...) as JSON, filled by savingsim.js -->
+            <input type="text" name="optionsJson" id="hoptionsJson">
+            <!-- Options of the opened save, read by state.js to restore staff / poi settings -->
+            <input type="text" id="savedOptionsJson" th:value="${currentSave.optionsJson}">
+                </form>
+                <input type="text", id="ballColor",th:value="${currentSave.bodyColor}">
                 <!-- onclick added so the current state is saved before navigating to the 3D simulator -->
                 <a th:href="@{/simulator}" onclick="saveStateAndRedirect(event, '/simulator')" class="back-button"
                     style="background: #2563eb; color: white; border-color: #2563eb;">
