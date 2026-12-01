@@ -17,3 +17,5 @@ The modes/lightning effects were taken from the visionclubs-mode PDF: https://fl
 
 3D models used for future features were taken from <sketchfab.com>.
 
+NOTE: the reason 24johnsonl0556-byte have so little push is due to sunk loss fallacy of trying to convert jugglinglab repo into something usuble for this project: https://github.com/jkboyce/jugglinglab
+
