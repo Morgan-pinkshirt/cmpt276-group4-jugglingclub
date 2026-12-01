@@ -476,15 +476,35 @@
                 let uiBrightness = rawBrightness <= 2 ? rawBrightness * 100 : rawBrightness;
                 let uiSaturation = rawSaturation <= 2 ? rawSaturation * 100 : rawSaturation;
 
+                // Full options saved by the 3D page (staff knobs, poi / ring colours...), if any
+                let saved = {};
+                try {
+                    saved = serverSave.optionsJson ? JSON.parse(serverSave.optionsJson) : {};
+                } catch (e) {
+                    saved = {};
+                }
+
+                // Main colour of the prop: older saves only have productColor / bodyColor
+                // (3D saves store the main colour of ball / poi / ring / staff in productColor)
+                const main = serverSave.productColor;
+                const second = serverSave.bodyColor;
+
                 // Package into 2D expected structure
                 const tempSelectionData = {
+                    ...saved,
                     UID: serverSave.uid || serverSave.UID,
                     projectname: serverSave.projectname,
                     productType: serverSave.productType,
                     productColor: serverSave.productColor,
                     bodyColor: serverSave.bodyColor,
-                    handleColor: serverSave.productColor,
-                    ballColor: serverSave.ballColor || '',
+                    handleColor: saved.handleColor || serverSave.productColor,
+                    ballColor: saved.ballColor || main,
+                    ringColor: saved.ringColor || main,
+                    poiHeadColor: saved.poiHeadColor || main,
+                    colorKnob1: saved.colorKnob1 || main,
+                    colorKnob2: saved.colorKnob2 || main,
+                    colorStaff: saved.colorStaff || second,
+                    knobType: saved.knobType || 'ball',
                     
                     brightness: serverSave.brightness ? Number(serverSave.brightness) : 1,
                     saturation: serverSave.saturation ? Number(serverSave.saturation) : 1,

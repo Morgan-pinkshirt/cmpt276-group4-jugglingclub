@@ -9,6 +9,7 @@ let handleColour = 0;
 
 let hasCustomBodyColor = false;
 let hasCustomHandleColor = false;
+let hasCustomBody2Color = false;   // staff bottom knob
 let hasCustomEffect = false;
 let isSolidColorMode = true;
 
@@ -175,6 +176,7 @@ function changeColorStaff(knob1, knob2, handle, option) {
     } else if (selectedPart === "body2") {
         knob2.setAttribute("fill", colour);
         bodyColour2 = slider.value;
+        hasCustomBody2Color = true;
 
     } else {
         if (handle) handle.setAttribute("fill", colour);
@@ -213,6 +215,7 @@ if (resetSimBtn) {
     resetSimBtn.addEventListener("click", function () {
         hasCustomBodyColor = false;
         hasCustomHandleColor = false;
+        hasCustomBody2Color = false;
         isSolidColorMode = false;
         hasCustomEffect = false;
         bodyColour = 0;
@@ -255,18 +258,27 @@ function hexToHSL(hex) {
     return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
 }
 
+// Hue of the 2D colour slider -> hex colour (the 2D props use hsl(hue, 100%, 50%))
+function hueToHex(hue) {
+    return hslToHex(parseFloat(hue) || 0, 100, 50);
+}
+
 function saveStateAndRedirect(event, targetUrl) {
     event.preventDefault();
 
-    const bodyHex = hasCustomBodyColor
-        ? hslToHex(parseFloat(typeof bodyColour !== 'undefined' ? bodyColour : 0), 100, 50)
-        : DEFAULT_3D_BODY;
-
-    const handleHex = hasCustomHandleColor
-        ? hslToHex(parseFloat(typeof handleColour !== 'undefined' ? handleColour : 0), 100, 50)
-        : DEFAULT_3D_HANDLE;
+    // body = club body / ball / ring / poi head / staff top knob
+    const bodyHex = hasCustomBodyColor ? hueToHex(bodyColour) : DEFAULT_3D_BODY;
+    // handle = club handle / staff shaft
+    const handleHex = hasCustomHandleColor ? hueToHex(handleColour) : DEFAULT_3D_HANDLE;
 
     const productTypeVal = document.getElementById('prop-options')?.value || 'club';
+
+    // Staff: bottom knob is the same as the top when "same colour" is ticked
+    const sameEnds = document.getElementById('dependently')?.checked;
+    const knob2Hex = sameEnds
+        ? bodyHex
+        : (hasCustomBody2Color ? hueToHex(bodyColour2) : DEFAULT_3D_BODY);
+    const knobType = document.getElementById('staff-option')?.value === 'cylinder' ? 'cylinder' : 'ball';
 
     const rawEffect = document.getElementById('options')?.value
         || document.getElementById('effectSelect')?.value
@@ -282,7 +294,15 @@ function saveStateAndRedirect(event, targetUrl) {
         productColor: bodyHex,
         bodyColor: bodyHex,
         handleColor: handleHex,
-        ballColor: productTypeVal === 'ball' ? bodyHex : '',
+        // Colours of the other props, read by the 3D page (state.js)
+        ballColor: bodyHex,
+        ringColor: bodyHex,
+        poiHeadColor: bodyHex,
+        poiTetherColor: '#ffffff', // the 2D poi tether is always white
+        knobType: knobType,
+        colorKnob1: bodyHex,
+        colorKnob2: knob2Hex,
+        colorStaff: handleHex,
 
         brightness: 1,
         saturation: 1,
@@ -291,8 +311,9 @@ function saveStateAndRedirect(event, targetUrl) {
 
     sessionStorage.setItem('tempSelection', JSON.stringify(currentSelection));
     window.location.href = targetUrl;
-    window.saveStateAndRedirect = saveStateAndRedirect;
 }
+// script.js is a module, so the page's onclick="saveStateAndRedirect(...)" needs it on window
+window.saveStateAndRedirect = saveStateAndRedirect;
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -321,30 +342,63 @@ document.addEventListener("DOMContentLoaded", function () {
             effectEl.dispatchEvent(new Event('change'));
         }
 
-        const bodyHex = data.bodyColor || data.productColor;
-        const handleHex = data.handleColor;
+        const type = data.productType || 'club';
+        // Main colour of each prop type, as sent by the 3D page
+        const mainHex = (type === 'ball' ? data.ballColor
+            : type === 'ring' ? data.ringColor
+            : type === 'poi' ? data.poiHeadColor
+            : type === 'staff' ? data.colorKnob1
+            : data.bodyColor) || data.bodyColor || data.productColor;
+        const handleHex = type === 'staff'
+            ? (data.colorStaff || data.handleColor)
+            : data.handleColor;
+        const knob2Hex = data.colorKnob2 || mainHex;
 
-        if (bodyHex && typeof hexToHSL === 'function') {
-            hasCustomBodyColor = bodyHex.toLowerCase() !== DEFAULT_3D_BODY.toLowerCase();
-            const bodyHsl = hexToHSL(bodyHex);
-            bodyColour = bodyHsl.h;
-            let bodyStr = `hsl(${bodyHsl.h}, ${bodyHsl.s}%, ${bodyHsl.l}%)`;
-            if (typeof club !== 'undefined' && club) club.setAttribute("fill", bodyStr);
-            if (typeof clubMov !== 'undefined' && clubMov) clubMov.setAttribute("fill", bodyStr);
+        if (mainHex) {
+            hasCustomBodyColor = mainHex.toLowerCase() !== DEFAULT_3D_BODY.toLowerCase();
+            bodyColour = hexToHSL(mainHex).h;
         }
-
-        if (handleHex && typeof hexToHSL === 'function') {
+        if (handleHex) {
             hasCustomHandleColor = handleHex.toLowerCase() !== DEFAULT_3D_HANDLE.toLowerCase();
-            const handleHsl = hexToHSL(handleHex);
-            handleColour = handleHsl.h;
-            let handleStr = `hsl(${handleHsl.h}, ${handleHsl.s}%, ${handleHsl.l}%)`;
-            if (typeof handle !== 'undefined' && handle) handle.setAttribute("fill", handleStr);
-            if (typeof handleMov !== 'undefined' && handleMov) handleMov.setAttribute("fill", handleStr);
+            handleColour = hexToHSL(handleHex).h;
+        }
+        if (type === 'staff' && knob2Hex) {
+            hasCustomBody2Color = knob2Hex.toLowerCase() !== DEFAULT_3D_BODY.toLowerCase();
+            bodyColour2 = hexToHSL(knob2Hex).h;
+            const staffOptionEl = document.getElementById('staff-option');
+            if (staffOptionEl && data.knobType) staffOptionEl.value = data.knobType;
+            const sameEndsEl = document.getElementById('dependently');
+            if (sameEndsEl) sameEndsEl.checked = knob2Hex.toLowerCase() === (mainHex || '').toLowerCase();
         }
 
-        if (typeof slider !== 'undefined' && slider) {
-            slider.value = (typeof selectedPart !== 'undefined' && selectedPart === 'handle') ? handleColour : bodyColour;
+        // Paint the SVGs by id (moving.js may not have set its variables yet at this point)
+        const paint = (id, hex, attr = 'fill') => {
+            const el = document.getElementById(id);
+            if (el && hex) el.setAttribute(attr, hex);
+        };
+        if (type === 'club') {
+            ['clubBody', 'BodyMov'].forEach((id) => paint(id, mainHex));
+            ['clubHandle', 'HandleMov'].forEach((id) => paint(id, handleHex));
+        } else if (type === 'ball') {
+            paint('ball-color', mainHex);
+        } else if (type === 'ring') {
+            paint('ring-color', mainHex, 'stroke');
+        } else if (type === 'poi') {
+            paint('poi-color', mainHex);
+            paint('poi-color_mov', mainHex);
+        } else if (type === 'staff') {
+            ['_b', '_c'].forEach((s) => {
+                paint('staff-top' + s, mainHex);
+                paint('staff-top-moving' + s, mainHex);
+                paint('staff-bottom' + s, knob2Hex);
+                paint('staff-bottom-moving' + s, knob2Hex);
+                paint('staff-handle' + s, handleHex);
+                paint('staff-handle-moving' + s, handleHex);
+            });
         }
+
+        const sliderEl = document.getElementById('colourSlider');
+        if (sliderEl) sliderEl.value = bodyColour;
 
         sessionStorage.removeItem('tempSelection');
         requestAnimationFrame(() => {
@@ -353,6 +407,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (propButton) {
             propButton.click();
+        }
+
+        // The prop button always shows the ball-knob staff: switch shape if the design uses cylinders
+        const staffButtonEl = document.getElementById('staff-button');
+        if (type === 'staff' && data.knobType === 'cylinder' && staffButtonEl) {
+            staffButtonEl.click();
         }
 
         if (data.effect && data.effect !== 'none' && effectButton) {

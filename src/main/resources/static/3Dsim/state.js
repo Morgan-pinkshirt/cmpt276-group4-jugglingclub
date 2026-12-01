@@ -9,7 +9,11 @@ function saveStateAndRedirect(event, targetUrl) {
     const bodyHex = document.getElementById('bodyColor')?.value
         || (typeof originalBodyHex !== 'undefined' ? originalBodyHex : '#ffffff');
 
+    // All design options (poi / ring / staff colours, knob type, brightness...) so 2D can show any prop
+    const fullOptions = window.JesterStateBridge?.collect3DDesignOptions?.() || {};
+
     const currentSelection = {
+        ...fullOptions,
         UID: document.querySelector('input[name="UID"]')?.value || document.getElementById('UID')?.value || 'new',
         projectname: document.getElementById('projectName')?.value || document.getElementById('projectname')?.value || 'My Project',
         productType: document.getElementById('propTypeSelector')?.value || document.getElementById('productType')?.value || 'club',
@@ -19,8 +23,8 @@ function saveStateAndRedirect(event, targetUrl) {
         handleColor: handleHex,
         ballColor: document.getElementById('ballColor')?.value || '',
 
-        brightness: 1,
-        saturation: 1,
+        brightness: fullOptions.brightness ?? 1,
+        saturation: fullOptions.saturation ?? 1,
 
         effect: document.getElementById('effectSelect')?.value || document.getElementById('effect')?.value || 'none'
     };
