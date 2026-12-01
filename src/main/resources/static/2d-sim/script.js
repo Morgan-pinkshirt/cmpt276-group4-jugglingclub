@@ -15,6 +15,47 @@ let isSolidColorMode = true;
 const DEFAULT_3D_BODY = '#808080';
 const DEFAULT_3D_HANDLE = '#ffffff';
 
+function resetDefault() {
+    selectedPart = "body";
+    bodyColour = 0;
+    bodyColour2 = 0;
+    handleColour = 0;
+}
+
+function resetClub() {
+        club.setAttribute("fill", "grey");
+        handle.setAttribute("fill", "white");
+        clubMov.setAttribute("fill", "grey");
+        handleMov.setAttribute("fill", "white");
+}
+
+function resetBall() {
+    document.getElementById(`ball-color`).setAttribute("fill", "grey");
+}
+
+function resetRing() {
+    document.getElementById(`ring-color`).setAttribute("stroke", "grey");
+}
+
+function resetPoi() {
+    document.getElementById(`poi-color`).setAttribute("fill", "grey");
+    document.getElementById(`poi-color_mov`).setAttribute("fill", "grey");
+}
+function resetStaff() {
+    staffTopBall.setAttribute("fill", "grey");
+    staffBottomBall.setAttribute("fill", "grey");
+    staffHandleBall.setAttribute("fill", "white");
+    staffTopBallMov.setAttribute("fill", "grey");
+    staffBottomBallMov.setAttribute("fill", "grey");
+    staffHandleBallMov.setAttribute("fill", "white");
+    staffTopCylinder.setAttribute("fill", "grey");
+    staffBottomCylinder.setAttribute("fill", "grey");
+    staffHandleCylinder.setAttribute("fill", "white");
+    staffTopCylinderMov.setAttribute("fill", "grey");
+    staffBottomCylinderMov.setAttribute("fill", "grey");
+    staffHandleCylinderMov.setAttribute("fill", "white");
+}
+
 function toggleColor(prop) {
     let oppositeMode;
     const staffOption = document.getElementById("staff-option");
@@ -327,4 +368,4 @@ document.addEventListener("DOMContentLoaded", function () {
 //     bodyButton.classList.add("active");
 // }
 
-export { initialize2 };
+export { initialize2, toggleColor, resetDefault, resetClub, resetBall, resetRing, resetPoi, resetStaff };

@@ -1,4 +1,5 @@
-import { clickedButton } from "./moving.js";
+import { clickedButton, hidding, bodyButton, bodyButton2, handleButton, slider } from "./moving.js";
+import { toggleColor, resetDefault, resetClub, resetBall, resetRing, resetPoi, resetStaff } from "./script.js";
 
 function initializeControl() {
     
@@ -8,12 +9,13 @@ function initializeControl() {
         document.getElementById("clubDivision");
     const staticClub =
         document.getElementById("static-transform");
-    const bodyButton =
-        document.getElementById("bodyButton");
-    const handleButton =
-        document.getElementById("handleButton");
-    const colourSlider =
-        document.getElementById("colourSlider");
+    // const bodyButton =
+    //     document.getElementById("bodyButton");
+    // const handleButton =
+    //     document.getElementById("handleButton");
+    // const colourSlider =
+    //     document.getElementById("colourSlider");
+    colourSlider = slider;
     const effectSelector =
         document.getElementById("options");
 
@@ -140,43 +142,19 @@ function initializeControl() {
     }
 
     function resetSimulator() {
-        if (typeof selectedPart !== "undefined") {
-            selectedPart = "body";
-        }
-        if (typeof bodyColour !== "undefined") {
-            bodyColour = 0;
-        }
-        if (typeof handleColour !== "undefined") {
-            handleColour = 0;
-        }
+        const prop = document.getElementById("prop-options").value;
+        toggleColor(prop);
+        resetDefault();
         bodyButton.classList.add("active");
         handleButton.classList.remove("active");
+        bodyButton2.classList.remove("active");
         colourSlider.value = 0;
 
-        document.getElementById("clubBody")
-            .setAttribute("fill", "grey");
-        document.getElementById("clubHandle")
-            .setAttribute("fill", "white");
-        document.getElementById("BodyMov")
-            .setAttribute("fill", "grey");
-        document.getElementById("HandleMov")
-            .setAttribute("fill", "white");
-
-        effectSelector.value = "p1_1_rainbow";
-        const modeName =
-            document.getElementById("mode_name");
-        modeName.textContent =
-            "Page 1 - #1 - Rainbow";
-        modeName.style.visibility = "hidden";
-
-        document.getElementById("svg_moving")
-            .style.display = "block";
-        document.getElementById("svg_still")
-            .style.display = "block";
-        document.getElementById("canvas_moving")
-            .style.display = "none";
-        document.getElementById("canvas_still")
-            .style.display = "none";
+        effectSelector.value = "none";
+        resetClub();
+        resetBall();
+        resetRing();
+        resetPoi();
 
         resetSlider("moving-brightness", 100);
         resetSlider("moving-saturation", 100);
@@ -202,6 +180,5 @@ function initializeControl() {
     updateStaticOrientation();
     clickedButton.click();
 };
-// clickedButton.click();
 
 export { initializeControl }
