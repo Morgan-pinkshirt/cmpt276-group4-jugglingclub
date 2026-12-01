@@ -835,3 +835,48 @@ a:focus-visible {
     outline: 2px solid #e9d5ff;
     outline-offset: 3px;
 }
+
+.universal-intro .mode-form {
+    min-width: 0;
+}
+
+#prop-options,
+#staff-option {
+    min-width: 0;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #9666bc;
+    border-radius: 9px;
+    background: #2e2143;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#prop-options option,
+#staff-option option {
+    background: #211633;
+    color: white;
+}
+
+#prop-button,
+#staff-button {
+    height: 38px;
+    min-width: 73px;
+    padding: 0 8px;
+    border: 1px solid #cb87ff;
+    border-radius: 9px;
+    background: linear-gradient(
+        #a04ae3,
+        #61249a
+    );
+    color: white;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+#prop-button:hover,
+#staff-button:hover {
+    filter: brightness(1.13);
+}

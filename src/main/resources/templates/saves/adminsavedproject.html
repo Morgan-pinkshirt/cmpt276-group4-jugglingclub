@@ -291,23 +291,58 @@
                                 </details>
                             </td>
                             <td>
-                                <form th:if="${project.product}"
-                                        th:action="@{/viewproject}"
-                                        method="post"
-                                        class="mc-admin-view-project-form">
-                                    <input type="hidden"
-                                            name="UID"
-                                            th:value="${project.id}">
-                                    <button type="submit"
-                                            class="mc-button mc-outline">
-                                        <i data-lucide="eye"></i>
-                                        View Project
-                                    </button>
-                                </form>
-                                <span th:if="${project.synchro}" class="mc-admin-view-only">
-                                    <i data-lucide="lock-keyhole"></i>
-                                    Summary Only
-                                </span>
+                                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                                    <form th:if="${project.product}"
+                                            th:action="@{/viewproject}"
+                                            method="post"
+                                            class="mc-admin-view-project-form">
+                                        <input type="hidden"
+                                                name="UID"
+                                                th:value="${project.id}">
+                                        <button type="submit" class="mc-button mc-outline">
+                                            <i data-lucide="eye"></i>
+                                            View 3D
+                                        </button>
+                                    </form>
+                                    <form th:if="${project.product}"
+                                            th:action="@{/admin/projects/view-2d}"
+                                            method="get"
+                                            class="mc-admin-view-project-form">
+                                        <input type="hidden"
+                                                name="UID"
+                                                th:value="${project.id}">
+                                        <button type="submit" class="mc-button mc-outline">
+                                            <i data-lucide="eye"></i>
+                                            View 2D
+                                        </button>
+                                    </form>
+                                    <span th:if="${project.synchro}" class="mc-admin-view-only">
+                                        <i data-lucide="lock-keyhole"></i>
+                                        Summary Only
+                                    </span>
+                                    <form th:if="${isJoker and project.product}"
+                                            th:action="@{/admin/projects/delete}"
+                                            method="post"
+                                            class="mc-admin-delete-form"
+                                            onsubmit="return confirm('Permanently delete this product project?');">
+                                        <input type="hidden" name="UID" th:value="${project.id}">
+                                        <button type="submit" class="mc-button mc-admin-danger">
+                                            <i data-lucide="trash-2"></i>
+                                            Delete
+                                        </button>
+                                    </form>
+                                    <form th:if="${isJoker and project.synchro}"
+                                            th:action="@{/admin/projects/delete-synchro}"
+                                            method="post"
+                                            class="mc-admin-delete-form"
+                                            onsubmit="return confirm('Permanently delete this Synchro project?');">
+                                        <input type="hidden" name="UID" th:value="${project.id}">
+                                        <button type="submit" class="mc-button mc-admin-danger">
+                                            <i data-lucide="trash-2"></i>
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     </tbody>
@@ -342,10 +377,15 @@
             </div>
             <div>
                 <h3>Administrative Access</h3>
-                <p>
-                    Product projects can be opened in the project viewer.
+                <p th:unless="${isJoker}">
+                    Product projects can be viewed in 2D or 3D.
                     Synchro projects provide timeline summaries.
-                    This dashboard does not provide editing or deletion actions.
+                    Project editing and deletion are not available to Admins.
+                </p>
+                <p th:if="${isJoker}">
+                    Product projects can be viewed in 2D or 3D.
+                    Synchro projects provide timeline summaries.
+                    Super Admins can delete projects but cannot edit them here.
                 </p>
             </div>
         </section>

@@ -5,6 +5,7 @@ import com.cmpt276.jugglingclub.models.SynchroProject;
 import com.cmpt276.jugglingclub.models.SynchroProjectRepository;
 import com.cmpt276.jugglingclub.models.user;
 import com.cmpt276.jugglingclub.models.usersRepository;
+import com.cmpt276.jugglingclub.roles.Role;
 import com.cmpt276.jugglingclub.roles.RoleService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -14,7 +15,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.cmpt276.jugglingclub.models.save;
@@ -25,7 +25,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Controller
-public class savecontroller { // this only deals with ids and stuff
+public class savecontroller {
     @Autowired
     savesRepository saveREPO;
 
@@ -41,7 +41,6 @@ public class savecontroller { // this only deals with ids and stuff
         this.roleService = roleService;
     }
 
-    // Also supports GET so we can redirect back to the edit page after saving
     @GetMapping("/customsave")
     public String loaddataGet(@RequestParam String UID, Model model, HttpSession session) {
         if (!roleService.isLoggedIn(session)) {
@@ -80,8 +79,7 @@ public class savecontroller { // this only deals with ids and stuff
         }
         model.addAttribute("currentSave", currentsave);
         model.addAttribute("UID", id);
-        return "sim/view"; // The .html extension is omitted because Thymeleaf usually resolves the
-                           // template name automatically
+        return "sim/view";
     }
 
     @PostMapping("/customsave")
@@ -89,7 +87,6 @@ public class savecontroller { // this only deals with ids and stuff
         return loaddataGet(UID, model, session);
     }
 
-    // Handles POST requests from the saved projects list to edit a project in the 2D simulator
     @PostMapping("/2d-sim")
     public String editIn2D(@RequestParam String UID, Model model, HttpSession session) {
         if (!roleService.isLoggedIn(session)) {
@@ -107,7 +104,6 @@ public class savecontroller { // this only deals with ids and stuff
         model.addAttribute("currentSave", currentsave);
         model.addAttribute("UID", id);
 
-        // Maps to templates/2d-sim/2dsim.html
         return "2d-sim/2dsim";
     }
 
@@ -127,22 +123,19 @@ public class savecontroller { // this only deals with ids and stuff
             return "redirect:/home";
         }
 
-        if (UID.equals("new")) { // If creating a new save
+        if (UID.equals("new")) {
             save object = new save(User.getName(), projectname, productType, productColor, bodyColor, brightness,
                     saturation, effect);
             if (optionsJson != null && !optionsJson.isBlank()) {
                 object.setOptionsJson(optionsJson);
             }
-            save savedObject = saveREPO.save(object); // save() returns the saved object (including the auto-generated
-                                                      // UID)
+            save savedObject = saveREPO.save(object);
 
             request.getSession(false).setAttribute("message", "Your design has been saved!");
 
-            // Keep the user on the edit page of the newly created save via the new UID
             return "redirect:/customsave?UID=" + savedObject.getUid();
         }
 
-        // If updating an existing save
         int id;
         try {
             id = Integer.parseInt(UID);
@@ -170,7 +163,6 @@ public class savecontroller { // this only deals with ids and stuff
             return "redirect:/home";
         }
 
-        // STAY ON THE CURRENT PAGE: redirect back to the same UID instead of /home
         return "redirect:/customsave?UID=" + UID;
     }
 
@@ -255,8 +247,6 @@ public class savecontroller { // this only deals with ids and stuff
         if (project != null && currentUser.getName().equals(project.getName())) {
             saveREPO.delete(project);
             request.getSession(false).setAttribute("message", "save deleted successfully");
-            // Once deleted, the project no longer exists, so we must redirect to the list
-            // page or home
             return "redirect:/viewsavedprojects";
         }
 
@@ -291,16 +281,83 @@ public class savecontroller { // this only deals with ids and stuff
 
     @PostMapping("/viewproject")
     public String viewproject(@RequestParam String UID, Model model, HttpSession session) {
+        return viewAdminProduct(UID, model, session, "sim/adminview");
+    }
+
+    @GetMapping("/admin/projects/view-2d")
+    public String viewAdminProduct2D(@RequestParam String UID, Model model, HttpSession session) {
+        return viewAdminProduct(UID, model, session, "2d-sim/adminview");
+    }
+
+    private String viewAdminProduct(String UID, Model model, HttpSession session, String template) {
         if (!roleService.isAdmin(session)) {
             return "redirect:/home";
         }
-        int id = Integer.parseInt(UID);
+        int id;
+        try {
+            id = Integer.parseInt(UID);
+        } catch (NumberFormatException e) {
+            return "redirect:/viewallsaves";
+        }
         save currentsave = saveREPO.findByUid(id).orElse(null);
         if (currentsave == null) {
             return "redirect:/viewallsaves";
         }
+        if (currentsave.getBrightness() == null) {
+            currentsave.setBrightness("1");
+        }
+        if (currentsave.getSaturation() == null) {
+            currentsave.setSaturation("1");
+        }
+        if (currentsave.getEffect() == null) {
+            currentsave.setEffect("none");
+        }
         model.addAttribute("currentSave", currentsave);
         model.addAttribute("UID", UID);
-        return "sim/adminview";
+        model.addAttribute("adminReadOnly", true);
+        model.addAttribute("canDeleteProject", roleService.getRole(session) == Role.SUPER_ADMIN);
+        return template;
+    }
+
+    @PostMapping("/admin/projects/delete")
+    public String deleteAdminProduct(@RequestParam String UID, HttpSession session) {
+        if (roleService.getRole(session) != Role.SUPER_ADMIN) {
+            return roleService.isAdmin(session) ? "redirect:/viewallsaves" : "redirect:/home";
+        }
+        int id;
+        try {
+            id = Integer.parseInt(UID);
+        } catch (NumberFormatException e) {
+            return "redirect:/viewallsaves";
+        }
+        save project = saveREPO.findById(id).orElse(null);
+        if (project == null) {
+            session.setAttribute("message", "Project not found");
+            return "redirect:/viewallsaves";
+        }
+        saveREPO.delete(project);
+        session.setAttribute("message", "Project deleted successfully");
+        return "redirect:/viewallsaves";
+    }
+
+    @PostMapping("/admin/projects/delete-synchro")
+    public String deleteAdminSynchroProject(@RequestParam String UID, HttpSession session) {
+        if (roleService.getRole(session) != Role.SUPER_ADMIN) {
+            return roleService.isAdmin(session) ? "redirect:/viewallsaves" : "redirect:/home";
+        }
+        long id;
+        try {
+            id = Long.parseLong(UID);
+        } catch (NumberFormatException e) {
+            return "redirect:/viewallsaves";
+        }
+        SynchroProject project = synchroProjectRepository.findById(id).orElse(null);
+        if (project == null) {
+            session.setAttribute("message", "Synchro project not found");
+            return "redirect:/viewallsaves";
+        }
+        synchroProjectRepository.delete(project);
+        session.setAttribute("message", "Synchro project deleted successfully");
+        return "redirect:/viewallsaves";
     }
 }

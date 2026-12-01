@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin 2D Project Viewer | The Jesters Club</title>
+    <base th:href="@{/2d-sim/}" href="/2d-sim/">
+    <link rel="stylesheet" th:href="@{/2d-sim/style.css}">
+    <link rel="stylesheet" th:href="@{/2d-sim/moving.css}">
+    <link rel="stylesheet" th:href="@{/2d-sim/sim.css}">
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <style>
+        .studio-nav form { margin: 0; }
+        .studio-header .delete-project { background: #8d2638; border-color: #e16b7b; }
+        .studio-header .delete-project:hover { background: #b33249; }
+        .admin-project-details { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; text-align: left; }
+        .admin-project-details p { margin: 0; overflow-wrap: anywhere; }
+        .admin-read-only { color: #dfb8ff; font-weight: 650; }
+        #admin-controls { display: none !important; }
+        .simulations-grid input:disabled { cursor: default; opacity: .8; }
+    </style>
+</head>
+<body>
+    <div class="studio-shell">
+        <header class="studio-header">
+            <div class="brand">
+                <i data-lucide="drama"></i>
+                <span>The Jesters Club</span>
+            </div>
+            <div class="studio-nav">
+                <form th:action="@{/viewproject}" method="post">
+                    <input type="hidden" name="UID" th:value="${currentSave.uid}">
+                    <button type="submit" class="back-button">
+                        <i data-lucide="box"></i><span>3D View</span>
+                    </button>
+                </form>
+                <a th:href="@{/viewallsaves}" class="back-button">
+                    <i data-lucide="folder-open"></i><span>All Projects</span>
+                </a>
+                <a th:href="@{/home}" class="back-button">
+                    <i data-lucide="arrow-left"></i><span>Back to Home</span>
+                </a>
+                <form th:if="${canDeleteProject}" th:action="@{/admin/projects/delete}" method="post"
+                      onsubmit="return confirm('Are you sure you want to permanently delete this project?');">
+                    <input type="hidden" name="UID" th:value="${currentSave.uid}">
+                    <button type="submit" class="back-button delete-project">
+                        <i data-lucide="trash-2"></i><span>Delete Project</span>
+                    </button>
+                </form>
+            </div>
+        </header>
+        <main>
+            <section class="page-intro">
+                <h1>2D Project Viewer</h1>
+                <p class="admin-read-only">Admin View - Read Only</p>
+            </section>
+            <section class="universal-controls">
+                <div class="admin-project-details">
+                    <p><strong>Project:</strong> <span th:text="${currentSave.projectname}"></span></p>
+                    <p><strong>Created By:</strong> <span th:text="${currentSave.name}"></span></p>
+                    <p><strong>Project ID:</strong> <span th:text="${currentSave.uid}"></span></p>
+                    <p><strong>Product Type:</strong> <span id="admin-product-type" th:text="${currentSave.productType}"></span></p>
+                    <p><strong>Effect:</strong> <span id="admin-effect" th:text="${currentSave.effect}"></span></p>
+                </div>
+            </section>
+            <div id="admin-controls" aria-hidden="true">
+                <section th:replace="~{2d-sim/2dsim :: .universal-controls}"></section>
+            </div>
+            <div th:replace="~{2d-sim/2dsim :: .simulations-grid}"></div>
+        </main>
+        <footer class="studio-footer">
+            <p>The Jester Club - CMPT 276 Group 4</p>
+        </footer>
+    </div>
+    <script th:inline="javascript">
+        (function () {
+            const serverSave = /*[[${currentSave}]]*/ null;
+            if (!serverSave) return;
+
+            let saved = {};
+            try {
+                const parsed = JSON.parse(serverSave.optionsJson || '{}');
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) saved = parsed;
+            } catch (error) {
+                console.warn('Unable to read saved options', error);
+            }
+
+            function color(value, fallback) {
+                return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+            }
+
+            const main = color(serverSave.productColor, '#808080');
+            const second = color(serverSave.bodyColor, '#ffffff');
+            const prop = String(saved.productType || serverSave.productType || 'club').toLowerCase();
+            const type = ['club', 'ball', 'ring', 'poi', 'staff'].includes(prop) ? prop : 'club';
+            const options = document.getElementById('options');
+            const savedEffect = String(saved.effect || serverSave.effect || 'none');
+            const matchingEffect = Array.from(options.options).find(option => option.value === savedEffect);
+            const effect = matchingEffect ? savedEffect : 'none';
+
+            const selection = {
+                ...saved,
+                UID: serverSave.uid,
+                projectname: serverSave.projectname,
+                productType: type,
+                productColor: main,
+                bodyColor: color(saved.bodyColor, second),
+                handleColor: color(saved.handleColor, main),
+                ballColor: color(saved.ballColor, main),
+                ringColor: color(saved.ringColor, main),
+                poiHeadColor: color(saved.poiHeadColor, main),
+                colorKnob1: color(saved.colorKnob1, main),
+                colorKnob2: color(saved.colorKnob2, main),
+                colorStaff: color(saved.colorStaff, second),
+                knobType: saved.knobType === 'cylinder' ? 'cylinder' : 'ball',
+                brightness: saved.brightness ?? serverSave.brightness ?? 1,
+                saturation: saved.saturation ?? serverSave.saturation ?? 1,
+                effect: effect
+            };
+
+            document.getElementById('admin-product-type').textContent = type.charAt(0).toUpperCase() + type.slice(1);
+            document.getElementById('admin-effect').textContent = matchingEffect ? matchingEffect.textContent.trim() : savedEffect + ' (not available in 2D)';
+
+            const key = 'tempSelection';
+            const previousSelection = sessionStorage.getItem(key);
+            sessionStorage.setItem(key, JSON.stringify(selection));
+            let restored = false;
+
+            function restorePreviousSelection() {
+                if (restored) return;
+                restored = true;
+                if (previousSelection === null) sessionStorage.removeItem(key);
+                else sessionStorage.setItem(key, previousSelection);
+            }
+
+            window.addEventListener('pagehide', restorePreviousSelection, { once: true });
+            window.addEventListener('load', restorePreviousSelection, { once: true });
+
+            window.admin2DSelection = selection;
+            window.restoreAdmin2DStorage = restorePreviousSelection;
+        })();
+    </script>
+    <script type="module" th:src="@{/2d-sim/moving.js}"></script>
+    <script type="module" th:src="@{/2d-sim/script.js}"></script>
+    <script th:src="@{/2d-sim/sim.js}"></script>
+    <script th:src="@{/2d-sim/speed.js}"></script>
+    <script type="module" th:src="@{/2d-sim/controls.js}"></script>
+    <script type="module" th:src="@{/2d-sim/prop.js}"></script>
+    <script type="module">
+        document.addEventListener('DOMContentLoaded', function () {
+            const selection = window.admin2DSelection;
+            if (window.restoreAdmin2DStorage) window.restoreAdmin2DStorage();
+
+            function setPreviewFactor(id, value) {
+                const slider = document.getElementById(id);
+                if (!slider) return;
+                const raw = value === '' || value == null ? 1 : Number(value);
+                const factor = Number.isFinite(raw) ? (raw <= 2 ? raw * 100 : raw) : 100;
+                slider.value = Math.max(Number(slider.min), Math.min(Number(slider.max), factor));
+                slider.dispatchEvent(new Event('input', { bubbles: true }));
+                slider.disabled = true;
+            }
+
+            requestAnimationFrame(function () {
+                if (selection) {
+                    ['moving', 'static'].forEach(name => {
+                        setPreviewFactor(name + '-brightness', selection.brightness);
+                        setPreviewFactor(name + '-saturation', selection.saturation);
+                    });
+                }
+                document.querySelectorAll('#admin-controls input, #admin-controls select, #admin-controls button')
+                    .forEach(element => { element.disabled = true; });
+                if (window.lucide) window.lucide.createIcons();
+            });
+        });
+    </script>
+</body>
+</html>
