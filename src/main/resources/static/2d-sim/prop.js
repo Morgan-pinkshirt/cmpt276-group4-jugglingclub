@@ -1,0 +1,91 @@
+// To share use a function and variable defined in the script in another script: https://www.w3schools.com/js/js_modules_export.asp
+
+import { canvasBall, canvasMov, canvasPoi, canvasRing, canvasStill, staffButton, staffOption, current, currentMov, hidding, svgMov, svgMovPoi, svgMovStaffBall, svgMovStaffCylinder, stillBallSvg, stillPoiSvg, stillRingSvg, svgStill, stillStaffBallSvg, stillStaffCylinderSvg, movingSection, bodyButton, bodyButton2  } from './moving.js';
+
+let changeColor;
+let clubPart;
+let propBtn;
+
+const staticDiv = document.getElementById("static-transform");
+
+let staffExtraOption;
+let staffEndColor; 
+let staffShape;
+
+function hideClub() {
+    canvasMov.style.display = "none";
+    svgMov.style.display = "none";
+}
+
+function hideMoving() {
+    movingSection.style.display = "none";
+}
+
+function hideStaff() {
+    changeColor.style.visibility = "hidden";
+    staffExtraOption.style.display = "none";
+    staffShape.style.display = "none";
+}
+
+function initializeProp() {
+    propBtn = document.getElementById("prop-button");
+    staffEndColor = document.getElementById("dependently");
+    changeColor = document.getElementById("change-color");
+    clubPart = document.getElementById("club-part");
+    staffExtraOption = document.getElementById("checkboxDiv");
+    staffShape = document.getElementById("staff-shape");
+
+propBtn.addEventListener('click', function () {
+    const prop = document.getElementById("prop-options").value;
+    if (prop === "club") {
+        hideStaff();
+        movingSection.style.display = "block";
+        changeColor.style.visibility = "visible";
+        clubPart.innerHTML = "Club Parts";
+        bodyButton.innerHTML = "Club Body";
+        hidding(currentMov, svgMov, true);
+        hidding(current, svgStill);
+
+
+        staffExtraOption.style.display = "none";
+        staffShape.style.display = "none";
+    }
+    else if (prop === "staff") {
+        movingSection.style.display = "block";
+        hideClub();
+        staffShape.style.display = "block";
+        staffExtraOption.style.display = "block";
+        bodyButton2.style.display = "block";
+        changeColor.style.visibility = "visible";
+        clubPart.innerHTML = "Staff Parts";
+        bodyButton.innerHTML = "Top End";
+        hidding(currentMov, svgMovStaffBall, true);
+        hidding(current, stillStaffBallSvg); 
+    } else if (prop === "ball") {
+        hidding(current, stillBallSvg);
+        hideMoving();
+        hideStaff();
+    } else if (prop === "poi") {
+        movingSection.style.display = "block";
+        changeColor.style.visibility = "hidden";
+        hideClub();
+        hideStaff();
+        hidding(currentMov, svgMovPoi, true);
+        hidding(current, stillPoiSvg);
+    } else if (prop === "ring") {
+        hidding(current, stillRingSvg);
+        hideMoving();
+        hideStaff();
+    }
+});
+
+staffEndColor.addEventListener('click', function toggleEndStaff() {
+    if (staffEndColor.checked) {
+        bodyButton2.style.display = "none";
+    } else {
+        bodyButton2.style.display = "block";
+    }
+});
+}
+
+export { initializeProp, propBtn, staffEndColor };
